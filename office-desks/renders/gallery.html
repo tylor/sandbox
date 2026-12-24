@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Office renders</title>
+<style>
+  *{box-sizing:border-box}
+  body{background:#f5f6f3;color:#20362f;font:15px/1.4 system-ui,sans-serif;margin:0;padding:clamp(12px,3vw,40px)}
+  main{max-width:min(1480px, max(760px, calc(162vh - 340px)));margin:auto}
+  header,footer,nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+  h1{font-size:clamp(21px,2.6vw,32px);letter-spacing:-.04em;margin:0;font-weight:600}
+  a{color:#175f51;text-underline-offset:4px}
+  nav{background:white;border:1px solid #dce2e0;border-radius:12px;padding:4px;gap:3px;justify-content:flex-start}
+  button{background:none;color:inherit;border:0;border-radius:9px;font:550 13px system-ui;padding:10px 11px;cursor:pointer}
+  button[aria-pressed=true]{background:#145f50;color:white}
+  figure{position:relative;margin:18px 0 12px;overflow:hidden;border-radius:14px;aspect-ratio:1072/660;background:#dbd2c6;--split:12%;touch-action:pan-y}
+  img,input{position:absolute;inset:0;width:100%;height:100%;margin:0}
+  #browser{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+  input{opacity:0;cursor:ew-resize}
+  figure:focus-within{outline:3px solid #145f50;outline-offset:3px}
+  figure span{position:absolute;top:14px;left:14px;background:#132921dc;color:white;padding:6px 10px;border-radius:7px;font-weight:550;font-size:13px}
+  figure span+span{left:auto;right:14px}
+  .divider{position:absolute;left:var(--split);top:0;height:100%;width:2px;background:white;transform:translateX(-1px);box-shadow:0 0 6px #0006}
+  .divider::after{content:"↔";position:absolute;left:1px;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;background:#fff;color:#145f50;width:43px;height:43px;border-radius:50%;box-shadow:0 1px 10px #0003;font-size:23px}
+  footer{font-size:14px;color:#4c615a}
+  @media(max-width:600px){figure span{top:7px;left:7px;font-size:11px;padding:4px 6px}figure span+span{left:auto;right:7px}.divider::after{width:32px;height:32px}}
+</style>
+<main>
+  <header>
+    <h1>Reading nook</h1>
+    <nav aria-label="Compare renders">
+      <button data-view="boardroom" data-time="golden" aria-pressed="false">Boardroom</button>
+      <button data-view="desks" data-time="golden" aria-pressed="false">Desks and reading nook</button>
+    </nav>
+  </header>
+  <figure>
+    <img id="cycles" alt="">
+  </figure>
+  <footer>
+    <div>Low morning sun, from 1.15 m above the floor.</div>
+    <a id="still">Full render</a>
+    <a href="final/reading-nook-boardroom-golden.blend" download>Blender project</a>
+    <a href="compare.html">Earlier renders</a>
+    <a href="../index.html">Open planner</a>
+  </footer>
+</main>
+<script>
+  const frame=document.querySelector('figure')
+  const image=document.getElementById('cycles')
+  const buttons=[...document.querySelectorAll('button')]
+  function sync(){
+    const button=buttons.find(b=>b.dataset.view===location.hash.slice(1))||buttons[0]
+    for(const other of buttons)other.setAttribute('aria-pressed',String(other===button))
+    image.onload=()=>{frame.style.aspectRatio=image.naturalWidth+'/'+image.naturalHeight}
+    image.src=document.getElementById('still').href='final/reading-nook-'+button.dataset.view+'-'+button.dataset.time+'.png'
+    image.alt=button.textContent+', rendered in Blender'
+  }
+  for(const button of buttons)button.onclick=()=>{location.hash=button.dataset.view}
+  window.addEventListener('hashchange',sync)
+  // The Blender file is too large for git, so only offer it locally.
+  if(location.protocol!=='file:')document.querySelector('a[download]').hidden=true
+  sync()
+</script>
+</html>

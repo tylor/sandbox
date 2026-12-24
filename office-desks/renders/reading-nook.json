@@ -1,0 +1,202 @@
+{
+  "format": "office-planner",
+  "version": 1,
+  "layout": "Reading nook",
+  "dimensionsCm": {
+    "width": 490,
+    "height": 415,
+    "topX": 100,
+    "topW": 270,
+    "topD": 100,
+    "rightY": 100,
+    "rightW": 200,
+    "rightD": 60,
+    "deskW": 120,
+    "deskD": 70,
+    "rugW": 300,
+    "rugD": 200,
+    "sofaW": 230,
+    "sofaD": 80,
+    "extraW": 170,
+    "extraD": 60,
+    "seatW": 75,
+    "seatD": 80,
+    "tableW": 50,
+    "cabinetW": 150,
+    "cabinetD": 35,
+    "sideboardW": 240,
+    "sideboardD": 32,
+    "runnerW": 230,
+    "runnerD": 140,
+    "benchW": 125,
+    "benchD": 45,
+    "plantW": 48,
+    "shelfH": 160,
+    "shelfD": 32,
+    "shelfDrop": 36,
+    "eyeH": 160,
+    "seatedH": 112,
+    "artBase": 72,
+    "sill": 108,
+    "partitionW": 130,
+    "partitionD": 20,
+    "partitionH": 110,
+    "pull": 90,
+    "entry": 90,
+    "door": 90
+  },
+  "pieces": [
+    {
+      "id": "rug",
+      "x": 245,
+      "y": 210,
+      "q": 0,
+      "off": false,
+      "tilt": 4
+    },
+    {
+      "id": "sofa",
+      "x": 235,
+      "y": -54,
+      "q": 0,
+      "off": true
+    },
+    {
+      "id": "extra",
+      "x": 520,
+      "y": 200,
+      "q": 1,
+      "off": true
+    },
+    {
+      "id": "d1",
+      "x": 210,
+      "y": 138,
+      "q": 1,
+      "off": false
+    },
+    {
+      "id": "d3",
+      "x": 280,
+      "y": 138,
+      "q": 3,
+      "off": false
+    },
+    {
+      "id": "d2",
+      "x": 210,
+      "y": 282,
+      "q": 1,
+      "off": false
+    },
+    {
+      "id": "d4",
+      "x": 280,
+      "y": 282,
+      "q": 3,
+      "off": false
+    },
+    {
+      "id": "seatA",
+      "x": 158,
+      "y": -40,
+      "q": 0,
+      "off": false,
+      "tilt": -15
+    },
+    {
+      "id": "seatB",
+      "x": 312,
+      "y": -40,
+      "q": 0,
+      "off": false,
+      "tilt": 15
+    },
+    {
+      "id": "table",
+      "x": 235,
+      "y": -30,
+      "q": 0,
+      "off": false
+    },
+    {
+      "id": "cabinet",
+      "x": 529.5,
+      "y": 200,
+      "q": 1,
+      "off": true
+    },
+    {
+      "id": "sideboard",
+      "x": 16,
+      "y": 220,
+      "q": 3,
+      "off": false
+    },
+    {
+      "id": "runner",
+      "x": 235,
+      "y": -10,
+      "q": 0,
+      "off": false,
+      "tilt": -7
+    },
+    {
+      "id": "bench",
+      "x": 522.5,
+      "y": 228.5,
+      "q": 1,
+      "off": false
+    },
+    {
+      "id": "plant",
+      "x": 520,
+      "y": 130,
+      "q": 0,
+      "off": false
+    },
+    {
+      "id": "partition",
+      "x": 245,
+      "y": 210,
+      "q": 0,
+      "off": false
+    },
+    {
+      "id": "rugB",
+      "x": 196,
+      "y": 253,
+      "q": 0,
+      "tilt": -12,
+      "off": true
+    },
+    {
+      "id": "kenton",
+      "x": -55,
+      "y": 225,
+      "q": 1,
+      "off": false
+    },
+    {
+      "id": "crystal",
+      "x": -55,
+      "y": 345,
+      "q": 1,
+      "off": false
+    },
+    {
+      "id": "lamp",
+      "x": 464,
+      "y": 123,
+      "q": 0,
+      "off": false
+    },
+    {
+      "id": "pouf",
+      "x": 462,
+      "y": 237,
+      "q": 0,
+      "off": false
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+# Office planner and renders: handoff
+
+A single-file web planner for the office (`index.html`) feeds a Blender pipeline that makes photographic stills.
+Started in Codex (22–24 Dec 2026), continued in Claude Code on 24 Dec. Nothing since commit `a9f9764` is committed.
+
+## Render a layout
+
+```sh
+./render.sh "Studio island" corner,meeting golden --draft   # preset, about 45 s
+./render.sh my-layout.json hall,street evening              # your own layout, full quality
+```
+
+Your edited layouts live in your browser's storage, which scripts can't see. Use ••• → Export JSON, then pass that file.
+Times: `day`, `golden`, `evening`. Views: left right side closet shelves nook desks seat corner hall entry meeting meetingback kitchen street door.
+Useful extras: `--ev 0.5` (brighter), `--focus 2.5` (shallow depth of field, metres), `--chairs all`, `--sophie` (off by default), `--blend`, `--width 3000`.
+Reuse a camera on any layout with `--cameras renders/cameras/desks.json --eye 1.15 --pitch -4` (one GLB, `--output` a folder).
+Finished images: open `renders/gallery.html`; Tylor chose just two views, `boardroom` and `desks`, of the Reading nook preset. `renders/compare.html` holds the older Codex set.
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `index.html` | Planner: 2D plan, 3D orbit, first person, JSON import/export, GLB export. Three.js is bundled at the end. |
+| `export-scene.mjs` | Headless Chrome: layout + views to GLB and browser PNG |
+| `render-office.py` | Blender Cycles: camera, Metal GPU, exposure metering, bloom. Several GLBs of one layout share one scene. |
+| `realism.py` | Materials, sofas, plants, books, armchairs, street HDRI, sun, lamps |
+| `sophie.py` | Sophie the Shiba Inu: strand fur, markings, collar, and where she stands in each view (`SPOTS`) |
+| `flintan.py` | IKEA FLINTAN-style chair mesh |
+| `fetch-assets.py` | Downloads CC0 Poly Haven scans and the CC-BY Shiba base mesh to `assets/` (ignored by git) |
+
+## The space
+
+Centimetres; origin is the main room's upper-left inner corner, x right, y down the plan. `extents(d)` in `index.html` derives the outer rooms.
+
+- **Measured by Tylor:** main room 490 × 415, couch alcove 270 × 100, right alcove 60 deep, desks 120 × 70.
+- **Read from Tylor's red/blue map, so approximate:** hallway 115 wide, running EAST from the right entry to the street door; kitchen 175 × 440 (cabinets over the sink, bikes, small couch against the end wall in front of the back door); bathroom above the sublet; the frontage along the hallway and boardroom. The sketch isn't to a single scale. Sizes are editable in settings.
+- **Estimated from photos:** ceiling 270, window sill and head, bench, blinds, counter, closet.
+- **Boardroom, from Tylor's photos:** 450 × 325 (`meetW`, lengthened 4.5 ft in total at Tylor's request). The table runs from the pass-through shelves to the window. The map draws the room the full 415 deep, but the photos put its south wall at the end of the pass-through, so the photos win. Change `meetD` in settings once it is measured.
+- **TV wall, from photo:** shelves sit inside the wall thickness, only a 2 cm sill trim is proud; receiver niche and timber beam bench below.
+- **Shopfront, from photos:** one undivided pane, white brick, street door recessed about 80 with a side window. Window and door lettering are drawn on canvas in `index.html`.
+- **Hall end, from photos:** full-width oak panel, ampersand crest, plywood shelf, ponytail palm, wooden whale, dog bed, pet gate. The older hall photo (white pot, planter box, low desk partitions) is superseded.
+
+## Decisions worth keeping
+
+- One floor mesh ("Floor") runs under every room; no tile or brick anywhere; the porch is pavement concrete.
+- First person walks everywhere, including out of the street door; the dog bed and gate do not collide.
+- The planner stays light. Detail is swapped in only in Blender, by node name (`sofa`, `extra`, `seatA`, `plant`, `DeskChair-d1`) or by structure (books, small plants).
+- Unnamed planner materials are classified by colour in `realism.finishes`. Name a material in the planner to control it exactly.
+- Textures are projected from world position. Blender's box projection uses object normals and smears on the planner's stretched boxes.
+- Glass uses a two-sided Schlick term. The Fresnel node goes black on the back of a pane.
+- Wall paint carries a baked glow for the browser; Blender must drop it or the light looks flat.
+- Coplanar surfaces render black in Cycles. Never overlap two slabs in the same plane.
+- `street.py` models the far side of Main Street from Tylor's Street View references. Do not paste Street View pixels into it. The office faces east, so `golden` is morning sun. Those buildings cast no shadow on purpose; the low sun would otherwise be blocked. The HDRI only lights the scene.
+
+## Credits
+
+"Shiba inu" by Poly by Google (poly.pizza/m/bKiASi6XMsR), CC-BY 3.0, reshaped and furred for Sophie. Keep this credit wherever the renders are published. Everything else fetched is CC0.
+
+## Known limits
+
+- Sophie is left out: Tylor found her uncanny. `--sophie` adds her, but her positions (`SPOTS`) are for the Studio island views.
+- The blind is modelled mostly rolled up so the decals and room show.
+
+- The kitchen and Kenton & Crystal's area (`subletW`-style setting, default 215 wide) have not been measured.
+- The lounge armchairs render as black leather and oak, while the planner shows orange ones.
+- Coats, whiteboard writing and the grocery bag are still simple shapes.
+- On phones, the 2D plan's room labels are crowded.
+
+## Ideas next
+
+- Measure the kitchen, hallway, boardroom and ceiling.
+- Model the coats, bags and real desk clutter.

@@ -1,0 +1,6 @@
+# Recreate with: python3 fetch-assets.py
+assets/
+# Large working files
+renders/**/*.glb
+renders/**/*.blend
+renders/**/*.blend1

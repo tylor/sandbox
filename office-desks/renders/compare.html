@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Office planner · Render comparisons</title>
+<style>
+  *{box-sizing:border-box}
+  body{background:#f5f6f3;color:#20362f;font:15px/1.4 system-ui,sans-serif;margin:0;padding:clamp(12px,3vw,40px)}
+  main{max-width:min(1480px, max(760px, calc(162vh - 340px)));margin:auto}
+  header,footer,nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+  h1{font-size:clamp(21px,2.6vw,32px);letter-spacing:-.04em;margin:0;font-weight:600}
+  a{color:#175f51;text-underline-offset:4px}
+  nav{background:white;border:1px solid #dce2e0;border-radius:12px;padding:4px;gap:3px;justify-content:flex-start}
+  button{background:none;color:inherit;border:0;border-radius:9px;font:550 13px system-ui;padding:10px 11px;cursor:pointer}
+  button[aria-pressed=true]{background:#145f50;color:white}
+  figure{position:relative;margin:18px 0 12px;overflow:hidden;border-radius:14px;aspect-ratio:1072/660;background:#dbd2c6;--split:40%;touch-action:pan-y}
+  img,input{position:absolute;inset:0;width:100%;height:100%;margin:0}
+  #browser{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+  input{opacity:0;cursor:ew-resize}
+  figure:focus-within{outline:3px solid #145f50;outline-offset:3px}
+  figure span{position:absolute;top:14px;left:14px;background:#132921dc;color:white;padding:6px 10px;border-radius:7px;font-weight:550;font-size:13px}
+  figure span+span{left:auto;right:14px}
+  .divider{position:absolute;left:var(--split);top:0;height:100%;width:2px;background:white;transform:translateX(-1px);box-shadow:0 0 6px #0006}
+  .divider::after{content:"↔";position:absolute;left:1px;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;background:#fff;color:#145f50;width:43px;height:43px;border-radius:50%;box-shadow:0 1px 10px #0003;font-size:23px}
+  footer{font-size:14px;color:#4c615a}
+  @media(max-width:600px){figure span{top:7px;left:7px;font-size:11px;padding:4px 6px}figure span+span{left:auto;right:7px}.divider::after{width:32px;height:32px}}
+</style>
+<main>
+  <header>
+    <h1>Current setup</h1>
+    <nav aria-label="Compare renders">
+      <button data-photo="back-corner" aria-pressed="true">Back corner</button>
+      <button data-photo="from-closet" aria-pressed="false">From closet</button>
+      <button data-photo="front-door" aria-pressed="false">Front door</button>
+      <button data-photo="kitchen" aria-pressed="false">Kitchen</button>
+      <button data-photo="reading-nook" aria-pressed="false">Reading nook</button>
+      <button data-photo="pass-through" aria-pressed="false">Pass-through</button>
+      <button data-photo="layered-rugs" aria-pressed="false">Layered rugs</button>
+      <button data-photo="right-flintan" aria-pressed="false">Chairs</button>
+    </nav>
+  </header>
+  <figure>
+    <img id="cycles" src="back-corner.png" alt="Looking across the office from the back corner in Blender">
+    <img id="browser" src="back-corner-browser.png" alt="The same camera view in the office planner">
+    <span>Browser</span><span>Blender Cycles</span>
+    <div class="divider"></div>
+    <input type="range" value="40" min="0" max="100" aria-label="Comparison split">
+  </figure>
+  <footer>
+    <div>Drag to compare the same layout and camera.</div>
+    <a id="still" href="back-corner.png">Full Cycles render</a>
+    <a id="project" href="back-corner.blend" download>Blender project</a>
+    <a id="layout" href="reading-nook.json" download hidden>Layout JSON</a>
+    <a id="detail" href="flintan-detail.png" hidden>Chair close-up</a>
+    <a href="../index.html">Open planner</a>
+  </footer>
+</main>
+<script>
+  const range=document.querySelector('input')
+  const frame=document.querySelector('figure')
+  function split(){
+    frame.style.setProperty('--split',range.value+'%')
+    const labels=frame.querySelectorAll('span')
+    const x=frame.clientWidth*range.value/100
+    labels[0].style.visibility=x<labels[0].offsetWidth+20?'hidden':'visible'
+    labels[1].style.visibility=frame.clientWidth-x<labels[1].offsetWidth+20?'hidden':'visible'
+    range.setAttribute('aria-valuetext',range.value+'% '+labels[0].textContent+', '+(100-range.value)+'% '+labels[1].textContent)
+  }
+  range.oninput=split
+  window.addEventListener('resize',split)
+  split()
+  const buttons=[...document.querySelectorAll('button')]
+  const studio=['pass-through','layered-rugs','right-flintan']
+  function show(button){
+    for(const other of buttons)other.setAttribute('aria-pressed',String(other===button))
+    const name=button.dataset.photo
+    const chairs=name==='right-flintan'
+    const layout=name==='reading-nook'?'Reading nook':studio.includes(name)?'Studio island':'Current setup'
+    document.querySelector('h1').textContent=layout
+    document.getElementById('project').hidden=name!=='back-corner'
+    document.getElementById('layout').hidden=name!=='reading-nook'
+    const cycles=document.getElementById('cycles')
+    const before=document.getElementById('browser')
+    const labels=frame.querySelectorAll('span')
+    cycles.onload=()=>{frame.style.aspectRatio=cycles.naturalWidth+'/'+cycles.naturalHeight}
+    cycles.src=document.getElementById('still').href=name+'.png'
+    cycles.alt=chairs?'Right entry with FLINTAN-style chairs':layout+' from '+button.textContent+', rendered in Blender'
+    before.src=chairs?'right-preview.png':name+'-browser.png'
+    before.alt=chairs?'Right entry with the original desk chairs':'The same camera view in the office planner'
+    labels[0].textContent=chairs?'Original chairs':'Browser'
+    labels[1].textContent=chairs?'FLINTAN':'Blender Cycles'
+    document.getElementById('detail').hidden=!chairs
+    split()
+  }
+  const hash=button=>button.dataset.photo==='right-flintan'?'chairs':button.dataset.photo
+  for(const button of buttons)button.onclick=()=>{location.hash=hash(button)}
+  function sync(){show(buttons.find(b=>hash(b)===location.hash.slice(1))||buttons[0])}
+  window.addEventListener('hashchange',sync)
+  sync()
+</script>
+</html>
