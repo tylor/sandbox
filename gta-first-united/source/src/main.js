@@ -3,7 +3,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'; 
 import { loadBuilding, LV, solid, inStair, stairWalk, stairH, inside, updateDoors, cullDoors, gridOf, blockCircle, snapshotWalls, wallAt, voxAt, doorHit, doorState } from './building.js'; import { buildCity, updateTraffic, cars, carMesh, ROAD, GORE, MAIN } from './city.js';
 import { person, randomPerson } from './people.js'; import { furnish, sockBox } from './furnish.js'; import { PLACES, FLOORS, SCRIPT, STEPS, GUESTS, HELLOS } from './data.js'; import * as UI from './ui.js'; import { initAudio, play, engine, sfx, STATIONS, stationInfo, wake, hush } from './audio.js'; import { TOUCH, stick, pedal, look, initTouch, releaseAll } from './touch.js';
 const { $ } = UI, Q = new URLSearchParams(location.search), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), angd = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
-await document.fonts.load('700 20px Davis').catch(() => {});
+await Promise.all(['700 20px Davis', '20px Yellowtail'].map(f => document.fonts.load(f))).catch(() => {});
 const LITE = TOUCH && !Q.has('hq'), tx = (desk, touch) => TOUCH ? touch : desk; // phones: no post-processing, smaller shadows, tighter culling
 const R = new THREE.WebGLRenderer({ canvas: $('c'), antialias: LITE, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(devicePixelRatio, +(Q.get('dpr') || 1.5))); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.shadowMap.autoUpdate = false; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.02;
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(62, 1, .08, 4000); scene.fog = new THREE.Fog(0xe9a08c, 120, 900);

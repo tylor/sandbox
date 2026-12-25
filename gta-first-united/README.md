@@ -1,4 +1,4 @@
-# Grand Gift Auto: Van City (prototype)
+# First United's Grand Gift Auto: Van City (prototype)
 
 A GTA-style mission about delivering 200 pairs of clean socks to FIRST UNITED's Foot Care program at 320 East Hastings.
 
