@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boardroom walkthrough</title>
+<style>
+:root{--wipe:50%;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;overflow:hidden;background:#15110d;color:#f6efe4;font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+#stage{position:absolute;inset:0;margin:auto}
+.comparing #stage{aspect-ratio:1.90668348;width:min(100vw,190.668vh);height:auto}
+#view{display:block;width:100%;height:100%;cursor:grab;touch-action:none;opacity:0;transition:opacity .6s}
+#view:active{cursor:grabbing}
+.ready #view{opacity:1}
+#still,#wipe,.tag,#edge{display:none}
+.comparing #still{display:block;position:absolute;inset:0;width:100%;height:100%;clip-path:inset(0 0 0 var(--wipe));pointer-events:none}
+.comparing #edge{display:block;position:absolute;top:0;bottom:0;left:var(--wipe);width:2px;margin-left:-1px;background:#fff;pointer-events:none}
+.comparing #wipe{display:block;position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+#wipe:focus-visible~#edge{width:6px;margin-left:-3px}
+.comparing .tag{display:block;position:absolute;top:12px;padding:5px 9px;border-radius:6px;background:#15110dcc;pointer-events:none}
+#live{left:12px}#blender{right:12px}
+#bottom{position:absolute;left:16px;right:16px;bottom:16px;display:flex;gap:12px;align-items:center;pointer-events:none}
+#bottom>*{pointer-events:auto}
+button{font:inherit;color:inherit;background:#15110dd9;border:1px solid #f6efe440;border-radius:8px;padding:9px 13px;min-height:40px;cursor:pointer}
+button:hover{background:#2c241c}
+button:focus-visible{outline:2px solid #f0b56a;outline-offset:2px}
+#hint{padding:9px 13px;border-radius:8px;background:#15110dd9;transition:opacity .4s}
+#hint.gone,.comparing #hint{opacity:0;pointer-events:none}
+#rate{margin-left:auto;min-width:62px;text-align:right;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000}
+#pad{display:none;gap:6px}
+@media (pointer:coarse){#pad{display:flex}#hint{display:none}.comparing #pad{display:none}#pad button{width:44px;padding:0;user-select:none;-webkit-user-select:none;touch-action:none}}
+#loading{position:absolute;inset:0;display:grid;place-content:center;gap:12px;text-align:center;transition:opacity .5s;pointer-events:none}
+.ready #loading{opacity:0}
+#track{width:220px;height:3px;background:#f6efe426;margin:auto}#bar{height:100%;background:#f0b56a;transform:scaleX(0);transform-origin:left;transition:transform .2s}
+body:not(.ready) #bottom{visibility:hidden}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<div id="stage">
+  <canvas id="view" aria-label="The boardroom in 3D"></canvas>
+  <img id="still" alt="The same view rendered in Blender">
+  <input id="wipe" type="range" min="0" max="100" value="50" aria-label="Move the divider between real time and Blender">
+  <div id="edge"></div>
+  <span class="tag" id="live">Real time</span><span class="tag" id="blender">Blender render</span>
+</div>
+<div id="loading"><span id="status" role="status">Loading the boardroom</span><div id="track"><div id="bar"></div></div></div>
+<div id="bottom">
+  <button id="compare">Compare with the Blender render</button>
+  <div id="pad"><button data-go="f" aria-label="Walk forward">↑</button><button data-go="b" aria-label="Walk back">↓</button></div>
+  <span id="hint">Drag to look around. Walk with W A S D or the arrow keys.</span>
+  <span id="rate"></span>
+</div>
+<script type="module" src="viewer.js"></script>
+</html>

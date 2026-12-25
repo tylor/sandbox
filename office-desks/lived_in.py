@@ -318,13 +318,16 @@ def cables(anchor, seed):
 
 
 def board(scene):
-    """Marker sketches on the boardroom's glass board (world metres)."""
-    anchors = R.pick(scene, r"Glass board[\w.]*")
+    """Marker sketches on the boardroom's whiteboard (world metres)."""
+    anchors = R.pick(scene, r"Boardroom whiteboard[\w.]*")
     if not anchors:
         return
-    points = [c.matrix_world @ Vector(p) for c in anchors[0].children_recursive if c.type == "MESH" for p in c.bound_box]
+    points = [c.matrix_world @ Vector(p) for c in anchors[0].children_recursive
+              if c.type == "MESH" and c.data.materials[0].name.startswith("Boardroom whiteboard") for p in c.bound_box]
     low, high = (Vector(f(p[i] for p in points) for i in range(3)) for f in (min, max))
-    y = low.y - .004
+    if low.y == high.y:
+        return
+    y = low.y
     rng = random.Random(21)
     inks = [R.new_material(n, c, .5) for n, c in (("Blue marker", (.01, .05, .32)), ("Black marker", (.015, .015, .02)),
                                                   ("Green marker", (.01, .20, .08)), ("Red marker", (.42, .02, .02)))]
@@ -332,7 +335,8 @@ def board(scene):
 
     def stroke(points, ink, radius=.0024):
         # Seen from the south side, so x runs left to right as on the board.
-        R.sweep("Marker", [Vector((low.x + u*w + rng.uniform(-.002, .002), y, low.z + v*h + rng.uniform(-.002, .002))) for u, v in points], radius, inks[ink], None)
+        ink = R.sweep("Marker", [Vector((low.x + u*w + rng.uniform(-.002, .002), y, low.z + v*h + rng.uniform(-.002, .002))) for u, v in points], radius, inks[ink], None)
+        ink.scale.y, ink.location.y = .1, y*.9           # flat on the board, no thicker than ink
 
     def line(a, b, ink):
         stroke([(a[0]+(b[0]-a[0])*k/5, a[1]+(b[1]-a[1])*k/5) for k in range(6)], ink)

@@ -470,6 +470,8 @@ def finishes(lanterns):
             plain(mat, (.42, .43, .45), .38, .8, .001)
         elif name == "Cabinet white":
             laminate(mat, (.80, .79, .76))
+        elif name == "Boardroom whiteboard":
+            laminate(mat, (.80, .80, .775), .26)
         elif name == "Gate white":
             plain(mat, (.82, .81, .78), .35, bevel=.001)
         elif name == "Entry tile":

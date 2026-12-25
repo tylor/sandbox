@@ -3503,7 +3503,7 @@ function createRoomView(canvas,zoomLabel,cameraChanged) {
     block(gate,0,1.2,-hallD/2,2,2.4,hallD-7,white,.4)
     panel(node(gate,3,0,-hallD+3),76)
   }
-  // Pendants, kite, glass board and prints: hung on the enclosed room only.
+  // Pendants, kite, whiteboard and prints: hung on the enclosed room only.
   function boardroomDressing(g,d,top){
     const e=extents(d),t=e.table,{mx,ex,md,opening}=e
     const cord=named('White cord','#efece4',{roughness:.9})
@@ -3550,14 +3550,14 @@ function createRoomView(canvas,zoomLabel,cameraChanged) {
       }
     }
     for(const x of [-19,2,22])rod(ship,[x,x===2?55:36,0],[0,top-188,0],.14,cord)
-    // Frameless glass whiteboard on the partition's south face.
+    // Frameless whiteboard on the partition's south face, held by small clips.
     const width=Math.min(150,e.door-opening-8)
     if(width>60){
       const board=node(g,(opening+e.door)/2,0,12)
-      board.name='Glass board'
-      block(board,0,128,1.8,width,185,.8,named('Board glass','#eef4f2',{roughness:.06,metalness:.08,transparent:true,opacity:.82}))
-      for(const x of [-1,1])for(const y of [42,214]){
-        cylinder(board,x*(width/2-6),y,1.5,1.5,1.5,3,named('Chrome','#d4d6d8',{metalness:.9,roughness:.18})).rotation.x=Math.PI/2
+      board.name='Boardroom whiteboard'
+      block(board,0,128,.4,width,185,.6,named('Boardroom whiteboard','#f1f1ec',{roughness:.28}))
+      for(const x of [-1,1])for(const y of [35.8,220.2]){
+        block(board,x*(width/2-16),y,.6,1.8,1.8,1.1,named('Board clip','#3a3733',{roughness:.5}))
       }
     }
     // Black frames on the south wall: teal, poster, then map by the window.

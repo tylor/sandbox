@@ -84,3 +84,15 @@ Walking has to hold 60 fps at 3000 × 1768 (a Retina window). On an M1 Pro each 
 ## Since the last final renders
 
 The images in `renders/final` predate two fixes: the throw no longer lets the chair's top rim through, and the heater on the wall by the boardroom is gone. The next render will include both.
+
+## Real-time walkthrough (`walkthrough/`)
+
+The boardroom with Blender's light baked in, for the browser. It is a test of the approach and separate from the planner. It must be served over http; `python3 -m http.server` works.
+
+- `run.sh scene.blend work_dir` rebuilds `scene/` from a `.blend` saved by `render-office.py --blend`. It runs, in order: `visible.py` (what can be seen), `prepare.py` (merge, simplify, unwrap), `street-layers.py`, `bake.py`, `pack.py`, `colour-table.py` and `still.py`. Set `KEEP=1` to reuse the prepared scene and street. Run it alone: the steps depend on each other. It needs a few GB of free disk space.
+- `src/main.js` is the viewer. `build.sh` bundles it with Three.js into `viewer.js`.
+- All diffuse light is in the baked sheets. Reflections come from one probe captured at load. Main Street is two Cycles pictures projected onto simple shapes. Blender's AgX look is copied as a lookup table, so colours match.
+- The layout and time of day are fixed. Any change needs a new bake.
+- Baked numbers are saved as `.npy`. `Image.save()` added an sRGB curve to EXRs made in Blender, which washed out the whole room.
+
+The boardroom board is a plain frameless whiteboard held by small dark clips, not glass.
