@@ -49,6 +49,10 @@ Centimetres; origin is the main room's upper-left inner corner, x right, y down 
 - The planner stays light. Detail is swapped in only in Blender, by node name (`sofa`, `extra`, `seatA`, `plant`, `DeskChair-d1`) or by structure (books, small plants).
 - Unnamed planner materials are classified by colour in `realism.finishes`. Name a material in the planner to control it exactly.
 - Textures are projected from world position. Blender's box projection uses object normals and smears on the planner's stretched boxes.
+- Tabs have addresses: `#2d-plan`, `#3d-view`, `#first-person`, `#render`. Without one, the planner reopens the last tab.
+- Furniture sizes are edited in the sidebar under the selected piece; the dialog holds only room measurements. `sizeKeys` maps one to the other.
+- Kenton and Crystal's area meets the main room at x = 0. Tylor asked for the old 15 cm gap to go so the sideboard can sit against their desks.
+- First person and Render share controls: tap the floor to walk (touch only), drag to look, Q raises, E lowers, hold Shift to crouch. The code is separate in each, so change both.
 - Glass uses a two-sided Schlick term. The Fresnel node goes black on the back of a pane.
 - Wall paint carries a baked glow for the browser; Blender must drop it or the light looks flat.
 - Coplanar surfaces render black in Cycles. Never overlap two slabs in the same plane.
@@ -87,7 +91,7 @@ The images in `renders/final` predate two fixes: the throw no longer lets the ch
 
 ## Real-time walkthrough (`walkthrough/`)
 
-The boardroom with Blender's light baked in, for the browser. It is a test of the approach and separate from the planner. It must be served over http; `python3 -m http.server` works.
+The boardroom with Blender's light baked in, for the browser. The planner's Render tab shows it in a frame. It must be served over http; `python3 -m http.server` works. The bake predates the laptops being turned to face the chairs, so they still sit the old way there.
 
 - `run.sh scene.blend work_dir` rebuilds `scene/` from a `.blend` saved by `render-office.py --blend`. It runs, in order: `visible.py` (what can be seen), `prepare.py` (merge, simplify, unwrap), `street-layers.py`, `bake.py`, `pack.py`, `colour-table.py` and `still.py`. Set `KEEP=1` to reuse the prepared scene and street. Run it alone: the steps depend on each other. It needs a few GB of free disk space.
 - `src/main.js` is the viewer. `build.sh` bundles it with Three.js into `viewer.js`.

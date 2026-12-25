@@ -6,7 +6,7 @@
 <style>
 :root{--wipe:50%;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;height:100dvh;overflow:hidden;background:#15110d;color:#f6efe4;font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+body{margin:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;height:100dvh;overflow:hidden;background:#15110d;color:#f6efe4;font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
 #stage{position:absolute;inset:0;margin:auto}
 .comparing #stage{aspect-ratio:1.90668348;width:min(100vw,190.668vh);height:auto}
 #view{display:block;width:100%;height:100%;cursor:grab;touch-action:none;opacity:0;transition:opacity .6s}
@@ -28,7 +28,7 @@ button:focus-visible{outline:2px solid #f0b56a;outline-offset:2px}
 #hint.gone,.comparing #hint{opacity:0;pointer-events:none}
 #rate{margin-left:auto;min-width:62px;text-align:right;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000}
 #pad{display:none;gap:6px}
-@media (pointer:coarse){#pad{display:flex}#hint{display:none}.comparing #pad{display:none}#pad button{width:44px;padding:0;user-select:none;-webkit-user-select:none;touch-action:none}}
+@media (pointer:coarse){#pad{display:flex}#hint{position:absolute;bottom:calc(100% + 10px);left:0}.comparing #pad{display:none}#pad button{width:44px;padding:0;touch-action:none}}
 #loading{position:absolute;inset:0;display:grid;place-content:center;gap:12px;text-align:center;transition:opacity .5s;pointer-events:none}
 .ready #loading{opacity:0}
 #track{width:220px;height:3px;background:#f6efe426;margin:auto}#bar{height:100%;background:#f0b56a;transform:scaleX(0);transform-origin:left;transition:transform .2s}
@@ -46,7 +46,8 @@ body:not(.ready) #bottom{visibility:hidden}
 <div id="bottom">
   <button id="compare">Compare with the Blender render</button>
   <div id="pad"><button data-go="f" aria-label="Walk forward">↑</button><button data-go="b" aria-label="Walk back">↓</button></div>
-  <span id="hint">Drag to look around. Walk with W A S D or the arrow keys.</span>
+  <span id="hint">Boardroom only. Drag to look, W A S D to walk, Q and E to raise and lower, Shift to crouch.</span>
+  <script>if(matchMedia('(pointer:coarse)').matches)document.getElementById('hint').textContent='Boardroom only. Tap the floor to walk, drag to look around.'</script>
   <span id="rate"></span>
 </div>
 <script type="module" src="viewer.js"></script>

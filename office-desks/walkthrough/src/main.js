@@ -211,7 +211,7 @@ const START={x:6.1505,z:3.02,y:1.5,dir:2.0,dip:.06}
 const STILL={x:6.150530,z:3.08839,y:1.15,dir:Math.atan2(.8446919562,-.4703742282),dip:4*Math.PI/180}
 const me={...START}
 let comparing=false,dirty=true,last=0,width=0,height=0
-const held=new Set(),KEYS={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'l',KeyD:'r',ArrowLeft:'tl',ArrowRight:'tr'}
+const held=new Set(),KEYS={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'l',KeyD:'r',ArrowLeft:'tl',ArrowRight:'tr',KeyQ:'up',KeyE:'down',ShiftLeft:'duck',ShiftRight:'duck'}
 const times=[]
 let sharp=Math.min(2,devicePixelRatio||1)
 if(query.has('ratio'))sharp=+query.get('ratio')
@@ -228,8 +228,9 @@ function size(){
 function draw(){
   size()
   const p=comparing?STILL:me,aspect=width/height
-  camera.position.set(p.x,p.y,p.z)
-  camera.lookAt(p.x+Math.sin(p.dir)*Math.cos(p.dip),p.y-Math.sin(p.dip),p.z+Math.cos(p.dir)*Math.cos(p.dip))
+  const y=comparing?p.y:p.y*(1-.4*crouch*(2-crouch))
+  camera.position.set(p.x,y,p.z)
+  camera.lookAt(p.x+Math.sin(p.dir)*Math.cos(p.dip),y-Math.sin(p.dip),p.z+Math.cos(p.dir)*Math.cos(p.dip))
   camera.aspect=aspect
   camera.fov=comparing?.9320130783580582*180/Math.PI:Math.max(48,Math.min(80,2*Math.atan(1/aspect)*180/Math.PI))
   camera.updateProjectionMatrix()
@@ -243,13 +244,42 @@ function draw(){
   renderer.setRenderTarget(null)
   renderer.render(finish,flat)
 }
+// A tap walks to that spot on the floor, or a few steps towards a wall.
+let goal=null,crouch=0
+function walkTo(clientX,clientY){
+  const r=canvas.getBoundingClientRect()
+  const ray=new T.Vector3((clientX-r.left)/r.width*2-1,1-(clientY-r.top)/r.height*2,.5).unproject(camera).sub(camera.position).normalize()
+  const flat=Math.hypot(ray.x,ray.z)
+  if(flat<.05)return
+  let far=ray.y<0?camera.position.y*flat/-ray.y:Infinity
+  if(far>6)far=1.5
+  goal={x:me.x+ray.x/flat*far,z:me.z+ray.z/flat*far}
+  $('hint').classList.add('gone')
+  dirty=true
+}
+function approach(dt){
+  const dx=goal.x-me.x,dz=goal.z-me.z,left=Math.hypot(dx,dz)
+  const distance=Math.min(left,dt*Math.min(1.9,.35+left*3))
+  if(left>.005){
+    const x=me.x+dx/left*distance,z=me.z+dz/left*distance
+    if(clear(x,me.z))me.x=x
+    if(clear(me.x,z))me.z=z
+  }
+  if(dt>0&&left-Math.hypot(goal.x-me.x,goal.z-me.z)<distance*.1||left<=.005)goal=null
+}
 function frame(now){
   requestAnimationFrame(frame)
   const dt=Math.min(.05,(now-last)/1000);last=now
+  if(!canvas.clientWidth)return
+  const ducked=Number(held.has('duck'))
+  if(crouch!==ducked){crouch=ducked?Math.min(1,crouch+dt/.16):Math.max(0,crouch-dt/.16);dirty=true}
+  if(goal&&!comparing){approach(dt);dirty=true}
   if(held.size&&!comparing){
+    me.y=Math.max(.25,Math.min(2.5,me.y+(held.has('up')-held.has('down'))*dt*.7))
     const turn=held.has('tl')-held.has('tr');me.dir+=turn*dt*1.7
     const f=held.has('f')-held.has('b'),r=held.has('r')-held.has('l')
     if(f||r){
+      goal=null
       const k=dt*1.35/Math.hypot(f,r),s=Math.sin(me.dir),c=Math.cos(me.dir)
       const dx=(f*s-r*c)*k,dz=(f*c+r*s)*k
       if(clear(me.x+dx,me.z))me.x+=dx
@@ -267,14 +297,17 @@ function frame(now){
 addEventListener('keydown',e=>{const k=KEYS[e.code];if(k&&!e.metaKey&&!e.ctrlKey&&e.target.type!=='range'){held.add(k);$('hint').classList.add('gone');e.preventDefault()}})
 addEventListener('keyup',e=>held.delete(KEYS[e.code]))
 addEventListener('blur',()=>held.clear())
-let drag
-canvas.onpointerdown=e=>{if(!comparing){drag=[e.clientX,e.clientY,e.pointerId];canvas.setPointerCapture(e.pointerId)}}
+let drag,tap=null
+canvas.onpointerdown=e=>{if(!comparing&&e.isPrimary&&e.button===0){drag=[e.clientX,e.clientY,e.pointerId];tap=e.pointerType==='mouse'?null:[e.clientX,e.clientY,e.timeStamp];canvas.setPointerCapture(e.pointerId)}}
 canvas.onpointermove=e=>{
   if(drag?.[2]!==e.pointerId)return
   const k=2.6/width*Math.max(1,width/1100)
   me.dir+=(e.clientX-drag[0])*k;me.dip=Math.max(-1.3,Math.min(1.35,me.dip-(e.clientY-drag[1])*k))
   drag=[e.clientX,e.clientY,e.pointerId];dirty=true
+  if(tap&&Math.hypot(e.clientX-tap[0],e.clientY-tap[1])>9)tap=null
 }
+canvas.onpointerup=e=>{if(tap&&drag?.[2]===e.pointerId&&e.timeStamp-tap[2]<400)walkTo(e.clientX,e.clientY)}
+addEventListener('contextmenu',e=>{if(matchMedia('(pointer:coarse)').matches)e.preventDefault()})
 canvas.onlostpointercapture=()=>{drag=null}
 for(const b of document.querySelectorAll('[data-go]')){
   b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);held.add(b.dataset.go)}
@@ -285,7 +318,7 @@ $('compare').onclick=()=>{
   if(comparing&&!$('still').src)$('still').src=base+'still.webp'
   document.body.classList.toggle('comparing',comparing)
   $('compare').textContent=comparing?'Back to walking':'Compare with the Blender render'
-  held.clear();dirty=true
+  held.clear();goal=null;dirty=true
 }
 $('wipe').oninput=e=>document.body.style.setProperty('--wipe',e.target.value+'%')
 new ResizeObserver(()=>{dirty=true}).observe(canvas)

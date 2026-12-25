@@ -118,6 +118,10 @@ footer{justify-content:space-between;gap:12px;padding:2px 24px 20px}
 #rugTools button{border:1px solid var(--line);font-size:12px;padding:5px 9px;height:30px;color:var(--green)}
 #rugOrder{font-size:12px;color:var(--muted);width:100%}
 #blender[hidden],#rugOrder[hidden]{display:none}
+#sizeTools{display:flex;flex-wrap:wrap;gap:6px 12px;margin:7px 5px 12px 8px}
+#sizeTools label{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}
+#sizeTools input{width:58px;padding:5px 6px;font-size:13px;font-variant-numeric:tabular-nums}
+#sizeTools p{width:100%;font-size:12px;color:var(--muted)}
 #partitionTools{display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin:9px 5px 14px;align-items:center;max-width:340px}
 #partitionTools select,#partitionTools input{min-width:0;font-size:13px;padding:5px 6px}
 #partitionTools label{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
@@ -125,7 +129,7 @@ footer{justify-content:space-between;gap:12px;padding:2px 24px 20px}
 #partitionInfo{color:var(--muted);font-size:12px}
 #partitionInfo:has(+ button[hidden]){grid-column:1/-1}
 #fitPartition{padding:0;height:25px;font-size:12px;justify-self:end;color:var(--green);font-weight:600}
-@media(pointer:coarse){#partitionTools select,#partitionTools input{font-size:16px;height:40px}#partitionTools input{width:56px}}
+@media(pointer:coarse){#partitionTools select,#partitionTools input,#sizeTools input{font-size:16px;height:40px}#partitionTools input{width:56px}}
 .tools .group:first-of-type{min-width:0}
 #rotate{background:var(--wash);color:var(--green)}
 .about{border-top:1px solid var(--line);margin:14px 7px 0;padding-top:12px;font-size:12px;color:var(--muted);line-height:1.5}
@@ -160,9 +164,15 @@ footer:has(#angleEditor:not([hidden])) .scale{display:none}
 #viewModes{padding:3px;border-radius:10px}
 #viewModes button{padding:0 14px}
 #planTools button{gap:6px}
+#renderView{position:absolute;inset:0;visibility:hidden;background:#15110d;color:#f6efe4;display:grid;place-content:center}
+#renderView iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#renderView p{max-width:46ch;padding:20px}
+.rendering #renderView{visibility:visible}
+.rendering :is(.tools,footer,#warning){display:none!important}
+header:has(+main .rendering) :is(#layoutSelect,#files,.actions){visibility:hidden}
 #viewSelect{border:0;font-size:13px;padding:7px 8px;min-width:145px}
 #editTools{margin-left:auto}
-#walkPad{position:absolute;z-index:1;bottom:16px;left:16px;display:grid;grid-template-columns:repeat(3,auto);gap:2px;touch-action:none;user-select:none;background:#fffffff0;backdrop-filter:blur(6px)}
+#walkPad{position:absolute;z-index:1;bottom:16px;left:16px;display:grid;grid-template-columns:repeat(3,auto);gap:2px;touch-action:none;background:#fffffff0;backdrop-filter:blur(6px)}
 #walkPad button{width:40px;height:38px;font-size:19px;touch-action:none}
 #walkPad button:first-child{grid-column:2}
 #walkPad button:nth-child(2){grid-column:1}
@@ -172,6 +182,7 @@ footer:has(#angleEditor:not([hidden])) .scale{display:none}
 .stage.show3d .canvas{height:100%}
 .stage.show3d #plan{position:absolute;visibility:hidden;inset:0}
 .stage.show3d #model{position:absolute;inset:0}
+.stage.show3d{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 .show3d .tools,.show3d footer{position:absolute;inset:0 0 auto;z-index:2;pointer-events:none;justify-content:center}
 .show3d footer{inset:auto 0 16px;padding:0 16px;justify-content:flex-end}
 .show3d .group{pointer-events:auto;box-shadow:0 3px 12px #253c2c1c;background:#fffffff5}
@@ -270,9 +281,9 @@ footer:has(#angleEditor:not([hidden])) .scale{display:none}
       </div>
     </details>
   </div>
-  <div class="group" id="viewModes"><button id="flat">2D plan</button><button id="spatial"><i data-icon="cube"></i>3D view</button><button id="firstPerson">First person</button></div>
+  <div class="group" id="viewModes"><button id="flat">2D plan</button><button id="spatial"><i data-icon="cube"></i>3D view</button><button id="firstPerson">First person</button><button id="render">Render</button></div>
   <div class="actions">
-    <button id="configure" class="outline" title="Room and furniture dimensions" aria-label="Room and furniture dimensions"><i data-icon="settings"></i></button>
+    <button id="configure" class="outline" title="Room measurements" aria-label="Room measurements"><i data-icon="settings"></i></button>
     <button id="blender" class="outline" aria-label="Export for Blender (.glb)" title="Save the room and this camera as a GLB for Blender" hidden><i data-icon="cube"></i><span>Blender</span></button>
     <button id="export" class="primary" aria-label="Export plan as PNG"><i data-icon="download"></i><span>Export plan</span></button>
   </div>
@@ -283,6 +294,7 @@ footer:has(#angleEditor:not([hidden])) .scale{display:none}
       <button id="add" aria-haspopup="dialog" title="Add furniture"><i data-icon="plus"></i>Add</button>
     </div>
     <div id="inventory" aria-label="Furniture sizes in centimetres"></div>
+    <div id="sizeTools" role="group" aria-label="Size in centimetres" hidden></div>
     <div id="rugTools" role="group" aria-label="Layer both large rugs">
       <button id="fanRugs" title="Angle both rugs in opposite directions">Fan out</button>
       <button id="crossRugs" title="Lay one rug across the other">Cross</button>
@@ -331,6 +343,7 @@ footer:has(#angleEditor:not([hidden])) .scale{display:none}
       </div>
       <svg xmlns="http://www.w3.org/2000/svg" id="plan" role="group" aria-label="Office plan in metres. Choose a piece below to move it using the arrow keys."></svg>
       <div id="warning" aria-live="polite" hidden></div>
+      <div id="renderView"></div>
     </div>
     <footer>
       <div class="scale">1 m<div id="bar"></div></div>
@@ -377,9 +390,9 @@ footer:has(#angleEditor:not([hidden])) .scale{display:none}
 </dialog>
 <dialog id="settings" aria-labelledby="settingsTitle">
   <form id="form">
-    <div class="heading"><h2 id="settingsTitle">Room &amp; furniture</h2><button type="button" aria-label="Close" id="closeSettings"><i data-icon="close"></i></button></div>
+    <div class="heading"><h2 id="settingsTitle">Room measurements</h2><button type="button" aria-label="Close" id="closeSettings"><i data-icon="close"></i></button></div>
     <div class="scroll">
-      <p>All measurements are in centimetres. Changes apply to every layout. Undo restores the previous dimensions.</p>
+      <p>All measurements are in centimetres. Changes apply to every layout. Undo restores the previous dimensions. To resize furniture, select it on the plan and use the furniture list.</p>
       <div id="inputs"></div>
       <h3>About the measurements</h3>
       <p>The sketch’s top segments total 510 cm and the right segments total 420 cm. The plan uses the overall 490 × 415 cm, leaving 120 cm for the upper right opening and 115 cm below the right alcove.</p>
@@ -479,6 +492,12 @@ function officePlanner(root, inline) {
     ['Low cabinet', ['cabinetW','Length',60,240], ['cabinetD','Depth',20,65]],
     ['Space to allow', ['pull','Chair depth',60,150], ['entry','Entry depth',60,140], ['door','Closet door',45,120]]
   ]
+  // Furniture sizes are edited beside the selected piece, the rest in the dialog.
+  const sizeKeys={desk:['deskW','deskD'],partition:['partitionW','partitionD'],rug:['rugW','rugD'],runner:['runnerW','runnerD'],
+    sideboard:['sideboardW','sideboardD'],bench:['benchW','benchD'],plant:['plantW'],sofa:['sofaW','sofaD'],extra:['extraW','extraD'],
+    seat:['seatW','seatD'],table:['tableW'],cabinet:['cabinetW','cabinetD']}
+  const inSidebar=new Set([...Object.values(sizeKeys).flat(),'partitionH'])
+  const formSections=()=>inline?sections:sections.filter(([,...rows])=>!rows.every(([k])=>inSidebar.has(k)))
   const options = [
     ['Open lounge','L-shaped desk groups','Two desks along the sublet edge and two along the bottom leave the rug free between the sofas.'],
     ['Team island','Four desks together','Two facing rows keep the team together, with access from either end. The rug ends at the join between rows.'],
@@ -552,7 +571,7 @@ function officePlanner(root, inline) {
     const preset=layout(i)
     return list.length!==preset.length||preset.some((p,j)=>{
       const q=list[j]
-      return Object.keys({...p,...q}).some(k=>p[k]!==q[k])
+      return Object.keys({...p,...q}).some(k=>(p[k]||0)!==(q[k]||0))
     })
   }
   function layout(i,d=s.dims) {
@@ -626,10 +645,19 @@ function officePlanner(root, inline) {
       place('pouf',benchFront-65,d.rightY+d.rightW-90,0)
       // Pieces placed by their centres, as arranged by hand.
       const set=(id,x,y,tilt=0)=>{const p=out.find(o=>o.id===id);p.x=half(x);p.y=half(y);if(tilt)p.tilt=tilt;else delete p.tilt}
-      set('rug',w/2,rowTop+l,4)
+      // The desks sit towards the closet end, leaving the entrance side open.
+      const middleY=Math.max(rowTop+l,h-l-34),away=(l+d.partitionD+4)/2
+      set('rug',w/2,middleY)
+      set('partition',w/2,middleY)
+      for(const [id,x,y] of [['d1',-1,-1],['d3',1,-1],['d2',-1,1],['d4',1,1]])set(id,w/2+x*b/2,middleY+y*away)
+      set('lamp',w+d.rightD-26,d.rightY+34)
+      out.find(o=>o.id==='plant').off=true
       set('seatA',middle-77,-40,-15)
       set('seatB',middle+77,-40,15)
-      set('runner',middle,-d.topD+74.5)
+      set('runner',middle,-d.topD+69.5)
+      set('sideboard',d.sideboardD/2,h-141)
+      set('kenton',-37,h-215)
+      set('crystal',-37,h-70)
     }
     return out
   }
@@ -694,7 +722,7 @@ function officePlanner(root, inline) {
     clearTimeout(cameraTimer)
     cameraTimer=0
     if(walking)lastWalk=modelView.snapshot()
-    const state={...s,roomRev,view3D:in3D,viewpoint:walking?viewpoint:null,camera:lastWalk??null}
+    const state={...s,roomRev,view3D:in3D,rendering,viewpoint:walking?viewpoint:null,camera:lastWalk??null}
     try {
       if (inline) window.openai?.setWidgetState?.({modelContent:{
         layout:options[s.index][0],measurementsCm:s.dims,
@@ -729,7 +757,7 @@ function officePlanner(root, inline) {
 
   // Exact containment for the union of the main rectangle and two alcoves.
   const rect=(x,y,w,h)=>({x,y,w,h,r:x+w,b:y+h})
-  const subletArea=(d=s.dims)=>rect(-d.subletW,0,d.subletW-15,d.height)
+  const subletArea=(d=s.dims)=>rect(-d.subletW,0,d.subletW,d.height)
   const within=(a,b)=>a.x>=b.x && a.r<=b.r && a.y>=b.y && a.b<=b.b
   const centred=(x,y,w,h)=>rect(x-w/2,y-h/2,w,h)
   function footprint(p) {
@@ -1240,7 +1268,7 @@ function officePlanner(root, inline) {
     const off=Math.max(30,18*pixel)
     const bay=subletArea()
     const sideLabel=bay.w/pixel>=95?'Kenton &amp; Crystal':'Sublet'
-    const neighbor=outline(bay,'none',line,1,'stroke-dasharray="5 4"')+
+    const neighbor=path(`M0 0H${bay.x}V${h}H0`,line,1,'none','stroke-dasharray="5 4"')+
       label(bay.x+bay.w/2,42,sideLabel,grey,11,0,600)
     const entry=(a,b,turn=false)=>{
       const xx=(a+b)/2
@@ -1545,8 +1573,34 @@ function officePlanner(root, inline) {
     }).join('')
   }
   const inventory=$('inventory'),catalog=$('catalog')
-  const dividerControls=$('partitionTools'),rugControls=$('rugTools')
+  const dividerControls=$('partitionTools'),rugControls=$('rugTools'),sizeControls=$('sizeTools')
   let inventoryHtml='',lastSelected=''
+  const sharedSize={desk:'All main desks share this size, in every layout.',rug:'Both VALBY RUTA rugs share this size, in every layout.',seat:'All lounge chairs share this size, in every layout.'}
+  let sizedKind=''
+  function renderSizes(row){
+    if(!sizeControls)return
+    const kinds=new Set(selectedPieces().map(kind)),k=kinds.size===1?[...kinds][0]:''
+    sizeControls.hidden=!sizeKeys[k]||!row
+    if(sizeControls.hidden)return
+    if(row.nextElementSibling!==sizeControls)row.after(sizeControls)
+    if(k!==sizedKind){
+      sizedKind=k
+      sizeControls.innerHTML=sizeKeys[k].map(key=>{
+        const [,label,min,max]=fields.find(f=>f[0]===key)
+        return `<label>${label}<input class="form-control" type="number" name="${key}" min="${min}" max="${max}" step="1"></label>`
+      }).join('')+'<p>Centimetres. '+(sharedSize[k]||'Same size in every layout.')+'</p>'
+    }
+    for(const input of sizeControls.querySelectorAll('input'))if(input.valueAsNumber!==s.dims[input.name])input.value=s.dims[input.name]
+  }
+  if(sizeControls)sizeControls.onchange=e=>{
+    const key=e.target.name,[,,min,max]=fields.find(f=>f[0]===key),value=e.target.valueAsNumber
+    if(!Number.isFinite(value)){e.target.value=s.dims[key];return}
+    const before=clone(s)
+    applyMeasurements({...s.dims,[key]:cmp(Math.round(value),min,max)})
+    e.target.value=s.dims[key]
+    record(before)
+    update()
+  }
   function renderInventory(){
     const pieces=shown()
     const html=grouped(pieces,p=>
@@ -1556,25 +1610,30 @@ function officePlanner(root, inline) {
     )||'<p class="about">Add a piece to start furnishing this layout.</p>'
     if(html!==inventoryHtml){
       // Keep the existing control nodes and their input handlers across list changes.
+      const focused=inventory.contains(document.activeElement)&&document.activeElement.matches('input,select')?document.activeElement:null
       inventory.innerHTML=html
       const anchor=id=>inventory.querySelector('[data-select="'+id+'"]')?.parentElement
       const dividerRow=anchor('partition')||inventory
       const rugRow=anchor('rugB')||anchor('rug')||inventory
       dividerRow.after(dividerControls)
       rugRow.after(rugControls)
+      const sizedRow=sizeControls&&!sizeControls.hidden&&anchor(selection.at(-1))
+      if(sizedRow)sizedRow.after(sizeControls)
+      focused?.focus({preventScroll:true})
       inventoryHtml=html
       $('pieceCount').textContent=pieces.length
     }
     const current=selection.at(-1)
     rugControls.hidden=!selection.some(id=>id==='rug'||id==='rugB')
     dividerControls.hidden=!selection.includes('partition')
+    renderSizes(inventory.querySelector('[data-select="'+current+'"]')?.parentElement)
     for(const row of all('[data-select]')){
       const id=row.dataset.select
       pressed(row,selection.includes(id))
       if(current===id&&current!==lastSelected&&matchMedia('(min-width:851px)').matches){
         const list=inventory.parentElement, box=list.getBoundingClientRect(), r=row.getBoundingClientRect()
-        const bottom=id==='partition'?dividerControls.getBoundingClientRect().bottom:
-          id==='rug'||id==='rugB'?rugControls.getBoundingClientRect().bottom:r.bottom
+        const controls=[sizeControls,id==='partition'&&dividerControls,(id==='rug'||id==='rugB')&&rugControls].filter(n=>n&&!n.hidden)
+        const bottom=Math.max(r.bottom,...controls.map(n=>n.getBoundingClientRect().bottom))
         list.scrollTop+=Math.min(0,r.top-box.top-68)+Math.max(0,bottom-box.bottom+8)
       }
     }
@@ -1742,7 +1801,7 @@ function officePlanner(root, inline) {
     $('walkPad').hidden=!walking||seated
     $('viewSelect').value=viewpoint
     const eye=seated?s.dims.seatedH:s.dims.eyeH
-    $('orbitHint').textContent='Drag to look · '+(seated?'Seated':'WASD or arrows to walk')+' · Eye height '+eye+' cm (estimated)'
+    $('orbitHint').textContent='Drag to look · '+(seated?'Seated · Eye height '+eye+' cm (estimated)':matchMedia('(pointer:coarse)').matches?'Tap the floor to walk':'WASD to walk · Q and E to raise and lower · Shift to crouch')
   }
   function jumpTo(id,restore){
     viewpoint=views.includes(id)?id:'left'
@@ -1754,6 +1813,7 @@ function officePlanner(root, inline) {
     jumpTo(views[(views.indexOf(viewpoint)+step+views.length)%views.length])
     save()
   }
+  $('walkPad').oncontextmenu=e=>e.preventDefault()
   for(const button of all('[data-walk]')) {
     const key=button.dataset.walk
     button.onpointerdown=e=>{
@@ -1764,7 +1824,7 @@ function officePlanner(root, inline) {
     button.onlostpointercapture=()=>modelView.move(key,false)
     button.onclick=e=>{if(!e.detail)modelView.step(key)}
   }
-  const walkKey=k=>({arrowup:'w',arrowleft:'a',arrowdown:'s',arrowright:'d'})[k]||(/^[wasd]$/.test(k)?k:null)
+  const walkKey=k=>({arrowup:'w',arrowleft:'a',arrowdown:'s',arrowright:'d'})[k]||(/^([wasdqe]|shift)$/.test(k)?k:null)
   window.addEventListener('keyup',e=>{
     if(walking)modelView.move(walkKey(e.key.toLowerCase()),false)
   })
@@ -1778,7 +1838,31 @@ function officePlanner(root, inline) {
     const vars=inline?['background','foreground','viz-series-1','viz-series-2','viz-series-6','red'].map(k=>'--'+k+':'+theme.getPropertyValue('--'+k)+';').join(''):''
     return `<svg xmlns="http://www.w3.org/2000/svg" style="${vars}" width="${w*6}" height="${h*6}" viewBox="${-w/2} ${-h/2} ${w} ${h}">${defs()}${id==='runner'?runner():rug()}</svg>`
   }
+  // The baked walkthrough is a separate page, loaded the first time it is opened.
+  let rendering=false
+  function setRender(on){
+    if(inline||on===rendering)return
+    rendering=on
+    const holder=$('renderView')
+    root.querySelector('.stage').classList.toggle('rendering',on)
+    pressed($('render'),on)
+    if(!on)return
+    root.querySelector('.stage').classList.add('show3d')
+    pressed($('flat'),false)
+    if(!holder.firstChild){
+      if(location.protocol==='file:')holder.innerHTML='<p>The render can’t load from a file. In this folder run <code>python3 -m http.server</code>, then open <code>localhost:8000</code>.</p>'
+      else{
+        const frame=document.createElement('iframe')
+        frame.title='Real-time render of the boardroom'
+        frame.src='walkthrough/index.html'
+        frame.onload=()=>{if(rendering)frame.contentWindow.focus()}
+        holder.append(frame)
+      }
+    }
+    holder.querySelector('iframe')?.contentWindow.focus()
+  }
   function showModel(active,entry=null,restore=null) {
+    setRender(false)
     if(active && !modelView) {
       try {
         modelView=createRoomView($('model'),mag=>{
@@ -1804,7 +1888,7 @@ function officePlanner(root, inline) {
     $('orbitTools').hidden=!active||walking
     $('walkTools').hidden=!walking
     $('walkPad').hidden=true
-    $('model').setAttribute('aria-label',walking?'First-person office view. Drag to look, use WASD or arrow keys to walk.':'3D office model. Drag to orbit, Shift-drag to pan and scroll to zoom.')
+    $('model').setAttribute('aria-label',walking?'First-person office view. Drag to look, use WASD or arrow keys to walk, Q and E to raise and lower, Shift to crouch.':'3D office model. Drag to orbit, Shift-drag to pan and scroll to zoom.')
     for(const id of ['orbitHint','model']) $(id).hidden=!active
     if ($('export')) {
       $('blender').hidden=!walking
@@ -1817,21 +1901,37 @@ function officePlanner(root, inline) {
     update()
     if(walking)jumpTo(entry,restore)
   }
-  $('flat').onclick=()=>{showModel(false);save()}
-  $('spatial').onclick=()=>{showModel(true);save()}
-  $('firstPerson').onclick=()=>{
-    if(!walking)showModel(true,lastWalk?.id||viewpoint,lastWalk)
+  // Each tab has its own address, so it can be linked to and Back works.
+  const tabs={'2d-plan':'flat','3d-view':'spatial','first-person':'firstPerson','render':'render'}
+  const currentTab=()=>rendering?'render':walking?'first-person':in3D?'3d-view':'2d-plan'
+  function address(push){
+    const hash='#'+currentTab()
+    if(!inline&&location.hash!==hash)window.history[push?'pushState':'replaceState'](null,'',hash)
+  }
+  function openTab(name,push=true){
+    if(name!==currentTab()||name==='2d-plan'){
+      if(name==='render'){showModel(false);setRender(true)}
+      else if(name==='first-person')showModel(true,lastWalk?.id||viewpoint,lastWalk)
+      else showModel(name==='3d-view')
+    }
+    address(push)
     save()
   }
+  for(const [name,id] of Object.entries(tabs))$(id)?.addEventListener('click',()=>openTab(name))
+  if(!inline)window.addEventListener('hashchange',()=>{
+    const name=location.hash.slice(1)
+    if(Object.hasOwn(tabs,name))openTab(name,false)
+    else address(false)
+  })
   for(const id of ['iso','front','across','mountain']) $(id).onclick=()=>modelView.preset(id)
-  pressed($('flat'),true);pressed($('spatial'),false);pressed($('firstPerson'),false)
+  pressed($('flat'),true);pressed($('spatial'),false);pressed($('firstPerson'),false);pressed($('render'),false)
   for (const [id,delta] of [['plus',.25],['minus',-.25],['zoomText',0]]) $(id)?.addEventListener('click',()=>{
     if (in3D) {modelView.zoomBy(delta);return}
     zoom=delta?cmp(zoom+delta,1,2):1
     paint(true)
   })
   function shortcuts(e) {
-    if (e.target.matches('input,select,textarea') || $('settings')?.open || $('layoutTransfer').open || catalog.open || drag) return
+    if (e.target.matches('input,select,textarea') || $('settings')?.open || $('layoutTransfer').open || catalog.open || drag || rendering) return
     const k=e.key.toLowerCase()
     if(k==='escape'&&files.open){files.open=false;return}
     if(walking&&!e.ctrlKey&&!e.metaKey&&!e.altKey) {
@@ -1864,7 +1964,7 @@ function officePlanner(root, inline) {
 
   function renderFields() {
     if (!$('inputs')) return
-    $('inputs').innerHTML=sections.map(([title,...rows])=>`<fieldset><legend>${title}</legend><div class="${inline?'viz-controls':'fields'}">`+
+    $('inputs').innerHTML=formSections().map(([title,...rows])=>`<fieldset><legend>${title}</legend><div class="${inline?'viz-controls':'fields'}">`+
       rows.map(([k,t,min,max])=>`<label class="form-label">${t}<input class="form-control" name="${k}" type="number" min="${min}" max="${max}" step="1" required value="${s.dims[k]}"></label>`).join('')+'</div></fieldset>').join('')
   }
   function openSettings() {
@@ -1878,7 +1978,7 @@ function officePlanner(root, inline) {
   $(inline?'applyRoom':'form').addEventListener(inline?'click':'submit',e=>{
     e.preventDefault()
     if (!$('form').reportValidity()) return
-    const d=Object.fromEntries(fields.map(([k])=>[k,$('form').elements.namedItem(k).valueAsNumber]))
+    const d={...s.dims,...Object.fromEntries(formSections().flatMap(x=>x.slice(1)).map(([k])=>[k,$('form').elements.namedItem(k).valueAsNumber]))}
     if (!validDims(d)) {
       $('error').textContent='Leave at least 40 cm for the top right entrance and enough wall for the closet door below the side alcove.'
       return
@@ -2209,7 +2309,10 @@ function officePlanner(root, inline) {
     addPartition(s.edits[6])
   }
   update()
-  if(savedPlan?.view3D===true)showModel(true,savedPlan.viewpoint,lastWalk)
+  if(!inline&&Object.hasOwn(tabs,location.hash.slice(1)))openTab(location.hash.slice(1),false)
+  else if(savedPlan?.rendering&&!inline)openTab('render',false)
+  else if(savedPlan?.view3D===true)showModel(true,savedPlan.viewpoint,lastWalk)
+  address(false)
 
   // Scripted export, used by export-scene.mjs.
   if(!inline){
@@ -2220,6 +2323,7 @@ function officePlanner(root, inline) {
       if(s.index!==i)choose(i)
       showModel(true,viewId)
       if(!modelView)throw Error('WebGL 2 unavailable')
+      address(false)
     }
     window.officePlannerAPI={
       layouts:options.map(([name])=>name),
@@ -2440,12 +2544,15 @@ function createRoomView(canvas,zoomLabel,cameraChanged) {
       for(let j=0;j<6;j++)rod(top,[px,3,pz],[px+Math.sin(5*j)*4,15+(j*7)%5,pz+Math.cos(5*j)*4],.48,books[j])
     }
     function headphones(px,pz){
-      const set=node(top,px,3.9,pz,21)
-      set.rotation.x=Math.PI/2
-      arc(set,[0,0,0],8.7,9,1.4,'#222324',-.28,3.7)
+      // Laid flat: cups on the desk, the band sloping down to rest on its crown.
+      const set=node(node(top,px,0,pz,21),0,2.95,0)
+      set.rotation.x=Math.PI/2+.2
+      const band=[]
+      for(let j=0;j<=14;j++){const a=-.42+j*(Math.PI+.84)/14;band.push([8.3*Math.cos(a),9.6*Math.sin(a),0])}
+      tube(set,'headband',band,.95,mat('#222324'))
       for(const sign of [-1,1]){
-        block(set,sign*8,-4,0,1.8,8,6,charcoal,1.1)
-        oval(set,sign*6,-4,0,2.4,4.7,3.9,'#232126')
+        block(set,sign*7.7,-4.4,0,1.9,7.4,6,charcoal,.9)
+        oval(set,sign*6,-4.4,0,1.5,4.4,3.7,'#232126')
       }
     }
     function papers(px,pz){
@@ -3349,7 +3456,8 @@ function createRoomView(canvas,zoomLabel,cameraChanged) {
       block(table,x,69.4,0,8,1.2,65.4,steel)
     }
     const alu=named('Laptop aluminium','#a7aaad',{metalness:.68,roughness:.32})
-    for(const [x,z,angle] of [[t.w*.2,13,94],[-t.w*.24,-14,-72]]){
+    // Each laptop faces a chair: the lid opens away from the seat.
+    for(const [x,z,angle] of [[t.w*.24,26,-7],[-t.w*.22,-26,184]]){
       const pc=node(table,x,75,z,angle)
       block(pc,0,.7,0,32,1.4,22,alu,.4)
       block(pc,0,1.45,2,27,.1,11,charcoal)
@@ -4501,9 +4609,37 @@ function createRoomView(canvas,zoomLabel,cameraChanged) {
     scene.matrixWorldAutoUpdate=true
   }
   const held=new Set()
-  let lastMove=0
+  let lastMove=0,goal=null,crouch=0
+  // A tap walks to that spot on the floor, or a few steps towards a wall.
+  function walkTo(clientX,clientY){
+    if(!walk||walk.id==='seat')return
+    const r=canvas.getBoundingClientRect()
+    const ray=new T.Vector3((clientX-r.left)/r.width*2-1,1-(clientY-r.top)/r.height*2,.5).unproject(eyes).sub(eyes.position).normalize()
+    const flat=Math.hypot(ray.x,ray.z)
+    if(flat<.05)return
+    let far=ray.y<0?eyes.position.y*flat/-ray.y:Infinity
+    if(far>600)far=150
+    goal={x:walk.x+ray.x/flat*far,z:walk.z+ray.z/flat*far}
+    lastMove=performance.now()
+    draw()
+  }
+  function approach(ms){
+    const dx=goal.x-walk.x,dz=goal.z-walk.z,left=Math.hypot(dx,dz)
+    // Slow down over the last stretch instead of stopping dead.
+    const distance=Math.min(left,ms*Math.min(.19,.035+left*.003)),steps=Math.max(1,Math.ceil(distance/3))
+    if(left>.5)for(let i=0;i<steps;i++){
+      const x=walk.x+dx/left*distance/steps,z=walk.z+dz/left*distance/steps
+      if(canWalk(x,walk.z))walk.x=x
+      if(canWalk(walk.x,z))walk.z=z
+    }
+    if(ms>0&&left-Math.hypot(goal.x-walk.x,goal.z-walk.z)<distance*.1||left<=.5)goal=null
+    walk.moved=true
+    cameraChanged()
+  }
   function stop(){
     held.clear()
+    goal=null
+    crouch=0
     lastMove=0
   }
   function leave(){
@@ -4572,7 +4708,8 @@ function createRoomView(canvas,zoomLabel,cameraChanged) {
     const zoom={nook:1.115,corner:.99,entry:1.1,door:1.45,hall:1.15,meeting:.85,meetingback:.92,street:1,kitchen:.74,desks:1.15,right:1.27,closet:1.08,shelves:1.31}[id]??1
     walk={x,z,id,dir,dip,zoom}
     if(restore?.id===id&&['x','z','dir','dip','zoom'].every(k=>Number.isFinite(restore[k]))){
-      const {x,z,dir,dip,zoom}=restore
+      const {x,z,dir,dip,zoom,lift}=restore
+      if(Number.isFinite(lift)&&!fixed)walk.lift=T.MathUtils.clamp(lift,25-d.eyeH,250-d.eyeH)
       if(fixed||canWalk(x,z)){
         if(!fixed)Object.assign(walk,{x,z})
         Object.assign(walk,{dir,dip:T.MathUtils.clamp(dip,-1.3,1.44),zoom:T.MathUtils.clamp(zoom,.6,2.8)})
@@ -4593,8 +4730,16 @@ function createRoomView(canvas,zoomLabel,cameraChanged) {
     walk.moved=true
     cameraChanged()
   }
+  // Extra height above or below standing, kept between 25 cm and the ceiling.
+  function raise(cm){
+    if(!cm)return
+    walk.lift=T.MathUtils.clamp((walk.lift||0)+cm,25-dim.eyeH,250-dim.eyeH)
+    cameraChanged()
+  }
   function step(key,distance=16){
+    if(key!=='shift')goal=null
     travel((key==='w')-(key==='s'),(key==='d')-(key==='a'),distance)
+    raise((key==='q')-(key==='e'))
     draw()
   }
   function move(key,down){
@@ -4606,16 +4751,21 @@ function createRoomView(canvas,zoomLabel,cameraChanged) {
   }
   function perspective(aspect){
     const now=performance.now()
-    if(held.size){
-      travel(held.has('w')-held.has('s'),held.has('d')-held.has('a'),Math.min(70,now-lastMove)*.115)
+    const ducked=Number(held.has('shift'))
+    if(held.size||goal||crouch!==ducked){
+      const ms=Math.min(70,now-lastMove)
       lastMove=now
+      travel(held.has('w')-held.has('s'),held.has('d')-held.has('a'),ms*.115)
+      raise((held.has('q')-held.has('e'))*ms*.07)
+      if(goal)approach(ms)
+      crouch=ducked?Math.min(1,crouch+ms/160):Math.max(0,crouch-ms/160)
       draw()
     }
-    const {x,z,id,dir,dip,zoom}=walk
+    const {x,z,id,dir,dip,zoom,lift=0}=walk
     // The porch and pavement sit a few centimetres below the floor inside.
     const e=extents(dim)
     const step=x>e.door&&(z<14||x>e.ex+14)?-1-5*Math.min(1,Math.max(0,(x-e.ex-2)/24)):0
-    const y=(id==='seat'?dim.seatedH:id==='meeting'&&!walk.moved?132:id==='entry'||id==='door'?Math.min(150,dim.eyeH):dim.eyeH)+step
+    const y=(id==='seat'?dim.seatedH:id==='meeting'&&!walk.moved?132:id==='entry'||id==='door'?Math.min(150,dim.eyeH):dim.eyeH)*(1-.4*crouch*(2-crouch))+lift*(1-.4*crouch)+step
     // The street door swings in as a walker nears it.
     const near=walk.moved&&z>-e.hallD&&z<0?Math.min(1,Math.max(0,(150-Math.abs(x-e.door))/60)):0
     if(doorHinge&&doorHinge.rotation.y!==-1.45*near){
@@ -4675,12 +4825,13 @@ function createRoomView(canvas,zoomLabel,cameraChanged) {
   canvas.onpointerdown=e=>{
     if(!e.isPrimary||e.button!==0)return
     canvas.setPointerCapture(e.pointerId)
-    orbit={x:e.clientX,y:e.clientY,id:e.pointerId}
+    orbit={x:e.clientX,y:e.clientY,id:e.pointerId,from:[e.clientX,e.clientY],at:e.timeStamp,tap:e.pointerType!=='mouse'}
   }
   canvas.onpointermove=e=>{
     if(orbit?.id!==e.pointerId)return
     const dx=e.clientX-orbit.x,dy=e.clientY-orbit.y
     orbit.x=e.clientX;orbit.y=e.clientY
+    if(Math.hypot(e.clientX-orbit.from[0],e.clientY-orbit.from[1])>9)orbit.tap=false
     if(walk){
       const speed=Math.max(.0045,2.6/canvas.clientWidth)/walk.zoom
       walk.dir+=dx*speed
@@ -4697,6 +4848,9 @@ function createRoomView(canvas,zoomLabel,cameraChanged) {
       pitch=Math.min(1.53,Math.max(.12,pitch+dy*.0036))
     }
     draw()
+  }
+  canvas.onpointerup=e=>{
+    if(orbit?.id===e.pointerId&&orbit.tap&&e.timeStamp-orbit.at<400)walkTo(e.clientX,e.clientY)
   }
   canvas.onlostpointercapture=()=>{orbit=null}
   function zoomBy(delta){
