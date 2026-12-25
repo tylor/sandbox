@@ -1,6 +1,6 @@
 import { gridOf, LV } from './building.js'; import { ROAD, GORE, MAIN } from './city.js'; import { PLACES } from './data.js'; import { TOUCH, setAct } from './touch.js';
 const el = document.getElementById('ui');
-el.innerHTML = `<div id="game" class="hide"><div id="hud" class="sh"><div id="stars"></div><div id="clock"></div><div id="cash">$0.00</div><div id="wep">200 PAIRS · CLEAN</div></div>
+el.innerHTML = `<div id="game" class="hide"><div id="hud" class="sh"><div id="stars"></div><div id="clock"></div><div id="wep">200 PAIRS · NEW</div></div>
 <div id="lvl" class="sh"></div><div id="map"><canvas width="472" height="332"></canvas></div><div id="obj" class="sh"></div><div id="sub"></div><div id="hint"></div><div id="place" class="sh"></div><div id="toast" class="sh"></div><div id="radio" class="sh"></div><div id="phone"><h3>DISPATCH</h3>calling…<div class="av">🧦</div></div></div>
 <div id="fade"></div><div id="lift"></div>
 <div id="title"><h1><span>Grand</span><span class="g">Gift Auto</span></h1><h2>Van City</h2><p>One van. One new building. Two hundred pairs of clean socks. Someone has to do the right thing.</p><div id="go">Loading the neighbourhood…<div class="bar"><i></i></div></div></div>
