@@ -1,10 +1,10 @@
 import { gridOf, LV } from './building.js'; import { ROAD, GORE, MAIN } from './city.js'; import { PLACES } from './data.js'; import { TOUCH, setAct } from './touch.js';
 const el = document.getElementById('ui');
 el.innerHTML = `<div id="game" class="hide"><div id="hud" class="sh"><div id="stars"></div><div id="clock"></div><div id="cash">$0.00</div><div id="wep">200 PAIRS · CLEAN</div></div>
-<div id="lvl" class="sh"></div><div id="map"><canvas width="472" height="332"></canvas></div><div id="obj" class="sh"></div><div id="sub"></div><div id="hint"></div><div id="act"></div><div id="place" class="sh"></div><div id="toast" class="sh"></div><div id="radio" class="sh"></div><div id="phone"><h3>DISPATCH</h3>calling…<div class="av">🧦</div></div></div>
+<div id="lvl" class="sh"></div><div id="map"><canvas width="472" height="332"></canvas></div><div id="obj" class="sh"></div><div id="sub"></div><div id="hint"></div><div id="place" class="sh"></div><div id="toast" class="sh"></div><div id="radio" class="sh"></div><div id="phone"><h3>DISPATCH</h3>calling…<div class="av">🧦</div></div></div>
 <div id="fade"></div><div id="lift"></div>
 <div id="title"><h1><span>Grand</span><span class="g">Gift Auto</span></h1><h2>Van City</h2><p>One van. One new building. Two hundred pairs of clean socks. Someone has to do the right thing.</p><div id="go">Loading the neighbourhood…<div class="bar"><i></i></div></div></div>
-<div id="pass"></div><div id="pause"><div><h2>Paused</h2>${TOUCH ? 'Tap' : 'Click'} to get back to doing good.${TOUCH ? '' : `<table><tr><td><kbd>W A S D</kbd></td><td>Move / drive</td></tr><tr><td>Mouse</td><td>Look (or <kbd>←</kbd> <kbd>→</kbd> on foot)</td></tr><tr><td><kbd>Shift</kbd></td><td>Jog</td></tr><tr><td><kbd>E</kbd></td><td>Talk / use / continue</td></tr><tr><td><kbd>F</kbd></td><td>Get in or out of the van</td></tr><tr><td><kbd>Q</kbd> <kbd>H</kbd></td><td>Radio, horn</td></tr></table>`}</div></div>`;
+<div id="pass"></div><div id="pause"><div><h2>Paused</h2>${TOUCH ? 'Tap' : 'Click'} to get back to doing good.${TOUCH ? '' : `<table><tr><td><kbd>W A S D</kbd> or arrows</td><td>Walk and drive</td></tr><tr><td>Drag</td><td>Look around</td></tr><tr><td><kbd>Space</kbd></td><td>Press the yellow button</td></tr><tr><td><kbd>Esc</kbd></td><td>Pause</td></tr></table>`}</div></div>`;
 export const $ = id => document.getElementById(id); const timers = {};
 const flash = (id, html, ms) => { const e = $(id); e.innerHTML = html; e.classList.add('on'); clearTimeout(timers[id]); timers[id] = setTimeout(() => e.classList.remove('on'), ms); };
 export const toast = (t, ms = 2200) => flash('toast', t, ms), radioUI = s => flash('radio', `${s.name}<small>${s.sub}</small>`, 2600);
@@ -12,8 +12,8 @@ let lastP = null; export const reshow = () => { if (lastP && performance.now() -
 export const placeCard = (p, n) => { const h = `<h2>${p.name}</h2><p>${p.fact}<br><small>Discovered ${n}/${PLACES.length}</small></p>`; lastP = { t: performance.now(), h }; flash('place', h, 8000); };
 export const placeName = t => { if (!$('place').classList.contains('on')) flash('place', `<h2>${t}</h2>`, 2600); };
 export const objective = h => $('obj').innerHTML = h; export const hint = (h, ms = 7000) => { const e = $('hint'); e.innerHTML = h; e.style.display = h ? 'block' : 'none'; clearTimeout(timers.h); if (h) timers.h = setTimeout(() => e.style.display = 'none', ms); };
-export const act = h => { const e = $('act'); if (TOUCH) { if (e._h !== h) { e._h = h; setAct(h); } return; } if (e._h !== h) { e._h = h; e.innerHTML = h || ''; e.style.display = h ? 'block' : 'none'; } };
-export const sub = (who, t) => { const e = $('sub'); if (!who) { e.style.display = 'none'; $('obj').style.visibility = ''; return; } $('obj').style.visibility = 'hidden'; e.style.display = 'block'; e.innerHTML = `<span><em class="${who === 'YOU' ? 'y' : ''}">${who}:</em> ${t}</span><small class="sh">${TOUCH ? 'Tap to continue' : '<kbd>E</kbd> continue'}</small>`; };
+let actT; export const act = t => { if (actT !== t) { actT = t; setAct(t); } };
+export const sub = (who, t) => { const e = $('sub'); if (!who) { e.style.display = 'none'; $('obj').style.visibility = ''; return; } $('obj').style.visibility = 'hidden'; e.style.display = 'block'; e.innerHTML = `<span><em class="${who === 'YOU' ? 'y' : ''}">${who}:</em> ${t}</span><small class="sh">${TOUCH ? 'Tap to continue' : 'Click or <kbd>Space</kbd> to continue'}</small>`; };
 export const stars = (n, neu) => $('stars').innerHTML = [1, 2, 3, 4, 5].map(i => i <= n ? `<b class="${neu && i === n ? 'new' : ''}">★</b>` : '★').join('');
 // minimap, rotates with the camera like it should
 const cv = document.querySelector('#map canvas'), g = cv.getContext('2d'), cache = {};

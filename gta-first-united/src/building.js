@@ -19,6 +19,9 @@ export async function loadBuilding(scene, onProgress, lite = false) {
     wood: std({ map: wood(), roughness: .6 }), slat: std({ map: slats() }), paver: std({ map: paver() }), white: std({ color: 0xf1eee8 }), conc: std({ map: noise(176, 172, 166, 6) }), roof: std({ color: 0x9a958d }) };
   const make = (s, uv) => {
     const q = new Uint16Array(buf, s.p, s.n * 9), pos = new Float32Array(q.length); for (let i = 0; i < q.length; i++) pos[i] = q[i] * hdr.scale + hdr.off[i % 3];
+    // The model has a dropped ceiling running straight through the open stair on L1 and L2 (chest height at the landings). Collapse those panels.
+    if (s.mat === 'solid' && (s.level === 1 || s.level === 2)) { const y0 = [0, 2.94, 7.04][s.level], y1 = y0 + .1; tri: for (let i = 0; i < pos.length; i += 9) { for (let k = i; k < i + 9; k += 3) if (pos[k] < 15.4 || pos[k] > 21.5 || pos[k + 1] < y0 || pos[k + 1] > y1 || pos[k + 2] < -36.6 || pos[k + 2] > -31.5) continue tri; pos.fill(0, i, i + 9); } }
+    if (s.level != null && s.mat !== 'glass') voxelize(pos);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.computeVertexNormals();
     const c = new Uint8Array(buf, s.c, s.n * 3), col = new Uint8Array(s.n * 9); const t = new THREE.Color();
     for (let i = 0; i < s.n; i++) { t.setRGB(c[i * 3] / 255, c[i * 3 + 1] / 255, c[i * 3 + 2] / 255, THREE.SRGBColorSpace); for (let k = 0; k < 3; k++) { col[i * 9 + k * 3] = t.r * 255; col[i * 9 + k * 3 + 1] = t.g * 255; col[i * 9 + k * 3 + 2] = t.b * 255; } }
@@ -42,6 +45,7 @@ export async function loadBuilding(scene, onProgress, lite = false) {
     for (const p of d.parts) { const piv = new THREE.Group(); piv.position.set(p.piv[0], 0, p.piv[1]);
       for (const [k, mat] of [['solid', M.solid], ['glass', M.glass]]) if (p[k].n) { const g = make(p[k]); g.translate(-p.piv[0], 0, -p.piv[1]); const o = new THREE.Mesh(g, mat); o.castShadow = k === 'solid' && !lite; o.receiveShadow = true; piv.add(o); }
       root.add(piv); e.parts.push({ piv, sgn: p.sgn }); }
+    const p0 = d.parts[0].piv, p1 = d.parts[1]?.piv || [d.c[0], d.c[2]], sx = d.hi[0] - d.lo[0], sz = d.hi[2] - d.lo[2]; let ux = p1[0] - p0[0], uz = p1[1] - p0[1]; if (sz < sx * .4) { ux = 1; uz = 0; } else if (sx < sz * .4) { ux = 0; uz = 1; } const ul = Math.hypot(ux, uz) || 1; e.ux = ux / ul; e.uz = uz / ul;
     doors.push(e);
   }
   await brickBox(root); await housePosts(root); featureWalls(root); return { root, M, hdr };
@@ -76,7 +80,7 @@ function featureWalls(root) { // paint colours matched to the July 2026 photos
   P(5.6, 2.9, LIME, 18, LV[2] + 1.45, -9.3, Math.PI);                    // women's drop-in / showers, L2
   P(2.7, 3, LIME, 20.85, LV[2] + 1.5, -5.65, -Math.PI / 2);
   P(4.5, 2.9, PUR, 17.2, LV[3] + 1.45, -12.36, 0); P(4.6, 2.9, PUR, 15.02, LV[3] + 1.45, -8.5, Math.PI / 2); // legal, L3
-  const col = (x, z, L, c, h = 3) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, h, 24), new THREE.MeshStandardMaterial({ color: c, roughness: .6 })); m.position.set(x, LV[L] + h / 2, z); m.receiveShadow = m.castShadow = true; root.add(m); };
+  const col = (x, z, L, c, h = 3) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.66, .66, h, 32), new THREE.MeshStandardMaterial({ color: c, roughness: .6 })); m.position.set(x, LV[L] + h / 2, z); m.receiveShadow = m.castShadow = true; root.add(m); };
   col(28.4, -30, 2, Y, 3.1);
 }
 // ---------- collision
@@ -94,4 +98,20 @@ export const stairWalk = (x, z) => x > 15.72 && x < 21.15 && z > -35.95 && (x < 
 export function stairH(x, z) { const c = v => Math.max(0, Math.min(1, v)); if (z < -34.4) return .42 + .13 * c((x - 17.9) / 1.0); return x < 18.4 ? .42 * c((-31.58 - z) / 2.8) : .55 + .45 * c((z + 34.39) / 2.8); }
 export const inside = (x, z) => z > -36.7 + (x < 15 ? Math.max(0, 1.9 - (x - 2) * .14) * .4 : 0) && z < 0 && x < 38.4 && x > 2 + Math.max(0, z + 36) * .115;
 export function cullDoors(p, r) { for (const d of doors) { const v = Math.abs(p.y - LV[d.level]) < 4.6 && Math.hypot(p.x - d.c[0], p.z - d.c[2]) < r; d.parts.forEach(q => q.piv.visible = v); } }
-export function updateDoors(dt, actors) { for (const d of doors) { const fl = LV[d.level]; const near = actors.some(p => Math.abs(p.y - fl) < 1.2 && Math.hypot(p.x - d.c[0], p.z - d.c[2]) < 1.5 + d.w * .3); const t = near ? 1 : 0; if (d.a !== t) { d.a += Math.sign(t - d.a) * Math.min(Math.abs(t - d.a), dt * 3.2); const e = d.a * d.a * (3 - 2 * d.a); d.parts.forEach(p => p.piv.rotation.y = p.sgn * e * 1.45); } } }
+// where a walk or sight line crosses a doorway: 0..1 along the line, or -1
+const crosses = (d, x0, z0, x1, z1) => { const cx = d.c[0], cz = d.c[2], a = (x0 - cx) * -d.uz + (z0 - cz) * d.ux, b = (x1 - cx) * -d.uz + (z1 - cz) * d.ux; if (a * b > 0 || a === b) return -1; const t = a / (a - b), x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t; return Math.abs((x - cx) * d.ux + (z - cz) * d.uz) < d.w / 2 + .08 ? t : -1; };
+// A door opens if the GPS route runs through it, or you walk straight at it. Passing by leaves it shut. It stays open until you and the camera are through.
+export function updateDoors(dt, p, route, cam) {
+  const segs = [], foot = p.mode === 'foot' && !p.inS; if (foot && route?.length > 1) { let k = 0, bd = 1e9; route.forEach((r, i) => { const q = Math.hypot(r[0] - p.x, r[1] - p.z); if (q < bd) { bd = q; k = i; } }); let x = p.x, z = p.z, len = 0; if (bd < 1.5) for (let i = k + 1; i < route.length && len < 2.6; i++) { const [a, b] = route[i]; segs.push([x, z, a, b]); len += Math.hypot(a - x, b - z); x = a; z = b; } }
+  const push = foot && p.v > .5 ? [p.x, p.z, p.x + p.dx * 1.6, p.z + p.dz * 1.6] : null;
+  for (const d of doors) { const near = Math.abs(p.y - LV[d.level]) < 1.2 ? Math.hypot(p.x - d.c[0], p.z - d.c[2]) : 99; let t = 0;
+    if (near < 4.5) { if (segs.some(s => crosses(d, ...s) >= 0)) t = 1; else if (push && crosses(d, ...push) >= 0) { const q = crosses(d, ...push) * 1.6 + .45; if (!solid(d.level, p.x + p.dx * q, p.z + p.dz * q, .15)) t = 1; } else if (d.a > 0 && (near < 1.25 || crosses(d, p.x, p.z, cam.x, cam.z) >= 0)) t = 1; }
+    if (d.a !== t) { d.a += Math.sign(t - d.a) * Math.min(Math.abs(t - d.a), dt * 3.8); const e = d.a * d.a * (3 - 2 * d.a); d.parts.forEach(p => p.piv.rotation.y = p.sgn * e * 1.45); } } }
+export const doorHit = (y, x0, z0, x1, z1) => { let m = 1; for (const d of doors) if (d.a < .5 && Math.abs(y - LV[d.level]) < 1.2 && Math.hypot(x0 - d.c[0], z0 - d.c[2]) < 6) { const t = crosses(d, x0, z0, x1, z1); if (t >= 0 && t < m) m = t; } return m; };
+export const doorState = () => doors.map(d => [d.level, d.c[0], d.c[2], d.a]);
+// ---------- coarse 3D map of floors, ceilings, stairs and walls, so the camera can stay inside rooms
+const V = { r: .12, y0: -.6, nx: 334, ny: 150, nz: 384 }; const vox = new Uint8Array(V.nx * V.ny * V.nz >> 3);
+function voxelize(p) { for (let i = 0; i < p.length; i += 9) { if (Math.min(p[i + 1], p[i + 4], p[i + 7]) > 17.2) continue; const ax = p[i], ay = p[i + 1], az = p[i + 2], bx = p[i + 3] - ax, by = p[i + 4] - ay, bz = p[i + 5] - az, cx = p[i + 6] - ax, cy = p[i + 7] - ay, cz = p[i + 8] - az;
+  const lb = Math.hypot(bx, by, bz), lc = Math.hypot(cx, cy, cz), lm = Math.max(lb, lc, Math.hypot(cx - bx, cy - by, cz - bz)), A = Math.hypot(by * cz - bz * cy, bz * cx - bx * cz, bx * cy - by * cx); if (A < lm * .13) continue; // skip rails, mullions, pipes
+  const n = Math.ceil(lm / .1); for (let u = 0; u <= n; u++) for (let v = 0; v <= n - u; v++) { const s = u / n, t = v / n, x = (ax + bx * s + cx * t - G.ox) / V.r | 0, y = (ay + by * s + cy * t - V.y0) / V.r | 0, z = (az + bz * s + cz * t - G.oz) / V.r | 0; if (x < 0 || y < 0 || z < 0 || x >= V.nx || y >= V.ny || z >= V.nz) continue; const k = (y * V.nz + z) * V.nx + x; vox[k >> 3] |= 1 << (k & 7); } } }
+export const voxAt = (x, y, z) => { x = Math.floor((x - G.ox) / V.r); y = Math.floor((y - V.y0) / V.r); z = Math.floor((z - G.oz) / V.r); if (x < 0 || y < 0 || z < 0 || x >= V.nx || y >= V.ny || z >= V.nz) return false; const k = (y * V.nz + z) * V.nx + x; return !!(vox[k >> 3] & 1 << (k & 7)); };

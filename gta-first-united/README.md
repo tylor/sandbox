@@ -6,7 +6,7 @@ A GTA-style mission about delivering 200 pairs of clean socks to FIRST UNITED's 
     npm run dev      # http://localhost:5199
     npm run build    # static site in dist/
 
-Phones and tablets get touch controls (`src/touch.js`) and a lighter renderer. Force it on desktop with `?touch`; `?touch&hq` keeps the full renderer.
+Everyone plays with the same on-screen buttons (`src/touch.js`); on desktop the space bar presses the yellow one. Phones and tablets add a thumb stick and a lighter renderer. Force it on desktop with `?touch`; `?touch&hq` keeps the full renderer.
 
 - `src/data.js`: all dialogue, facts, floors and mission stops. `where: 'inferred'` marks room placements that need confirming with FIRST UNITED.
 - `src/main.js`: player, van, camera, mission logic. `building.js`: model, doors, stairs, collision. `furnish.js`: furniture and signs. `city.js`, `people.js`, `audio.js` (all synthesized), `ui.js`.
