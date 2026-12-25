@@ -5,7 +5,7 @@ export const stick = { x: 0, y: 0, on: false }, pedal = { go: false, brake: fals
 if (TOUCH) document.body.classList.add('touch');
 export function initTouch(canvas, { press, talking }) {
   const el = document.createElement('div'); el.id = 'touch';
-  el.innerHTML = `<div id="stick"><i></i></div><button id="tAct"></button><div id="tVan"><button id="tOut">Hop out</button><button id="tRadio">Radio</button><button id="tHorn">Horn</button></div><button id="tBrake">Brake</button><button id="tGo">Go</button>`;
+  el.innerHTML = `<div id="stick"><i></i></div><button id="tAct"></button><div id="tVan"><button id="tOut">Hop out</button><button id="tRadio">Radio</button><button id="tHorn">Horn</button></div><button id="tBrake">Back up</button><button id="tGo">Go</button>`;
   document.getElementById('ui').append(el); const $ = i => document.getElementById(i), base = $('stick'), nub = base.firstChild, R = 52; let sid = null, lid = null, sx = 0, sy = 0, lx = 0, ly = 0;
   const reset = () => { sid = null; stick.x = stick.y = 0; stick.on = false; base.classList.remove('on'); base.style.cssText = ''; nub.style.transform = ''; };
   canvas.addEventListener('pointerdown', e => { e.preventDefault(); if (talking()) return press('Act'); try { canvas.setPointerCapture(e.pointerId); } catch { }
@@ -18,4 +18,4 @@ export function initTouch(canvas, { press, talking }) {
   releaseAll = () => { reset(); lid = null; pedal.go = pedal.brake = false; $('tGo').classList.remove('dn'); $('tBrake').classList.remove('dn'); }; addEventListener('blur', releaseAll); addEventListener('resize', releaseAll);
 }
 export let releaseAll = () => { };
-export const setAct = t => { const b = document.getElementById('tAct'); if (!b) return; b.style.display = t ? 'block' : ''; if (t) b.innerHTML = t + (TOUCH ? '' : ' <kbd>Space</kbd>'); };
+export const setAct = t => { const b = document.getElementById('tAct'); if (!b) return; b.style.display = t ? 'flex' : ''; if (t) b.innerHTML = `<span>${t}</span>` + (TOUCH ? '' : '<kbd>Space</kbd>'); };

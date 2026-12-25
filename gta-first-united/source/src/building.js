@@ -88,7 +88,8 @@ const cell = (L, x, z) => { const i = (x - G.ox) / G.res | 0, k = (z - G.oz) / G
 export const gridOf = L => ({ g: grids[L], ...G });
 export function blockCircle(L, x, z, r) { const R = Math.ceil(r / G.res), ci = (x - G.ox) / G.res | 0, ck = (z - G.oz) / G.res | 0; for (let k = -R; k <= R; k++) for (let i = -R; i <= R; i++) if (i * i + k * k <= R * R && ci + i >= 0 && ck + k >= 0 && ci + i < G.w && ck + k < G.h) grids[L][(ck + k) * G.w + ci + i] = 1; }
 export function setBox(L, x0, z0, x1, z1, v = 1) { for (let z = z0; z <= z1; z += G.res) for (let x = x0; x <= x1; x += G.res) { const i = (x - G.ox) / G.res | 0, k = (z - G.oz) / G.res | 0; if (i >= 0 && k >= 0 && i < G.w && k < G.h) grids[L][k * G.w + i] = v; } }
-const walls = {}; export const snapshotWalls = () => { for (const L of [1, 2, 3, 4]) walls[L] = grids[L].slice(); }; // camera ignores furniture
+export const addGrid = (L, free, block) => { grids[L] = new Uint8Array(G.w * G.h).fill(2); /* 2 = off the edge */ for (const b of free) setBox(L, ...b, 0); for (const b of block) setBox(L, ...b); };
+const walls = {}; export const snapshotWalls = () => { for (const L of [1, 2, 3, 4, 5]) walls[L] = grids[L].slice(); }; // camera ignores furniture
 export const wallAt = (L, x, z) => { for (const [a, b] of [[0, 0], [.12, 0], [-.12, 0], [0, .12], [0, -.12]]) { const i = (x + a - G.ox) / G.res | 0, k = (z + b - G.oz) / G.res | 0; if (i >= 0 && k >= 0 && i < G.w && k < G.h && walls[L][k * G.w + i]) return true; } return false; };
 const OFF = [...Array(10)].map((_, i) => [Math.cos(i * .628), Math.sin(i * .628)]);
 export function solid(L, x, z, r = .22) { if (cell(L, x, z)) return true; for (const [a, b] of OFF) if (cell(L, x + a * r, z + b * r)) return true; return false; }

@@ -52,7 +52,7 @@ html{height:100%;overscroll-behavior:none}body.touch{position:fixed;inset:0;touc
 
 /* ---------- the same buttons on desktop */
 body:not(.touch){--l:26px;--r:28px;--t:22px;--b:26px}body:not(.touch) #c{cursor:grab}body:not(.touch) #c:active{cursor:grabbing}#touch button,#sub{cursor:pointer}#sub{pointer-events:auto}
-body:not(.touch) :is(#stick,#tGo,#tBrake){display:none!important}body:not(.touch) #touch #tAct{left:50%;right:auto;bottom:96px;transform:translateX(-50%);white-space:nowrap}
+body:not(.touch) :is(#stick,#tGo){display:none!important}body:not(.touch) #touch #tAct{left:50%;right:auto;bottom:96px;transform:translateX(-50%);white-space:nowrap}
 body:not(.touch) #touch #tVan button{bottom:var(--b)}#tAct kbd{background:var(--ink);color:#fff;font-size:12px;margin-left:8px;vertical-align:2px}
 #lift button.want{background:#f4b23326;box-shadow:inset 4px 0 0 var(--amber);padding-left:14px}#lift button kbd{margin-left:auto}#lift button[data-x]{justify-content:center;background:#fff2;margin-top:10px;font-weight:700}
 body:not(.touch).menu :is(#touch,#hint,#place,#obj,#toast,#radio){visibility:hidden}
@@ -73,3 +73,22 @@ kbd{text-shadow:none}#sub small,.touch #sub small{display:table;margin:10px auto
 #badge{position:absolute;right:4vw;top:5vh;width:clamp(150px,17vw,250px);background:#fff;padding:16px 20px;border-radius:12px;transform:rotate(5deg);box-shadow:0 5px 0 #1c0f33}
 .touch #badge{right:max(18px,env(safe-area-inset-right));top:max(22px,env(safe-area-inset-top));width:136px;padding:10px 12px;border-radius:9px}
 @media(orientation:landscape){.touch #title h1{font-size:min(17vh,84px)}}
+
+/* ---------- incoming call */
+#callbg{position:absolute;inset:0;background:#120a22b8;opacity:0;transition:opacity .35s}.calling #callbg{opacity:1;pointer-events:auto;cursor:pointer}.calling :is(#touch,#hint){visibility:hidden}
+#phone{transition:right .45s cubic-bezier(.2,.9,.3,1),bottom .45s cubic-bezier(.2,.9,.3,1),width .45s,height .45s,transform .45s}#answer{display:none}
+#phone.ring,.touch #phone.ring{right:50%;bottom:50%;width:290px;height:430px;padding:22px 20px;border-width:8px;border-radius:32px;font-size:19px;font-weight:700;transform:translate(50%,50%);pointer-events:auto;cursor:pointer;box-shadow:0 0 0 0 #ffb0d8aa,0 24px 70px #000a;animation:callin .45s cubic-bezier(.2,1.5,.4,1),buzz 1.9s .45s infinite}
+#phone.ring h3,.touch #phone.ring h3{font-size:34px;margin:26px 0 6px}#phone.ring .av,.touch #phone.ring .av{width:120px;height:120px;font-size:62px;margin:28px auto 34px}
+#phone.ring #answer{display:flex;align-items:center;justify-content:center;width:100%;min-height:62px;font:700 24px/1 Davis,sans-serif;color:var(--ink);background:var(--amber);border:3px solid #fff;border-radius:999px;cursor:pointer}
+@keyframes callin{from{transform:translate(50%,140%) scale(.7)}}@keyframes buzz{0%,38%,100%{transform:translate(50%,50%);box-shadow:0 0 0 0 #ffb0d8aa,0 24px 70px #000a}4%,12%,20%,28%{transform:translate(calc(50% - 5px),50%) rotate(-2.2deg)}8%,16%,24%,32%{transform:translate(calc(50% + 5px),50%) rotate(2.2deg)}60%{box-shadow:0 0 0 34px #ffb0d800,0 24px 70px #000a}}
+@media(orientation:landscape) and (max-height:480px){#phone.ring,.touch #phone.ring{height:310px;width:270px;padding:12px 18px}#phone.ring h3,.touch #phone.ring h3{font-size:27px;margin:8px 0 2px}#phone.ring .av,.touch #phone.ring .av{width:84px;height:84px;font-size:44px;margin:14px auto 18px}#phone.ring #answer{min-height:54px}}
+@media(prefers-reduced-motion:reduce){#phone.ring{animation:none!important}}
+/* ---------- Davis Sans sits high in its line; nudge button labels to the optical centre */
+#start{display:flex;align-items:center;justify-content:center;width:fit-content}#touch #tAct{align-items:center;justify-content:center}:is(#start,#tAct,#answer) span{position:relative;top:.095em}
+:is(#start,#tAct,#answer) kbd{line-height:1;padding:.36em .6em .19em;margin:0 0 0 .8em;vertical-align:0}#sub small{padding-top:9px;padding-bottom:6px}#sub small kbd{padding:4px 10px 1px}
+#touch #tVan button,#touch #tGo,#touch #tBrake{padding-top:.19em}#pass a,#pass button{padding:14px 20px 11px}
+
+/* ---------- back up */
+body:not(.touch) #touch #tBrake{right:calc(var(--r) + 262px);bottom:var(--b);width:auto;height:auto;white-space:nowrap}body:not(.touch) #touch #tVan button,body:not(.touch) #touch #tBrake{min-height:44px;font-size:15px;padding:.19em 14px 0;border-radius:999px}#tBrake kbd{font-size:12px;line-height:1;padding:.36em .6em .19em;margin-left:6px}.touch #tBrake{line-height:1.05}
+#touch #tBrake.nudge{background:var(--amber);color:var(--ink);border-color:#fff;animation:nudge 1s ease-in-out infinite}
+@media(orientation:landscape){.touch #toast{top:56%}}

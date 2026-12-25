@@ -13,8 +13,9 @@ export const PLACES = [
   { id: 'multi', L: 3, box: [5.6, -34, 12.8, -9.8], name: 'Multi-Purpose Rooms', where: 'inferred', fact: 'Three flexible rooms with folding walls, for events, programs and community partners.' },
   { id: 'deck', L: 4, box: [23, -8.2, 38, -2.6], name: 'Rooftop Deck', where: 'inferred', fact: 'For ceremonies, music and fresh air, with Indigenous landscaping. The seven floors above are homes for Indigenous people, run by Lu’ma Native Housing Society.' },
   { id: 'brick', L: 4, box: [33.6, -8.2, 38, -5], name: 'A Piece of the Old Place', where: 'site', fact: 'A brick from the 1965 FIRST UNITED building is set into a concrete planter up here, so a piece of it came along.' },
+  { id: 'roof', L: 5, box: [6, -37, 36, -22.5], name: 'The Very Top', where: 'game only', fact: 'You just passed seven floors of homes, run by Lu’ma Native Housing Society. That’s the North Shore out there. We left the roof door unlocked for you, but only in the game.' },
 ];
-export const FLOORS = { 1: ['hub', 'cafe', 'dining'], 2: ['foot', 'showers', 'women', 'court'], 3: ['legal', 'multi'], 4: ['deck', 'brick'] };
+export const FLOORS = { 1: ['hub', 'cafe', 'dining'], 2: ['foot', 'showers', 'women', 'court'], 3: ['legal', 'multi'], 4: ['deck', 'brick'], 5: ['roof'] };
 const Y = 'YOU';
 export const SCRIPT = {
   phone: [['DISPATCH', 'You in? Good. Two hundred pairs. Brand new. Never been worn.'], [Y, 'Socks.'], ['DISPATCH', 'Keep your voice down. Yes. Socks.'], ['DISPATCH', 'Drop is 320 East Hastings. FIRST UNITED. Their Foot Care program is counting on you.'], [Y, 'What floor?'], ['DISPATCH', '…Building’s brand new. Ask around.']],
