@@ -4,10 +4,12 @@ A GTA-style mission about delivering 200 pairs of clean socks to FIRST UNITED's 
 
     npm install
     npm run dev      # http://localhost:5199
-    npm run build    # static site in dist/
+    npm run build    # writes index.html and assets/ here; commit them
 
-Everyone plays with the same on-screen buttons (`src/touch.js`); on desktop the space bar presses the yellow one. Phones and tablets add a thumb stick and a lighter renderer. Force it on desktop with `?touch`; `?touch&hq` keeps the full renderer.
+Everyone plays with the same on-screen buttons (`source/src/touch.js`); on desktop the space bar presses the yellow one. Phones and tablets add a thumb stick and a lighter renderer. Force it on desktop with `?touch`; `?touch&hq` keeps the full renderer.
 
-- `src/data.js`: all dialogue, facts, floors and mission stops. `where: 'inferred'` marks room placements that need confirming with FIRST UNITED.
-- `src/main.js`: player, van, camera, mission logic. `building.js`: model, doors, stairs, collision. `furnish.js`: furniture and signs. `city.js`, `people.js`, `audio.js` (all synthesized), `ui.js`.
-- `tools/geo_*.py` convert an IFC model (`IFC_PATH`) to cached meshes, `export_level.py` turns those into `public/assets/building.*` + collision grids, `make_textures.py` builds the brick weave (from drawing ASK-18-01) and house post cutouts.
+Edit only `source/`; the top-level `index.html` and `assets/` are build output. `dist/` is just a redirect for the old link.
+
+- `source/src/data.js`: all dialogue, facts, floors and mission stops. `where: 'inferred'` marks room placements that need confirming with FIRST UNITED.
+- `source/src/main.js`: player, van, camera, mission logic. `building.js`: model, doors, stairs, collision. `furnish.js`: furniture and signs. `city.js`, `people.js`, `audio.js` (all synthesized), `ui.js`.
+- `tools/geo_*.py` convert an IFC model (`IFC_PATH`) to cached meshes, `export_level.py` turns those into `source/public/assets/building.*` + collision grids, `make_textures.py` builds the brick weave (from drawing ASK-18-01) and house post cutouts.

@@ -1,1 +1,17 @@
-{"name":"grand-gift-auto","private":true,"version":"0.1.0","type":"module","scripts":{"dev":"vite --port 5199","build":"vite build","preview":"vite preview --port 5199"},"dependencies":{"n8ao":"^2.1.2","postprocessing":"^6.39.6","three":"^0.187.0","vite":"^8.4.6"}}
+{
+  "name": "grand-gift-auto",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5199",
+    "build": "rm -rf assets && vite build",
+    "preview": "vite preview --port 5199"
+  },
+  "dependencies": {
+    "n8ao": "^2.1.2",
+    "postprocessing": "^6.39.6",
+    "three": "^0.187.0",
+    "vite": "^8.4.6"
+  }
+}
