@@ -5,7 +5,7 @@ export const LV = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
 const grids = {}; let G; const doors = [];
 const img = src => new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = j; i.src = src; });
 
-export async function loadBuilding(scene, onProgress) {
+export async function loadBuilding(scene, onProgress, lite = false) {
   const [hdr, buf] = await Promise.all([fetch('assets/building.json').then(r => r.json()), fetch('assets/building.bin').then(async r => {
     const tot = 12.7e6, rd = r.body.getReader(), parts = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; onProgress?.(Math.min(1, n / tot)); }
     const o = new Uint8Array(n); let p = 0; for (const a of parts) { o.set(a, p); p += a.length; } return o.buffer; })]);
@@ -29,7 +29,7 @@ export async function loadBuilding(scene, onProgress) {
   const root = new THREE.Group(); scene.add(root); const split = (g, pred) => { // split a triangle soup by centroid
     const p = g.attributes.position.array, A = [], B = []; for (let i = 0; i < p.length; i += 9) { const x = (p[i] + p[i + 3] + p[i + 6]) / 3, z = (p[i + 2] + p[i + 5] + p[i + 8]) / 3; (pred(x, z) ? A : B).push(i / 3, i / 3 + 1, i / 3 + 2); }
     return [A, B].map(ix => { const h = g.clone(); h.setIndex(ix); return h; }); };
-  const put = (g, m, sh = true) => { const o = new THREE.Mesh(g, m); o.castShadow = sh; o.receiveShadow = true; o.matrixAutoUpdate = false; root.add(o); return o; };
+  const put = (g, m, sh = true) => { const o = new THREE.Mesh(g, m); o.castShadow = sh; o.receiveShadow = true; o.matrixAutoUpdate = false; root.add(o); if (lite) { g.computeBoundingSphere(); for (const a of Object.values(g.attributes)) a.onUpload(function () { this.array = null; }); } return o; };
   for (const m of hdr.meshes) {
     const L = m.level;
     if (m.mat === 'glass') { put(make(m), L === 5 ? M.glassT : M.glass, false); continue; }
@@ -40,7 +40,7 @@ export async function loadBuilding(scene, onProgress) {
   for (const d of hdr.doors) {
     const e = { ...d, parts: [], a: 0 };
     for (const p of d.parts) { const piv = new THREE.Group(); piv.position.set(p.piv[0], 0, p.piv[1]);
-      for (const [k, mat] of [['solid', M.solid], ['glass', M.glass]]) if (p[k].n) { const g = make(p[k]); g.translate(-p.piv[0], 0, -p.piv[1]); const o = new THREE.Mesh(g, mat); o.castShadow = k === 'solid'; o.receiveShadow = true; piv.add(o); }
+      for (const [k, mat] of [['solid', M.solid], ['glass', M.glass]]) if (p[k].n) { const g = make(p[k]); g.translate(-p.piv[0], 0, -p.piv[1]); const o = new THREE.Mesh(g, mat); o.castShadow = k === 'solid' && !lite; o.receiveShadow = true; piv.add(o); }
       root.add(piv); e.parts.push({ piv, sgn: p.sgn }); }
     doors.push(e);
   }
@@ -93,4 +93,5 @@ export const inStair = (x, z) => x > 15.4 && x < 21.5 && z < -31.55 && z > -36.3
 export const stairWalk = (x, z) => x > 15.72 && x < 21.15 && z > -35.95 && (x < 17.12 || z < -34.55 || x > 19.72);
 export function stairH(x, z) { const c = v => Math.max(0, Math.min(1, v)); if (z < -34.4) return .42 + .13 * c((x - 17.9) / 1.0); return x < 18.4 ? .42 * c((-31.58 - z) / 2.8) : .55 + .45 * c((z + 34.39) / 2.8); }
 export const inside = (x, z) => z > -36.7 + (x < 15 ? Math.max(0, 1.9 - (x - 2) * .14) * .4 : 0) && z < 0 && x < 38.4 && x > 2 + Math.max(0, z + 36) * .115;
+export function cullDoors(p, r) { for (const d of doors) { const v = Math.abs(p.y - LV[d.level]) < 4.6 && Math.hypot(p.x - d.c[0], p.z - d.c[2]) < r; d.parts.forEach(q => q.piv.visible = v); } }
 export function updateDoors(dt, actors) { for (const d of doors) { const fl = LV[d.level]; const near = actors.some(p => Math.abs(p.y - fl) < 1.2 && Math.hypot(p.x - d.c[0], p.z - d.c[2]) < 1.5 + d.w * .3); const t = near ? 1 : 0; if (d.a !== t) { d.a += Math.sign(t - d.a) * Math.min(Math.abs(t - d.a), dt * 3.2); const e = d.a * d.a * (3 - 2 * d.a); d.parts.forEach(p => p.piv.rotation.y = p.sgn * e * 1.45); } } }
