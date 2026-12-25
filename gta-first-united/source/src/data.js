@@ -12,11 +12,10 @@ export const PLACES = [
   { id: 'legal', L: 3, box: [15.2, -12.4, 38, -1], name: 'Legal Advocacy Clinic', where: 'inferred', fact: 'Free advice and representation on 1,600+ cases a year, most of them about keeping people housed. Running since the 1970s.' },
   { id: 'multi', L: 3, box: [5.6, -34, 12.8, -9.8], name: 'Multi-Purpose Rooms', where: 'inferred', fact: 'Three flexible rooms with folding walls, for events, programs and community partners.' },
   { id: 'deck', L: 4, box: [23, -8.2, 38, -2.6], name: 'Rooftop Deck', where: 'inferred', fact: 'For ceremonies, music and fresh air, with Indigenous landscaping. The seven floors above are homes for Indigenous people, run by Lu’ma Native Housing Society.' },
-  { id: 'brick', L: 4, box: [33.6, -8.2, 38, -5], name: 'A Piece of the Old Place', where: 'site', fact: 'A small piece of brick from the 1965 FIRST UNITED building is set into a concrete planter up here, so a bit of it came along.' },
   { id: 'roof', L: 5, box: [6, -37, 36, -22.5], name: 'The Very Top', where: 'game only', fact: 'You just passed seven floors of homes, run by Lu’ma Native Housing Society. That’s the North Shore out there. We left the roof door unlocked for you, but only in the game.' },
   { id: 'home', L: 6, box: [31.4, -27.6, 38, -18.3], name: 'A Home on Eleven', where: 'site + drawings', fact: 'An accessible one-bedroom here is a bit over 600 square feet. Of the 103 homes on levels 5 to 11, 54 are studios and 49 are one-bedrooms, all run by Lu’ma Native Housing Society.' },
 ];
-export const FLOORS = { 1: ['hub', 'cafe', 'dining'], 2: ['foot', 'showers', 'women', 'court'], 3: ['legal', 'multi'], 4: ['deck', 'brick'], 5: ['roof'] };
+export const FLOORS = { 1: ['hub', 'cafe', 'dining'], 2: ['foot', 'showers', 'women', 'court'], 3: ['legal', 'multi'], 4: ['deck'], 5: ['roof'] };
 const Y = 'YOU';
 export const SCRIPT = {
   phone: [['DISPATCH', 'You in? Good. Two hundred pairs. Brand new. Never been worn.'], [Y, 'Socks.'], ['DISPATCH', 'Keep your voice down. Yes. Socks.'], ['DISPATCH', 'Drop is 320 East Hastings. FIRST UNITED. Their Foot Care program is counting on you.'], [Y, 'What floor?'], ['DISPATCH', '…Building’s brand new. Ask around.']],
@@ -55,7 +54,7 @@ export const TIPS = {
   posts: ['Go back out front and look up at the house posts. Three carvers, three Nations.', 1, 6, -38.6], hub: ['Start at the Community Hub, right inside the front door. That desk runs the place.', 1, 10, -31], dining: ['Have you been through the dining hall? Follow the soup.', 1, 9.2, -21],
   cafe: ['There’s a café on this side of the building, past the elevators on Level 1. Tea’s always on.', 1, 26.6, -29.8], foot: ['Foot Care’s on two, by the big yellow wall. Bring your feet.', 2, 28.6, -33.4], court: ['Level 2, out the back. There’s a courtyard. Look up when you get there.', 2, 26.6, -12],
   showers: ['Down the end of the hall on two, there are showers. Five of them, all private.', 2, 17.6, -5.6], women: ['There’s a women’s drop-in on two. The room’s just for them, but you can always knock and say hi.', 2, 14, -20.6], legal: ['Legal’s on three. If anyone’s got a letter that scares them, that’s the door.', 3, 17.6, -9.6],
-  multi: ['Try the big rooms on three. Somebody’s always up to something in there.', 3, 11.4, -28.6], deck: ['Have you been out on the Level 4 deck? Best room in the building. No ceiling.', 4, 27, -5.2], brick: ['On the Level 4 deck, check the last planter. There’s a piece of the old building in it.', 4, 34.4, -5.9],
+  multi: ['Try the big rooms on three. Somebody’s always up to something in there.', 3, 11.4, -28.6], deck: ['Have you been out on the Level 4 deck? Best room in the building. No ceiling.', 4, 27, -5.2],
   roof: ['Take the elevator to R, all the way up. You can see the North Shore from there.', 5, 20, -35], home: ['Go say hi to June, down in the café. June’s got the best place in the building, and loves showing it off.', 6, 33.2, -26],
 };
 export const STEPS = {

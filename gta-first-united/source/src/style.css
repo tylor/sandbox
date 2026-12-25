@@ -102,3 +102,7 @@ body:not(.touch) #touch #tBrake{right:calc(var(--r) + 262px);bottom:var(--b);wid
 .focus #place{right:auto;left:50%;transform:translateX(-50%);bottom:calc(7vh + 26px);width:min(680px,92vw);max-width:none;text-align:center;z-index:4}.focus #place h2{font-size:clamp(30px,4.4vw,52px)}.focus #place p{font-size:18px;text-align:center;padding:14px 20px}
 #pass.fin{background:linear-gradient(#1c0f3300,#1c0f33d9 45%,#1c0f33f2)}#pass.fin h2{max-width:min(720px,88vw);text-align:center;line-height:1.3}
 :is(.cine,.focus) #toast{transition:none}#pass .left small{max-width:min(620px,88vw);margin-left:auto;margin-right:auto;line-height:1.4}
+#place .go{display:none}.focus #place .go{display:block;margin-top:12px;font-size:17px;font-weight:700}
+.end :is(#map,#lvl){visibility:hidden}
+@media(orientation:portrait){.touch.done #obj{top:calc(var(--t) + 188px)}.touch.done #hint{top:calc(var(--t) + 262px)}}
+@media(orientation:landscape){.touch.focus #place{left:50%;right:auto;top:auto;bottom:calc(7vh + 4px);width:min(720px,88vw);max-width:none}.touch.focus #place h2{font-size:23px}.touch.focus #place p{font-size:14px;margin-top:2px;padding:6px 14px}.touch.focus #place .go{margin-top:4px;font-size:13px}.touch #toast{width:auto;max-width:calc(100vw - 2*(var(--r) + 306px));min-width:170px}}
