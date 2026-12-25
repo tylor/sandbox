@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="597px" height="191px" viewBox="0 0 597 191" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>firstu-logo</title>
+    <g id="firstu-logo" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <text id="FIRST-UNITED" font-family="DavisSans-Bold, Davis Sans" font-size="80.8" font-weight="bold" line-spacing="75" letter-spacing="-0.96" fill="#2D2A26">
+            <tspan x="290" y="114">FIRST</tspan>
+            <tspan x="290" y="189">UNITED</tspan>
+        </text>
+        <polygon id="Path" fill="#D7272E" points="18.97893 162.993055 56.123014 60.7656115 130.414485 93.0369502"></polygon>
+        <polygon id="Path-2" fill="#2D2A26" points="35.8162587 165.528853 143.403454 98.4198474 219.393923 131.97435"></polygon>
+        <polygon id="Path-3" fill="#8AB7E9" points="104.916011 69.9248796 142.18179 85.9101304 181.010262 62.167459 149.059111 18.6202116"></polygon>
+        <polygon id="Path-4" fill="#000000" points="155.259521 91.5983617 222.30255 120.00073 187.523986 71.367974"></polygon>
+        <polygon id="Path-5" fill="#F4B233" points="191.581518 68.3173695 227.226589 117.550103 249.430898 32.6788565"></polygon>
+    </g>
+</svg>

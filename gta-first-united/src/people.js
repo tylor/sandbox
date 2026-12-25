@@ -1,0 +1,25 @@
+import * as THREE from 'three';
+const cap = (r, h) => new THREE.CapsuleGeometry(r, h, 4, 10); const geo = { torso: cap(.17, .3), hips: cap(.15, .08), head: new THREE.SphereGeometry(.125, 18, 14), arm: cap(.05, .22), fore: cap(.043, .2), leg: cap(.07, .3), shin: cap(.058, .28), shoe: new THREE.BoxGeometry(.11, .08, .26), hand: new THREE.SphereGeometry(.05, 8, 8), hair: new THREE.SphereGeometry(.137, 16, 12, 0, 6.3, 0, 1.75), beanie: new THREE.SphereGeometry(.143, 16, 10, 0, 6.3, 0, 1.45), bun: new THREE.SphereGeometry(.07, 10, 8), long: cap(.12, .16), brim: new THREE.BoxGeometry(.2, .02, .14), beard: new THREE.SphereGeometry(.09, 10, 8), apron: new THREE.BoxGeometry(.3, .52, .03), lany: new THREE.BoxGeometry(.025, .26, .01), badge: new THREE.BoxGeometry(.07, .09, .012), eye: new THREE.SphereGeometry(.014, 6, 6) };
+geo.torso.scale(1.12, 1, .72); geo.hips.scale(1.05, 1, .8);
+const mats = new Map(); const mat = c => { if (!mats.has(c)) mats.set(c, new THREE.MeshStandardMaterial({ color: c, roughness: .8 })); return mats.get(c); };
+export function person({ skin = 0xc68a5e, top = 0x33556b, pants = 0x2b2f3a, hair = 0x1d1510, style = 'short', shoes = 0x222222, apron, lanyard, scale = 1 } = {}) {
+  const root = new THREE.Group(), body = new THREE.Group(); root.add(body); const add = (g, m, x, y, z, p = body) => { const o = new THREE.Mesh(g, mat(m)); o.position.set(x, y, z); o.castShadow = true; p.add(o); return o; };
+  add(geo.torso, top, 0, 1.2, 0); add(geo.hips, pants, 0, .93, 0); add(cap(.05, .06), skin, 0, 1.5, 0); const head = new THREE.Group(); head.position.y = 1.64; body.add(head); add(geo.head, skin, 0, 0, 0, head).scale.set(.95, 1.12, 1);
+  add(geo.eye, 0x111111, .045, .02, .118, head); add(geo.eye, 0x111111, -.045, .02, .118, head);
+  if (style === 'beanie') add(geo.beanie, hair, 0, .035, -.005, head); else if (style === 'cap') { add(geo.beanie, hair, 0, .03, -.005, head); add(geo.brim, hair, 0, .055, .17, head); } else if (style !== 'bald') { const h = add(geo.hair, hair, 0, .025, -.018, head); h.rotation.x = -.35; }
+  if (style === 'bun') add(geo.bun, hair, 0, .12, -.1, head); if (style === 'long') add(geo.long, hair, 0, -.1, -.06, head); if (style === 'beard') add(geo.beard, hair, 0, -.075, .055, head);
+  if (apron) add(geo.apron, apron, 0, 1.05, .135); if (lanyard) { add(geo.lany, lanyard, .05, 1.33, .13).rotation.z = -.22; add(geo.lany, lanyard, -.05, 1.33, .13).rotation.z = .22; add(geo.badge, 0xffffff, 0, 1.18, .14); }
+  const limb = (x, y, g1, g2, l, c1, c2, end) => { const a = new THREE.Group(); a.position.set(x, y, 0); body.add(a); add(g1, c1, 0, -l * .5, 0, a); const b = new THREE.Group(); b.position.y = -l; a.add(b); add(g2, c2, 0, -l * .47, 0, b); end(b); return { a, b }; };
+  const arms = [1, -1].map(s => limb(s * .235, 1.4, geo.arm, geo.fore, .29, top, skin, b => add(geo.hand, skin, 0, -.29, 0, b)));
+  const legs = [1, -1].map(s => limb(s * .09, .9, geo.leg, geo.shin, .43, pants, pants, b => add(geo.shoe, shoes, 0, -.43, .045, b)));
+  root.scale.setScalar(scale); const st = { root, body, head, arms, legs, t: Math.random() * 9, pose: 'stand', carry: false };
+  st.update = (dt, speed = 0) => { st.t += dt * (speed > .1 ? 2.2 + speed * 1.55 : 1); const s = Math.sin(st.t * (speed > .1 ? 2.6 : 1.4)), k = Math.min(1, speed / 3.5);
+    if (st.pose === 'sit' || st.pose === 'soak') { body.position.y = -.42; legs.forEach(l => { l.a.rotation.x = -1.5; l.b.rotation.x = 1.45; }); arms.forEach((l, i) => { l.a.rotation.x = -.6 + s * .03; l.b.rotation.x = -.9; l.a.rotation.z = (i ? -1 : 1) * .05; }); head.rotation.y = Math.sin(st.t * .37) * .35; return; }
+    if (st.pose === 'drive') { body.position.y = -.42; legs.forEach(l => { l.a.rotation.x = -1.4; l.b.rotation.x = 1.2; }); arms.forEach(l => { l.a.rotation.x = -1.1; l.b.rotation.x = -.4; }); return; }
+    legs.forEach((l, i) => { const q = s * (i ? -1 : 1); l.a.rotation.x = -q * .75 * k; l.b.rotation.x = Math.max(0, q + .25) * .95 * k; }); body.position.y = Math.abs(Math.cos(st.t * 2.6)) * .035 * k; body.rotation.x = k * .06;
+    arms.forEach((l, i) => { if (st.carry) { l.a.rotation.set(-1.0, 0, (i ? 1 : -1) * .1); l.b.rotation.x = -.55; } else { const q = s * (i ? 1 : -1); l.a.rotation.set(-q * .6 * k + (st.talk ? Math.sin(st.t * 5 + i) * .15 - .35 : 0), 0, (i ? -1 : 1) * (.07 + s * .01)); l.b.rotation.x = -.25 - .5 * k - (st.talk ? .6 + Math.sin(st.t * 4 + i * 2) * .3 : 0); } });
+    if (!speed) head.rotation.y = Math.sin(st.t * .4) * .18; };
+  st.update(0); return st;
+}
+const pick = a => a[Math.random() * a.length | 0];
+export const randomPerson = (o = {}) => person({ skin: pick([0xf0c9a4, 0xd9a577, 0xb97a50, 0x8a5533, 0x5e3822, 0xe6b892]), top: pick([0x7a3b3b, 0x33556b, 0x556b3f, 0x6b5b7a, 0xb08a3e, 0x3c3c44, 0x9a5a3a, 0x2f6f6a, 0xd8d2c4]), pants: pick([0x2b2f3a, 0x3d4a63, 0x4a4038, 0x1f1f22]), hair: pick([0x1d1510, 0x3a2416, 0x7a5a38, 0xb8b2a8, 0x111111, 0x8f3322]), style: pick(['short', 'beanie', 'cap', 'long', 'bun', 'beard', 'bald']), scale: .93 + Math.random() * .13, ...o });

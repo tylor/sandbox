@@ -1,0 +1,38 @@
+// Mission + program content. Facts come from firstunited.ca (page: first-forward-redevelopment, how-we-help/*), read 2026-12-25.
+// `where`: 'site' = floor stated on the website/captions, 'inferred' = placed from the floor plan + photos. PLEASE CONFIRM the inferred ones.
+export const PLACES = [
+  { id: 'posts', L: 1, box: [2.2, -41, 13.5, -36.6], name: 'Host Nation House Posts', where: 'site', fact: 'Carved by Brent Sparrow (Musqueam), Floyd Joseph (Squamish Nation) and Jonas Jones (Tsleil-Waututh). Installed at the Hastings Street entrance in 2026.' },
+  { id: 'hub', L: 1, box: [6, -31.9, 15, -28.3], name: 'Community Hub', where: 'site', fact: 'Dry socks, toiletries, harm reduction supplies, crisis response and referrals. Also a mailing address for 300+ people, plus public phones and charging.' },
+  { id: 'dining', L: 1, box: [5.2, -22.5, 19.4, -8.8], name: 'Dining Hall', where: 'inferred', fact: 'Breakfast, lunch and company. The new kitchen is building up to 180,000 meals a year.' },
+  { id: 'cafe', L: 1, box: [22, -36.3, 31.3, -30], name: 'The Café', where: 'inferred', fact: 'All-day tea, coffee, sandwiches and snacks, so missing a meal doesn’t mean going hungry. The first floor can also be a warming or cooling centre for 200 people.' },
+  { id: 'foot', L: 2, box: [22, -36.3, 35, -29.5], name: 'Foot Care + Drop-In', where: 'site', fact: 'A warm soak, a fresh pair of socks and good conversation. One of FIRST UNITED’s longest-running programs.' },
+  { id: 'court', L: 2, box: [21.5, -18.6, 37, -3], name: 'The Courtyard', where: 'inferred', fact: 'The brick above is a Salish weaving pattern by Musqueam master weaver Debra Sparrow, wrapped around the building like a blanket.' },
+  { id: 'showers', L: 2, box: [15, -6.3, 20.8, -4.9], name: 'Showers', where: 'site', fact: 'Five private, fully accessible showers. Soap, shampoo and the rest are included.' },
+  { id: 'women', L: 2, box: [13.1, -22, 14.9, -9.3], name: 'Women’s Drop-In', where: 'inferred', fact: 'A dedicated space for self-identified women only. You read the sign, nod respectfully, and keep walking.' },
+  { id: 'legal', L: 3, box: [15.2, -12.4, 38, -1], name: 'Legal Advocacy Clinic', where: 'inferred', fact: 'Free advice and representation on 1,600+ cases a year, most of them about keeping people housed. Running since the 1970s.' },
+  { id: 'multi', L: 3, box: [5.6, -34, 12.8, -9.8], name: 'Multi-Purpose Rooms', where: 'inferred', fact: 'Three flexible rooms with folding walls, for events, programs and community partners.' },
+  { id: 'deck', L: 4, box: [23, -8.2, 38, -2.6], name: 'Rooftop Deck', where: 'inferred', fact: 'For ceremonies, music and fresh air, with Indigenous landscaping. The seven floors above are homes for Indigenous people, run by Lu’ma Native Housing Society.' },
+  { id: 'brick', L: 4, box: [33.6, -8.2, 38, -5], name: 'A Piece of the Old Place', where: 'site', fact: 'A brick from the 1965 FIRST UNITED building is set into a concrete planter up here, so the old spirit came along too.' },
+];
+export const FLOORS = { 1: ['hub', 'cafe', 'dining'], 2: ['foot', 'showers', 'women', 'court'], 3: ['legal', 'multi'], 4: ['deck', 'brick'] };
+const Y = 'YOU';
+export const SCRIPT = {
+  phone: [['DISPATCH', 'You in? Good. Two hundred pairs. Clean. Never been worn.'], [Y, 'Socks.'], ['DISPATCH', 'Keep your voice down. Yes. Socks.'], ['DISPATCH', 'Drop is 320 East Hastings. FIRST UNITED. Their Foot Care program is counting on you.'], [Y, 'What floor?'], ['DISPATCH', '…Building’s brand new. Ask around.']],
+  hub: [['HUB VOLUNTEER', 'Welcome in! What’ve you got there?'], [Y, 'Two hundred pairs. No questions.'], ['HUB VOLUNTEER', 'I have one question. Are they the thick ones?'], [Y, '…They’re the thick ones.'], ['HUB VOLUNTEER', 'Bless you. Hundreds of people come by this desk every day. Dry socks, toiletries, referrals, even their mail.'], [Y, 'These are for Foot Care. What floor?'], ['HUB VOLUNTEER', 'Ooh. I’m still learning the floors. Ask at the kitchen, through the dining hall. They feed everybody, so they know everybody.']],
+  kitchen: [['COOK', 'Is that an ingredient?'], [Y, 'It’s socks.'], ['COOK', 'Then it stays on that side of the counter.'], ['COOK', 'We’re working up to 180,000 meals a year in here. This place has been feeding people since the Great Depression.'], [Y, 'Smells incredible. Where’s Foot Care?'], ['COOK', 'I want to say… three? Take the elevator up and ask Legal. Being exact is their whole thing.']],
+  legal: [['LEGAL ADVOCATE', 'Hi there. Are you being evicted?'], [Y, 'I’m delivering socks.'], ['LEGAL ADVOCATE', 'Oh, thank goodness. Most people who sit in those chairs are fighting to keep their home.'], ['LEGAL ADVOCATE', 'We take on more than 1,600 cases a year. It’s free. We’ve been at it since the seventies.'], [Y, 'So, legally speaking. Where’s Foot Care?'], ['LEGAL ADVOCATE', 'Without prejudice? Not here. The crew on the roof deck has the room schedule. Level 4, last door down the hall.']],
+  deck: [['DECK CREW', 'Welcome to the best room in the building. It has no ceiling.'], ['DECK CREW', 'It’s for ceremony, music, gatherings. Or just somewhere to breathe.'], ['DECK CREW', 'One of these planters has a brick from the old 1965 building in it. New place, same bones.'], [Y, 'That’s lovely. I have two hundred pairs of socks.'], ['DECK CREW', 'You’re the SOCKS? Foot Care’s on two! You rode right past it.'], [Y, 'Of course I did.'], ['DECK CREW', 'Their lead’s on a break in the courtyard. Level 2, straight out the back.']],
+  court: [['FOOT CARE LEAD', 'You’re the socks?'], [Y, 'I’m the socks.'], ['FOOT CARE LEAD', 'Then you’ve earned a look up. That brick is a Salish weaving pattern by Debra Sparrow, a master weaver from Musqueam.'], ['FOOT CARE LEAD', 'She wrapped the whole courtyard in a blanket. I take my breaks here on purpose.'], [Y, '…Okay. That’s really something.'], ['FOOT CARE LEAD', 'Come on. The drop-in’s back past the elevators. Look for the big yellow wall.']],
+  foot: [['FOOT CARE LEAD', 'Being on your feet all day, every day, outside… it takes a real toll.'], ['FOOT CARE LEAD', 'A warm soak and a fresh pair can turn somebody’s whole day around.'], ['FOOT CARE LEAD', 'Three folks are just finishing up. Want to do the honours?']],
+  end: [['FOOT CARE LEAD', 'And that’s the job. One hundred and ninety-seven to go.'], [Y, 'Same time next week?'], ['FOOT CARE LEAD', 'Door’s open.']],
+};
+export const THANKS = ['“Oh, these are the GOOD ones.”', '“Warm feet. Would you look at that.”', '“You’re a good egg. Tell your boss.”'];
+export const HELLOS = ['“Morning, neighbour.”', '“Good to see you.”', '“Nice box.”', '“You find the place okay?”', '“Have you had lunch yet?”', '“Big building, eh? You’ll get used to it.”', '“The elevator talks. It’s polite.”'];
+export const STEPS = {
+  drive: { obj: 'Drive to <b>320 East Hastings</b>.' }, park: { obj: 'Pull over in the <b>marker</b> and stop.' },
+  grab: { obj: 'Grab the <b>socks</b> from the back of the van.' },
+  hub: { obj: 'Ask for directions at the <b>Community Hub</b>.', L: 1, x: 10, z: -31.15 }, kitchen: { obj: 'Ask at the <b>kitchen</b>, through the dining hall.', L: 1, x: 18.95, z: -15.6 },
+  legal: { obj: 'Take the elevator to <b>Level 3</b> and find <b>Legal Advocacy</b>.', L: 3, x: 17.6, z: -9.6 }, deck: { obj: 'Find the crew on the <b>Level 4 roof deck</b>.', L: 4, x: 27.4, z: -5.2 },
+  court: { obj: 'Meet the Foot Care lead in the <b>Level 2 courtyard</b>.', L: 2, x: 27.4, z: -12.8 },
+  foot: { obj: 'Set the socks down at <b>Foot Care</b>, by the yellow wall.', L: 2, x: 29.6, z: -34.7 }, socks: { obj: 'Hand out <b>fresh socks</b>. <i>0/3</i>' }, free: { obj: '' },
+};

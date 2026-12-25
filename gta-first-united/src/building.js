@@ -1,0 +1,96 @@
+// Loads the exported IFC model of 320 East Hastings, plus doors, collision grids, stairs.
+import * as THREE from 'three';
+import { wood, slats, paver, noise, label } from './tex.js';
+export const LV = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+const grids = {}; let G; const doors = [];
+const img = src => new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = j; i.src = src; });
+
+export async function loadBuilding(scene, onProgress) {
+  const [hdr, buf] = await Promise.all([fetch('assets/building.json').then(r => r.json()), fetch('assets/building.bin').then(async r => {
+    const tot = 12.7e6, rd = r.body.getReader(), parts = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; onProgress?.(Math.min(1, n / tot)); }
+    const o = new Uint8Array(n); let p = 0; for (const a of parts) { o.set(a, p); p += a.length; } return o.buffer; })]);
+  G = hdr.grid; Object.entries(hdr.levels).forEach(([k, v]) => LV[k] = v);
+  await Promise.all([1, 2, 3, 4].map(async L => { const im = await img(`assets/grid${L}.png`); const c = document.createElement('canvas'); c.width = G.w; c.height = G.h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, G.w, G.h).data; const a = grids[L] = new Uint8Array(G.w * G.h); for (let i = 0; i < a.length; i++) a[i] = d[i * 4] > 127 ? 1 : 0; }));
+
+  const std = o => new THREE.MeshStandardMaterial({ roughness: .85, ...o });
+  const M = {
+    solid: std({ vertexColors: true }), glass: new THREE.MeshStandardMaterial({ color: 0x9fc4cc, transparent: true, opacity: .2, roughness: .05, metalness: .4, side: THREE.DoubleSide, depthWrite: false }),
+    glassT: new THREE.MeshStandardMaterial({ color: 0x5d7f92, roughness: .08, metalness: .75, side: THREE.DoubleSide }),
+    wood: std({ map: wood(), roughness: .6 }), slat: std({ map: slats() }), paver: std({ map: paver() }), white: std({ color: 0xf1eee8 }), conc: std({ map: noise(176, 172, 166, 6) }), roof: std({ color: 0x9a958d }) };
+  const make = (s, uv) => {
+    const q = new Uint16Array(buf, s.p, s.n * 9), pos = new Float32Array(q.length); for (let i = 0; i < q.length; i++) pos[i] = q[i] * hdr.scale + hdr.off[i % 3];
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.computeVertexNormals();
+    const c = new Uint8Array(buf, s.c, s.n * 3), col = new Uint8Array(s.n * 9); const t = new THREE.Color();
+    for (let i = 0; i < s.n; i++) { t.setRGB(c[i * 3] / 255, c[i * 3 + 1] / 255, c[i * 3 + 2] / 255, THREE.SRGBColorSpace); for (let k = 0; k < 3; k++) { col[i * 9 + k * 3] = t.r * 255; col[i * 9 + k * 3 + 1] = t.g * 255; col[i * 9 + k * 3 + 2] = t.b * 255; } }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3, true));
+    if (uv) { const u = new Float32Array(s.n * 6); for (let i = 0; i < s.n * 3; i++) { u[i * 2] = pos[i * 3] / uv; u[i * 2 + 1] = pos[i * 3 + 2] / uv; } g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); }
+    return g;
+  };
+  const root = new THREE.Group(); scene.add(root); const split = (g, pred) => { // split a triangle soup by centroid
+    const p = g.attributes.position.array, A = [], B = []; for (let i = 0; i < p.length; i += 9) { const x = (p[i] + p[i + 3] + p[i + 6]) / 3, z = (p[i + 2] + p[i + 5] + p[i + 8]) / 3; (pred(x, z) ? A : B).push(i / 3, i / 3 + 1, i / 3 + 2); }
+    return [A, B].map(ix => { const h = g.clone(); h.setIndex(ix); return h; }); };
+  const put = (g, m, sh = true) => { const o = new THREE.Mesh(g, m); o.castShadow = sh; o.receiveShadow = true; o.matrixAutoUpdate = false; root.add(o); return o; };
+  for (const m of hdr.meshes) {
+    const L = m.level;
+    if (m.mat === 'glass') { put(make(m), L === 5 ? M.glassT : M.glass, false); continue; }
+    if (m.mat === 'slabup') { const g = make(m, 2.4); const [out, inn] = split(g, (x, z) => (L === 2 && x > 21.3 && z > -18.8) || (L === 4 && x > 22.8 && z > -18.8) || (L === 3 && x > 22.9 && z > -18.8 && z < -8.6)); put(out, M.paver); put(inn, L === 5 ? M.roof : L === 0 ? M.conc : M.wood); continue; }
+    if (m.mat === 'slabdn') { put(make(m, 2), L === 2 || L === 3 ? M.slat : M.white); continue; }
+    put(make(m), M.solid);
+  }
+  for (const d of hdr.doors) {
+    const e = { ...d, parts: [], a: 0 };
+    for (const p of d.parts) { const piv = new THREE.Group(); piv.position.set(p.piv[0], 0, p.piv[1]);
+      for (const [k, mat] of [['solid', M.solid], ['glass', M.glass]]) if (p[k].n) { const g = make(p[k]); g.translate(-p.piv[0], 0, -p.piv[1]); const o = new THREE.Mesh(g, mat); o.castShadow = k === 'solid'; o.receiveShadow = true; piv.add(o); }
+      root.add(piv); e.parts.push({ piv, sgn: p.sgn }); }
+    doors.push(e);
+  }
+  await brickBox(root); await housePosts(root); featureWalls(root); return { root, M, hdr };
+}
+const loader = new THREE.TextureLoader(); const tex = async (u) => { const t = await loader.loadAsync(u); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; return t; };
+async function brickBox(root) { // Debra Sparrow's weave: 78.5 bricks x 80 courses, 52'2.5" x 17'5 5/8"
+  const [w, l, r] = await Promise.all(['weave_long', 'weave_endL', 'weave_endR'].map(n => tex(`assets/${n}.png`)));
+  const x0 = 22.55, W = 15.91, y0 = LV[3] - .56, H = 5.33, mat = m => new THREE.MeshStandardMaterial({ map: m, alphaTest: .5, roughness: .8, side: THREE.DoubleSide });
+  const add = (w_, h_, m, x, y, z, ry, flip) => { const g = new THREE.PlaneGeometry(w_, h_); if (flip) { const u = g.attributes.uv; for (let i = 0; i < 4; i++) u.setX(i, 1 - u.getX(i)); } const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.rotation.y = ry; o.castShadow = o.receiveShadow = true; root.add(o); return o; };
+  const mw = mat(w); add(W, H, mw, x0 + W / 2, y0 + H / 2, -.72, 0); add(W, H, mw, x0 + W / 2, y0 + H / 2, -8.62, Math.PI);
+  const inner = new THREE.MeshStandardMaterial({ map: w, alphaTest: .5, color: 0xffffff }); // plain white interior liner w/ same window holes
+  inner.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n diffuseColor.rgb = vec3(.9,.88,.85);'); };
+  inner.customProgramCacheKey = () => 'liner';
+  const a = add(W, H, inner, x0 + W / 2, y0 + H / 2, -.95, Math.PI, true), b = add(W, H, inner, x0 + W / 2, y0 + H / 2, -8.35, 0, true); a.material.side = THREE.DoubleSide; void b;
+  const X = x0 + W + .02; add(1.12, H, mat(l), X, y0 + H / 2, -.72 - .56, Math.PI / 2); add(1.12, H, mat(r), X, y0 + H / 2, -8.62 + .56, Math.PI / 2);
+  const red = new THREE.MeshStandardMaterial({ color: 0xa5523c, roughness: .8, side: THREE.DoubleSide }); add(5.66, H, red, X, y0 + H / 2, -4.67, Math.PI / 2);
+}
+async function housePosts(root) { // photographs of the real posts, gently curved. Artists: Brent Sparrow, Floyd Joseph, Jonas Jones
+  const base = new THREE.Mesh(new THREE.BoxGeometry(5.4, .5, 1.3), new THREE.MeshStandardMaterial({ color: 0xb9b5ad, roughness: .9 })); base.position.set(9.05, .25, -37.2); base.rotation.y = .1; base.castShadow = base.receiveShadow = true; root.add(base);
+  const cedar = new THREE.MeshStandardMaterial({ color: 0x8a5a34, roughness: .8 });
+  await Promise.all([0, 1, 2].map(async i => { const t = await tex(`assets/post${i}.png`), w = 1.02, h = w * t.image.height / t.image.width * [1, .88, 1][i], ww = w * [1, .86, .98][i];
+    const g = new THREE.CylinderGeometry(ww * .62, ww * .62, h, 20, 1, true, -.94, 1.88); { const u = g.attributes.uv; const p = g.attributes.position; for (let k = 0; k < p.count; k++) u.setX(k, .5 + p.getX(k) / ww); }
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, alphaTest: .5, roughness: .75 })); const x = 10.75 - i * 1.7, z = -37.15 + (i - 1) * .17; m.rotation.y = Math.PI + .1; m.position.set(x, .6 + h / 2, z + .3); m.castShadow = true; root.add(m);
+    const back = new THREE.Mesh(new THREE.CylinderGeometry(ww * .3, ww * .32, h * .93, 12), cedar); back.position.set(x, .6 + h * .47, z + .2); back.castShadow = true; root.add(back); }));
+}
+export function sign(root, text, x, y, z, ry, h = .3, o = {}) { const { tex: t, aspect } = label(text, o); const m = new THREE.Mesh(new THREE.PlaneGeometry(h * aspect, h), new THREE.MeshStandardMaterial({ map: t, transparent: !o.bg, roughness: .7, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: o.glow ?? .25 })); m.position.set(x, y, z); m.rotation.y = ry; root.add(m); return m; }
+function featureWalls(root) { // paint colours matched to the July 2026 photos
+  const P = (w, h, c, x, y, z, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ color: c, roughness: .8 })); m.position.set(x, y, z); m.rotation.y = ry; m.receiveShadow = true; root.add(m); };
+  const Y = 0xf0a818, LIME = 0xa9b81c, PUR = 0x4d2c5e, GRN = 0x1f4632;
+  P(5.6, 2.9, Y, 35.13, LV[2] + 1.45, -33.3, -Math.PI / 2);               // foot care drop-in, L2
+  P(9.6, 3.4, GRN, 31.38, 1.7, -31.6, -Math.PI / 2);                     // cafe, L1
+  P(5.6, 2.9, LIME, 18, LV[2] + 1.45, -9.3, Math.PI);                    // women's drop-in / showers, L2
+  P(2.7, 3, LIME, 20.85, LV[2] + 1.5, -5.65, -Math.PI / 2);
+  P(4.5, 2.9, PUR, 17.2, LV[3] + 1.45, -12.36, 0); P(4.6, 2.9, PUR, 15.02, LV[3] + 1.45, -8.5, Math.PI / 2); // legal, L3
+  const col = (x, z, L, c, h = 3) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, h, 24), new THREE.MeshStandardMaterial({ color: c, roughness: .6 })); m.position.set(x, LV[L] + h / 2, z); m.receiveShadow = m.castShadow = true; root.add(m); };
+  col(28.4, -30, 2, Y, 3.1);
+}
+// ---------- collision
+const cell = (L, x, z) => { const i = (x - G.ox) / G.res | 0, k = (z - G.oz) / G.res | 0; return i >= 0 && k >= 0 && i < G.w && k < G.h ? grids[L][k * G.w + i] : 0; };
+export const gridOf = L => ({ g: grids[L], ...G });
+export function blockCircle(L, x, z, r) { const R = Math.ceil(r / G.res), ci = (x - G.ox) / G.res | 0, ck = (z - G.oz) / G.res | 0; for (let k = -R; k <= R; k++) for (let i = -R; i <= R; i++) if (i * i + k * k <= R * R && ci + i >= 0 && ck + k >= 0 && ci + i < G.w && ck + k < G.h) grids[L][(ck + k) * G.w + ci + i] = 1; }
+export function setBox(L, x0, z0, x1, z1, v = 1) { for (let z = z0; z <= z1; z += G.res) for (let x = x0; x <= x1; x += G.res) { const i = (x - G.ox) / G.res | 0, k = (z - G.oz) / G.res | 0; if (i >= 0 && k >= 0 && i < G.w && k < G.h) grids[L][k * G.w + i] = v; } }
+const walls = {}; export const snapshotWalls = () => { for (const L of [1, 2, 3, 4]) walls[L] = grids[L].slice(); }; // camera ignores furniture
+export const wallAt = (L, x, z) => { for (const [a, b] of [[0, 0], [.12, 0], [-.12, 0], [0, .12], [0, -.12]]) { const i = (x + a - G.ox) / G.res | 0, k = (z + b - G.oz) / G.res | 0; if (i >= 0 && k >= 0 && i < G.w && k < G.h && walls[L][k * G.w + i]) return true; } return false; };
+const OFF = [...Array(10)].map((_, i) => [Math.cos(i * .628), Math.sin(i * .628)]);
+export function solid(L, x, z, r = .22) { if (cell(L, x, z)) return true; for (const [a, b] of OFF) if (cell(L, x + a * r, z + b * r)) return true; return false; }
+// main open stair (stacked L1-L4), U-shaped: west run up, landing, east run up
+export const inStair = (x, z) => x > 15.4 && x < 21.5 && z < -31.55 && z > -36.3;
+export const stairWalk = (x, z) => x > 15.72 && x < 21.15 && z > -35.95 && (x < 17.12 || z < -34.55 || x > 19.72);
+export function stairH(x, z) { const c = v => Math.max(0, Math.min(1, v)); if (z < -34.4) return .42 + .13 * c((x - 17.9) / 1.0); return x < 18.4 ? .42 * c((-31.58 - z) / 2.8) : .55 + .45 * c((z + 34.39) / 2.8); }
+export const inside = (x, z) => z > -36.7 + (x < 15 ? Math.max(0, 1.9 - (x - 2) * .14) * .4 : 0) && z < 0 && x < 38.4 && x > 2 + Math.max(0, z + 36) * .115;
+export function updateDoors(dt, actors) { for (const d of doors) { const fl = LV[d.level]; const near = actors.some(p => Math.abs(p.y - fl) < 1.2 && Math.hypot(p.x - d.c[0], p.z - d.c[2]) < 1.5 + d.w * .3); const t = near ? 1 : 0; if (d.a !== t) { d.a += Math.sign(t - d.a) * Math.min(Math.abs(t - d.a), dt * 3.2); const e = d.a * d.a * (3 - 2 * d.a); d.parts.forEach(p => p.piv.rotation.y = p.sgn * e * 1.45); } } }
