@@ -92,3 +92,5 @@ kbd{text-shadow:none}#sub small,.touch #sub small{display:table;margin:10px auto
 body:not(.touch) #touch #tBrake{right:calc(var(--r) + 262px);bottom:var(--b);width:auto;height:auto;white-space:nowrap}body:not(.touch) #touch #tVan button,body:not(.touch) #touch #tBrake{min-height:44px;font-size:15px;padding:.19em 14px 0;border-radius:999px}#tBrake kbd{font-size:12px;line-height:1;padding:.36em .6em .19em;margin-left:6px}.touch #tBrake{line-height:1.05}
 #touch #tBrake.nudge{background:var(--amber);color:var(--ink);border-color:#fff;animation:nudge 1s ease-in-out infinite}
 @media(orientation:landscape){.touch #toast{top:56%}}
+
+#touch #tDone{display:none;right:var(--r);top:calc(var(--t) + 80px);min-height:40px;font-size:15px;padding:.19em 14px 0}.done #touch #tDone{display:block}.touch #touch #tDone{top:calc(var(--t) + 54px)}#pass .left{margin-top:18px;font-size:18px;font-weight:700;color:#ffe08a}#pass .left+.row{margin-top:10px}.touch #pass .left{margin-top:12px;font-size:16px}
