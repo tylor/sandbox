@@ -21,6 +21,7 @@ Finished images: open `renders/gallery.html`; Tylor chose just two views, `board
 | File | Purpose |
 |---|---|
 | `index.html` | Planner: 2D plan, 3D orbit, first person, JSON import/export, GLB export. Three.js is bundled at the end. |
+| `furniture.mjs` | Redraws `furniture.webp`, the pictures under Add furniture. Run it after changing a furniture model |
 | `export-scene.mjs` | Headless Chrome: layout + views to GLB and browser PNG |
 | `render-office.py` | Blender Cycles: camera, Metal GPU, exposure metering, bloom. Several GLBs of one layout share one scene. |
 | `realism.py` | Materials, sofas, plants, books, armchairs, street HDRI, sun, lamps |
@@ -49,10 +50,10 @@ Centimetres; origin is the main room's upper-left inner corner, x right, y down 
 - The planner stays light. Detail is swapped in only in Blender, by node name (`sofa`, `extra`, `seatA`, `plant`, `DeskChair-d1`) or by structure (books, small plants).
 - Unnamed planner materials are classified by colour in `realism.finishes`. Name a material in the planner to control it exactly.
 - Textures are projected from world position. Blender's box projection uses object normals and smears on the planner's stretched boxes.
-- Tabs have addresses: `#2d-plan`, `#3d-view`, `#first-person`, `#render`. Without one, the planner reopens the last tab.
-- Furniture sizes are edited in the sidebar under the selected piece; the dialog holds only room measurements. `sizeKeys` maps one to the other.
+- Tabs have addresses: `#2d-plan`, `#3d-view`, `#first-person`, `#render/walkthrough`, `#render/pictures`. Plain `#render` opens the walkthrough. Without one, the planner reopens the last tab.
+- Two cards float on the right: the selected piece, shown only while something is selected, and Add furniture, opened from the header and closed once a piece is placed. The 2D plan always leaves room for them. ⌘-click (Ctrl elsewhere) selects a piece in 3D and first person, and `highlight` in `studio.js` tints it. Export plan is in the layout menu. Furniture sizes are edited in the selected card; the dialog holds only room measurements. `sizeKeys` maps one to the other.
 - Kenton and Crystal's area meets the main room at x = 0. Tylor asked for the old 15 cm gap to go so the sideboard can sit against their desks.
-- First person and Render share controls: tap the floor to walk (touch only), drag to look, Q raises, E lowers, hold Shift to crouch. The code is separate in each, so change both.
+- First person and Render share controls: tap the floor to walk (touch only), drag to look, Q raises, E lowers. The code is separate in each, so change both.
 - Glass uses a two-sided Schlick term. The Fresnel node goes black on the back of a pane.
 - Wall paint carries a baked glow for the browser; Blender must drop it or the light looks flat.
 - Coplanar surfaces render black in Cycles. Never overlap two slabs in the same plane.
@@ -91,12 +92,31 @@ The images in `renders/final` predate two fixes: the throw no longer lets the ch
 
 ## Real-time walkthrough (`walkthrough/`)
 
-The boardroom with Blender's light baked in, for the browser. The planner's Render tab shows it in a frame. It must be served over http; `python3 -m http.server` works. The bake predates the laptops being turned to face the chairs, so they still sit the old way there.
+The whole office with Blender's light baked in, for the browser. The planner's Render tab shows it in a frame. It must be served over http; `python3 -m http.server` works. It matches the `Reading nook` layout.
 
-- `run.sh scene.blend work_dir` rebuilds `scene/` from a `.blend` saved by `render-office.py --blend`. It runs, in order: `visible.py` (what can be seen), `prepare.py` (merge, simplify, unwrap), `street-layers.py`, `bake.py`, `pack.py`, `colour-table.py` and `still.py`. Set `KEEP=1` to reuse the prepared scene and street. Run it alone: the steps depend on each other. It needs a few GB of free disk space.
+- `run.sh scene.blend work_dir` rebuilds `scene/` from a `.blend` saved by `render-office.py --blend`. It runs, in order: `visible.py` (what can be seen), `prepare.py` (merge, simplify, unwrap), `street-layers.py`, `bake.py`, `pack.py` and `colour-table.py`. Set `KEEP=1` to reuse the prepared scene and street. Run it alone: the steps depend on each other. It needs a few GB of free disk space.
 - `src/main.js` is the viewer. `build.sh` bundles it with Three.js into `viewer.js`.
 - All diffuse light is in the baked sheets. Reflections come from one probe captured at load. Main Street is two Cycles pictures projected onto simple shapes. Blender's AgX look is copied as a lookup table, so colours match.
+- `zones.py` splits the office into rooms, and each room's floor, walls, furniture and lamps get their own sheets: 23 in all. `scene/walk.json` holds where someone can stand; `run.sh` says how to make it.
+- Light sheets store the square root of the light and the viewer squares it. Without that, dark cloth sharing a sheet with a lamp broke into colour blocks. `pack.py` and `viewer.js` have to change together.
+- `stamp.mjs` puts one version on every file address, and both build scripts end with it. Without it Safari paired a new viewer with an old cached room. Run it after changing anything in `scene/`.
 - The layout and time of day are fixed. Any change needs a new bake.
 - Baked numbers are saved as `.npy`. `Image.save()` added an sRGB curve to EXRs made in Blender, which washed out the whole room.
 
 The boardroom board is a plain frameless whiteboard held by small dark clips, not glass.
+
+## Layouts and furniture in the page
+
+- Layouts 0 to 7 are the starting ones. Duplicates get ids from 100 in `s.mine`, each made `from` a starting layout, and new names for starting layouts sit in `s.names`. Edits stay in `s.edits[id]`.
+- Exported files carry the starting layout's name in `layout` and a different name, if any, in `name`. Import replaces the layout with that name or adds a new one.
+- `officePlannerAPI.choose(name)`, `.look(view)` and `.picture(key)` are for scripts. All 16 viewpoints still work there, though the page only offers Main Room and Boardroom.
+
+## Camera, pictures and the render server
+
+- First person has a Camera button on local addresses. It frames a shot (shape, lens, aperture, focus, height, tilt, upright walls, light, flash, movement, brightness, warmth, look, grain) and sends it to `../render-server`, which renders exactly that frame through `render-shot.py` and `render-office.py --shot`.
+- Styles in the camera panel set several of those at once (`STYLES` in `studio.js`). `../render-server/camera_fx.py` adds the flash and the movement in Blender, and `grade.py` applies the look and grain to the finished file with the same colour matrix the page previews.
+- 3D and first person have Day, Golden hour and Evening (`TIMES` in `index.html`), matching the three lights `render-office.py --time` knows. The GLB always leaves in daylight, because Blender adds its own light. The baked walkthrough has one light only.
+- Finished pictures and `gallery.json` go in `renders/`. The Render tab has two halves: Walk through, and Pictures.
+- `studio.js` is a copy of `../render-server/studio.js`. Edit it there, then run `../render-server/copy.sh`. It also holds the route finding used by double-click in first person and in the walkthrough, so rebuild `walkthrough/` after changing it.
+- The view fills the window in 3D, first person and Render. F or Full screen hides the controls.
+- The walkthrough remembers its spot in `localStorage` under `office.walkthrough.v1`.

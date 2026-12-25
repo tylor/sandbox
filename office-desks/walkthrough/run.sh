@@ -1,6 +1,7 @@
 #!/bin/bash
+# scene/walk.json must match the layout: node ../export-scene.mjs --layout "Reading nook" --views "" --walk scene/walk.json
 # Rebuild scene/ from a finished .blend saved by ../render-office.py --blend.
-#   ./run.sh boardroom.blend work_dir [light_px samples street_px street_samples]
+#   ./run.sh office.blend work_dir [light_px samples street_px street_samples]
 set -e
 cd "$(dirname "$0")"
 blend=$1 work=$2 light=${3:-2048} samples=${4:-160} width=${5:-6144} street=${6:-160}
@@ -14,5 +15,4 @@ mkdir -p "$work" scene
 step "$work/prepared.blend" bake.py "$work/bakes" --samples "$samples" --light "$light"
 step "$work/prepared.blend" pack.py "$work/bakes" "$work/street" scene
 "$blender" -b "$blend" --python colour-table.py -- scene/lut.png > /dev/null 2>&1
-step "$blend" still.py "$work/still.png" 2000 200
-cwebp -quiet -q 90 "$work/still.png" -o scene/still.webp
+node stamp.mjs

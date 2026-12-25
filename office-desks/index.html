@@ -20,61 +20,27 @@ button.primary:hover:not(:disabled){background:#104f43}
 [hidden]{display:none!important}
 .icon{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
 h1,h2,h3,p{margin:0}
-header,aside,.group,.floating,dialog,.editline{background:white}
-header,.row,.group,.heading,.floating,footer,.editline,.tools,.actions{display:flex;align-items:center}
+header,aside,.group,dialog{background:white}
+header,.row,.group,.heading,footer,.tools,.actions{display:flex;align-items:center}
 header{position:relative;z-index:4;height:66px;border-bottom:1px solid var(--line);justify-content:space-between;padding:0 18px;gap:10px}
 h1{font-size:18px;letter-spacing:-.65px;font-weight:645;margin-right:22px}
 .logo{display:block;width:31px;height:31px;margin-right:10px}
 .actions{gap:8px}
 .actions button{height:37px}
-#configure{width:37px;padding:0}
-.saved{font-size:12px;color:var(--muted);gap:6px;padding:10px 10px 5px;margin-top:4px;border-top:1px solid var(--line)}
-.saved svg{width:16px;color:#498373}
-#layoutSelect{height:37px;padding:0 8px;font-weight:570;font-size:13px;min-width:152px}
-#files{position:relative;margin-left:3px}
-#files summary{display:grid;place-items:center;width:32px;height:36px;border-radius:8px}
-#files summary::-webkit-details-marker{display:none}
-#files summary:hover,#files[open] summary{background:var(--wash)}
-#files summary .icon{stroke-width:3.2}
-.file-menu{position:absolute;top:42px;right:0;background:white;box-shadow:0 7px 32px #1c332328;border:1px solid var(--line);padding:5px;border-radius:12px;width:180px}
-.file-menu button{width:100%;justify-content:flex-start;gap:10px}
-.outline,select,.form-control,#editor input{border:1px solid #d9dfdb;border-radius:8px;background:white}
-main{height:calc(100dvh - 66px);min-height:440px;display:grid;grid-template-columns:272px minmax(0,1fr)}
-aside{border-right:1px solid var(--line);overflow:auto;padding:0 11px 18px;scrollbar-width:thin}
+#configure{width:37px;height:37px;padding:0;margin-left:8px}
+.outline,select,.form-control{border:1px solid #d9dfdb;border-radius:8px;background:white}
+main{position:relative;height:calc(100dvh - 66px);min-height:440px;display:grid;grid-template-columns:minmax(0,1fr)}
+aside{order:2;border-left:1px solid var(--line);overflow:auto;scrollbar-width:thin}aside>section{padding:14px 16px;border-bottom:1px solid var(--line)}aside>section:last-child{border:0}
 main:has(.show3d){grid-template-columns:minmax(0,1fr);min-height:0}
-main:has(.show3d) aside{display:none}
 .heading{justify-content:space-between;margin-bottom:15px}
 h2{font-size:18px;letter-spacing:-.45px;font-weight:625}
 h3{font-size:15px;letter-spacing:-.25px;font-weight:630}
 .heading button{height:28px;padding:0 3px;font-size:12px;color:var(--green);gap:5px}
 .heading .icon{width:15px}
-aside .heading{position:sticky;z-index:2;top:0;background:white;border-bottom:1px solid var(--line);padding:16px 7px 13px;margin:0}
-aside h2{font-size:16px}
-#pieceCount{font-size:12px;color:var(--muted);margin-left:4px;font-weight:500}
-#add{padding:0 10px;height:31px;font-size:13px;background:var(--wash)}
-#add:hover{background:#d5eae0}
-#inventory h3,#catalogItems h3{font-size:10.5px;font-weight:650;text-transform:uppercase;color:var(--muted);letter-spacing:1.1px;padding:16px 8px 5px}
-.piece-row{display:flex;align-items:center;margin-bottom:1px;border-radius:7px}
-.piece-row:hover{background:var(--canvas)}
-.piece-row:has([aria-pressed=true]){background:var(--wash);color:var(--green)}
-.piece-row button{height:36px;font-size:12.5px;gap:8px}
-.piece-row button[data-select]{flex:1;justify-content:flex-start;padding:0 2px 0 8px;min-width:0}
-.piece-row button[data-select]:hover{background:transparent}
-.piece-row [aria-pressed=true]{font-weight:640}
-.piece-row span{overflow:hidden;text-overflow:ellipsis}
-.piece-row .icon{width:16px}
-.piece-row small{font-size:11px;font-variant-numeric:tabular-nums;color:var(--muted);margin-left:auto;font-weight:400}
-.piece-row button[data-remove]{width:25px;padding:0;height:28px;color:#84958f}
-.piece-row [data-remove] .icon{width:14px}
-.piece-row button[data-remove]:hover,#remove:hover:enabled{background:#fcebe5;color:#a3442d}
-#catalog .heading{position:sticky;top:0;background:white}
-#catalogItems section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-#catalogItems h3{grid-column:1/-1;padding-left:0}
-#catalogItems button{height:62px;padding:0 9px;gap:7px;text-align:left;justify-content:flex-start;border:1px solid var(--line);white-space:normal;font-size:12.5px;line-height:1.3}
-#catalogItems .icon{color:var(--green)}
-#catalogItems .icon:last-child{width:15px;margin-left:auto}
-#catalogItems small{display:block;font-size:11px;color:var(--muted);margin-top:3px}
-#catalogItems button:hover{background:var(--wash);border-color:#a9cdbd}
+aside .heading{margin:0}aside .heading button{width:28px;color:var(--muted)}
+aside h2{font-size:14px;letter-spacing:-.2px}aside h2 small{font-size:12px;font-weight:450;color:var(--muted);margin-left:3px;letter-spacing:0}
+#cards h3{font-size:10.5px;font-weight:650;text-transform:uppercase;color:var(--muted);letter-spacing:1.1px;padding:12px 0 4px}
+#remove:hover:enabled{background:#fcebe5;color:#a3442d}
 #layoutTransfer{width:min(450px,94vw)}
 #layoutTransfer .scroll{display:grid;gap:14px;padding-block:18px}
 #layoutTransfer .form-label{font-size:13px;font-weight:540;color:var(--ink)}
@@ -85,9 +51,9 @@ aside h2{font-size:16px}
 #layoutInfo:empty,#layoutError:empty{display:none}
 .stage{position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;min-width:0;min-height:0;background:radial-gradient(circle,#dce2db .8px,transparent 1px) 50% 50%/19px 19px,var(--canvas)}
 .tools{padding:14px 18px 0;gap:8px;justify-content:space-between}
-.group,.floating,.editline{padding:4px;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);gap:3px}
-.group button,.editline button{height:33px;padding:0 10px;font-weight:520}
-.group .square,.editline .square{width:33px;padding:0}
+.group{padding:4px;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);gap:3px}
+.group button{height:33px;padding:0 10px;font-weight:520}
+.group .square{width:33px;padding:0}
 .group .sep{height:20px;width:1px;background:var(--line);margin:0 3px}
 .group button[aria-pressed=true]{background:var(--wash);color:var(--green)}
 .group button[aria-pressed=true]:hover{background:#dbebe3}
@@ -106,23 +72,16 @@ footer{justify-content:space-between;gap:12px;padding:2px 24px 20px}
 #bar{height:7px;border:solid #6c7973;border-width:0 1px 1px}
 #bar:before{content:"";display:block;width:1px;height:4px;position:relative;top:3px;background:#6c7973;margin:auto}
 #zoomText{min-width:50px;font-size:12px;font-variant-numeric:tabular-nums;padding:0}
-.editline{gap:8px;justify-content:center}
-.editline select{font-size:13px;font-weight:540;padding:7px 5px;border:0;width:130px}
-#editor{gap:8px;font-size:12px}
-#editor input{width:67px;padding:5px 6px;font-variant-numeric:tabular-nums}
-#editor label{color:var(--muted)}
-#editor label input{color:var(--ink)}
-#itemSize,#hint{font-size:12px;color:var(--muted);padding-right:9px}
-#piece:has(option:checked:not([value=""])){width:130px}
-#rugTools{margin:9px 0 15px 6px;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+#itemSize{font-size:12px;color:var(--muted)}#hint{font-size:12.5px;color:var(--muted);background:#fffffff2;border:1px solid var(--line);border-radius:9px;padding:6px 11px}
+#rugTools{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 #rugTools button{border:1px solid var(--line);font-size:12px;padding:5px 9px;height:30px;color:var(--green)}
 #rugOrder{font-size:12px;color:var(--muted);width:100%}
 #blender[hidden],#rugOrder[hidden]{display:none}
-#sizeTools{display:flex;flex-wrap:wrap;gap:6px 12px;margin:7px 5px 12px 8px}
+#sizeTools{display:flex;flex-wrap:wrap;gap:6px 12px;margin:9px 0 0}
 #sizeTools label{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--muted)}
 #sizeTools input{width:58px;padding:5px 6px;font-size:13px;font-variant-numeric:tabular-nums}
 #sizeTools p{width:100%;font-size:12px;color:var(--muted)}
-#partitionTools{display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin:9px 5px 14px;align-items:center;max-width:340px}
+#partitionTools{display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin:10px 0 0;align-items:center}
 #partitionTools select,#partitionTools input{min-width:0;font-size:13px;padding:5px 6px}
 #partitionTools label{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--muted)}
 #partitionTools input{width:54px}
@@ -131,10 +90,6 @@ footer{justify-content:space-between;gap:12px;padding:2px 24px 20px}
 #fitPartition{padding:0;height:25px;font-size:12px;justify-self:end;color:var(--green);font-weight:600}
 @media(pointer:coarse){#partitionTools select,#partitionTools input,#sizeTools input{font-size:16px;height:40px}#partitionTools input{width:56px}}
 .tools .group:first-of-type{min-width:0}
-#rotate{background:var(--wash);color:var(--green)}
-.about{border-top:1px solid var(--line);margin:14px 7px 0;padding-top:12px;font-size:12px;color:var(--muted);line-height:1.5}
-#moreIssues:empty{display:none}
-#moreIssues{font-size:12px;margin-top:12px;color:#a3442d}
 dialog{border:1px solid var(--line);color:var(--ink);padding:0;border-radius:19px;width:min(580px,95vw);max-height:90dvh;box-shadow:0 20px 90px #15231c26}
 dialog::backdrop{background:#14261e58;backdrop-filter:blur(3px)}
 dialog .heading{padding:17px 24px;margin:0;border-bottom:1px solid var(--line)}
@@ -151,80 +106,55 @@ legend{font-size:14px;font-weight:600;padding:0 10px 0 0}
 #error{color:#a3442d;font-size:13px}
 #error:not(:empty){padding:12px 24px 0}
 .bottom{justify-content:flex-end;gap:10px;padding:16px 24px;border-top:1px solid var(--line)}
-#angleEditor{padding:6px 10px;font-size:12px;gap:6px}
-#angle{width:112px;accent-color:var(--green);margin:0}
-#degrees{width:58px;border:1px solid var(--line);border-radius:6px;padding:4px}
 footer{flex-wrap:wrap;justify-content:space-between}
-footer:has(#angleEditor:not([hidden])) .scale{display:none}
 #model{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #model:active{cursor:grabbing}
-#orbitHint{font-size:12px;color:var(--muted);background:var(--canvas)}
-#viewModes button[aria-pressed=true]{background:var(--green);color:white}
-#viewModes{gap:0}
-#viewModes{padding:3px;border-radius:10px}
-#viewModes button{padding:0 14px}
+#viewModes,#renderModes{gap:0;padding:3px;border-radius:10px}#viewModes button,#renderModes button{padding:0 13px;gap:7px}#viewModes .icon,#renderModes .icon{width:16px;height:16px}
+#viewModes button[aria-pressed=true],#viewModes button[aria-pressed=true]:hover{background:var(--green);color:white}
+#renderModes{background:#eceeea;box-shadow:none}#renderModes button{color:var(--muted)}#renderModes button[aria-pressed=true],#renderModes button[aria-pressed=true]:hover{background:white;color:var(--green);font-weight:650;box-shadow:0 1px 4px #1b332938,0 0 0 1px #145f5033}
 #planTools button{gap:6px}
 #renderView{position:absolute;inset:0;visibility:hidden;background:#15110d;color:#f6efe4;display:grid;place-content:center}
 #renderView iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 #renderView p{max-width:46ch;padding:20px}
 .rendering #renderView{visibility:visible}
 .rendering :is(.tools,footer,#warning){display:none!important}
-header:has(+main .rendering) :is(#layoutSelect,#files,.actions){visibility:hidden}
-#viewSelect{border:0;font-size:13px;padding:7px 8px;min-width:145px}
-#editTools{margin-left:auto}
 #walkPad{position:absolute;z-index:1;bottom:16px;left:16px;display:grid;grid-template-columns:repeat(3,auto);gap:2px;touch-action:none;background:#fffffff0;backdrop-filter:blur(6px)}
 #walkPad button{width:40px;height:38px;font-size:19px;touch-action:none}
 #walkPad button:first-child{grid-column:2}
 #walkPad button:nth-child(2){grid-column:1}
 #walkPad button:active{background:var(--green);color:white}
-.stage.show3d #planTools,.stage.show3d #editTools,.stage.show3d #legend,.stage.show3d .scale,.stage.show3d .editline{display:none}
+.stage.show3d #planTools,.stage.show3d #legend,.stage.show3d .scale,.stage.show3d #hint{display:none}
 .stage.show3d{display:block;background:#f4f2ed}
 .stage.show3d .canvas{height:100%}
 .stage.show3d #plan{position:absolute;visibility:hidden;inset:0}
 .stage.show3d #model{position:absolute;inset:0}
 .stage.show3d{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
-.show3d .tools,.show3d footer{position:absolute;inset:0 0 auto;z-index:2;pointer-events:none;justify-content:center}
+.show3d .tools,.show3d footer{position:absolute;inset:0 0 auto;z-index:2;pointer-events:none}.show3d .tools{justify-content:flex-start;padding-inline:12px}
 .show3d footer{inset:auto 0 16px;padding:0 16px;justify-content:flex-end}
 .show3d .group{pointer-events:auto;box-shadow:0 3px 12px #253c2c1c;background:#fffffff5}
-.show3d #orbitHint{border-radius:8px;padding:5px 9px;color:white;background:#1c2629a6;margin:auto;position:absolute;left:50%;transform:translateX(-50%);width:max-content}
 .show3d #warning{bottom:76px}
-@media(min-width:1240px){
-  #viewModes{position:absolute;left:50%;transform:translateX(-50%)}
-}
 @media(max-width:1100px){
-  h1,.scale,#itemSize,.actions #export span{display:none}
-  main{grid-template-columns:251px minmax(0,1fr)}
-  .piece-row button{gap:6px;font-size:12px}
+  h1,.scale{display:none}
   .tools,footer{padding-inline:12px}
   #planTools button{padding:0 8px}
   #viewModes button{padding:0 10px}
-  #hint{max-width:210px}
-  #editor{gap:5px}
-  #editor input{width:58px;appearance:textfield}
-  #editor input::-webkit-inner-spin-button{appearance:none}
-  .editline{gap:5px}
 }
 @media(max-width:1020px){
   #planTools button span{display:none}
   #planTools button{width:39px}
-  #hint{display:none}
   .zoom{margin-left:auto}
-  .show3d #orbitHint{display:none}
 }
 @media(max-width:850px){
   header{padding:0 10px}
   main{display:flex;flex-direction:column;min-height:0;height:auto}
   .stage{order:-1;height:calc(100svh - 66px);min-height:440px;max-height:780px}
   .stage.show3d{max-height:none;min-height:0;height:calc(100dvh - 66px)}
-  aside{padding:0 16px 18px;border-top:1px solid var(--line);border-right:0}
-  .piece-row button{font-size:13px;height:40px}
-  .piece-row button[data-remove]{width:34px;height:35px}
+  aside{border-top:1px solid var(--line);border-left:0}body:has(.show3d) #add{display:none}
   .tools{padding-top:10px}
   footer{padding:2px 10px 12px;gap:5px}
-  #editor label{white-space:nowrap}
   .actions button{width:37px;padding:0}
   .actions span{display:none}
-  #viewModes .icon{display:none}
+  #viewModes .icon,#renderModes .icon{display:none}
   #viewModes button{padding:0 8px}
 }
 @media(max-width:675px){
@@ -233,35 +163,74 @@ header:has(+main .rendering) :is(#layoutSelect,#files,.actions){visibility:hidde
   .canvas{height:max(360px,88vw)}
   .stage.show3d{height:calc(100dvh - 105px)}
   .logo{width:27px;height:27px;margin-right:6px}
-  #layoutSelect{min-width:0;max-width:143px;padding:0 3px}
   #viewModes{order:3;flex:1 1 100%;height:40px}
   #viewModes button{flex:1}
-  .actions{gap:5px}
+  .actions{gap:5px}#editTools{padding:0;border:0;box-shadow:none}
   .tools{gap:4px;padding-inline:6px}
-  #planTools,#editTools{gap:1px;padding:3px}
-  #planTools button,#editTools button{width:clamp(26px,8.8vw,40px);padding:0}
+  #planTools{gap:1px;padding:3px}
+  #planTools button{width:clamp(26px,8.8vw,40px);padding:0}
   .sep{display:none}
-  .editline:has(#editor:not([hidden])){flex-wrap:wrap;width:100%}
-  #editor{font-size:11px;gap:4px}
-  #editor input{padding-inline:3px}
   .fields{gap:6px}
   .scroll{padding:0 14px 14px}
-  .form-control,#editor input,#degrees{font-size:16px}
-  #catalogItems section{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .form-control{font-size:16px}
   #orbitTools button{font-size:12px;padding:0 6px}
   #walkPad{left:8px;bottom:10px}
   .show3d footer{bottom:10px;padding-inline:8px}
-  #angleEditor{margin:auto}
 }
 @media(max-width:385px){
-  #layoutSelect{max-width:123px}
   .actions button,#configure{width:33px}
-  .logo,#rotate .icon{display:none}
-  #editor button{padding-inline:5px}
   #orbitTools button{padding:0 4px;font-size:11px}
-  #angle{width:83px}
-  #catalogItems .icon:last-child{display:none}
 }
+/* In 3D and in the render the view fills the window, and the bar floats over it. */
+body:has(.show3d){overflow:hidden}
+body:has(.show3d)>header{position:absolute;z-index:5;left:10px;right:10px;top:10px;height:auto;padding:7px 12px;border:1px solid var(--line);border-radius:12px;background:#fffffff2;backdrop-filter:blur(10px);box-shadow:0 4px 18px #253c2c24}
+body:has(.show3d)>main{height:100dvh}
+.stage.show3d{height:100dvh;min-height:0;max-height:none}
+.show3d .tools{top:var(--bar,76px);padding-top:0}
+header>.actions:not(.keep){margin-left:auto}
+@media(max-width:1300px){body:has(.show3d) #blender span{display:none}}
+@media(max-width:1000px){body:has(.show3d)>header h1{display:none}}
+@media(max-width:675px){#shoot{display:none}}
+@media(pointer:fine){.show3d #walkPad{display:none}}.shooting #walkPad{display:none}
+body:has(.rendering)>header{right:auto;gap:12px}
+body:has(.rendering)>header :is(#picker,#configure,.actions:not(.keep),#add){display:none}
+#gallery{top:0;padding-top:calc(var(--bar,76px) + 8px)}
+#zoomSlide{position:relative;display:inline-block;width:110px;height:24px}#zoomSlide[hidden]{display:none}#zoomSlide input{width:100%;height:24px;margin:0;accent-color:var(--green)}
+#zoomSlide i{position:absolute;top:-1px;width:2px;height:7px;margin-left:-1px;background:var(--green);left:calc(8px + (100% - 16px)*.2693);pointer-events:none}
+#cameraPanel{overflow:auto;background:white}@media(min-width:851px){#cameraPanel{margin:0 10px 10px;border:1px solid var(--line);border-radius:12px;box-shadow:0 4px 18px #253c2c24}}
+@media(min-width:851px){.shooting main:has(.show3d){position:absolute;inset:var(--bar,76px) 0 0;height:auto;grid-template-columns:minmax(0,1fr) 350px}.shooting .stage.show3d{height:100%}.shooting .show3d .tools{top:8px}}
+@media(max-width:850px){.shooting{overflow:auto!important}.shooting .stage.show3d{height:60dvh}.shooting main:has(.show3d){height:auto}#zoomSlide{display:none}}
+#bare{position:fixed;z-index:10;right:12px;top:12px;opacity:.35;background:white;border:1px solid var(--line);border-radius:8px;padding:6px 10px}#bare:hover,#bare:focus-visible{opacity:1}#bare[hidden]{display:none}
+.bare :is(header,aside,.tools,footer,#tips,#walkPad){display:none!important}
+#tips{position:relative;pointer-events:auto}#tips summary{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#fffffff5;color:var(--green);font-weight:650;font-size:15px;box-shadow:0 3px 12px #253c2c1c;cursor:pointer;list-style:none}#tips summary::-webkit-details-marker{display:none}#tips summary:hover,#tips[open] summary{background:var(--green);color:white}
+#orbitHint{position:absolute;right:0;bottom:48px;width:310px;max-width:calc(100vw - 24px);padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:white;box-shadow:0 10px 36px #1c332333}#orbitHint h3{margin-bottom:9px}#orbitHint dl{display:grid;grid-template-columns:auto 1fr;gap:7px 12px;margin:0;font-size:13px}#orbitHint dt{font-weight:600;white-space:nowrap}#orbitHint dd{margin:0;color:var(--muted)}
+/* The layout menu and the sidebar work like the home planner's. */
+.square{width:37px;padding:0}.group .square{height:31px}#editTools{padding:2px;border-radius:9px;box-shadow:none}
+#picker{position:relative}#picker>summary{display:flex;align-items:center;gap:8px;height:37px;max-width:250px;padding:0 9px 0 12px;border:1px solid #d9dfdb;border-radius:8px;font-weight:570;font-size:13px;background:white;list-style:none}#picker>summary::-webkit-details-marker{display:none}#picker>summary:hover,#picker[open]>summary{background:var(--wash)}#picker>summary .icon{width:15px}#lnow{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pop{position:absolute;z-index:8;top:calc(100% + 8px);left:0;width:min(500px,calc(100vw - 24px));max-height:calc(100dvh - 90px);display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:white;box-shadow:0 14px 48px #1c332333}
+.current{padding:12px 14px;border-bottom:1px solid var(--line);background:#fafbf8}.current label{display:block;margin-bottom:4px;font-size:12px;color:var(--muted)}.current input{width:100%}#note{margin:7px 0 10px;font-size:12px;color:var(--muted)}.current .row{gap:8px}.current button{flex:1 1 auto;min-width:0}#original span{overflow:hidden;text-overflow:ellipsis}
+#cards{overflow:auto;padding:0 14px 14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-content:start;gap:8px;scrollbar-width:thin}#cards h3{grid-column:1/-1;padding:12px 0 0}
+.card{display:block;height:auto;padding:5px 5px 7px;text-align:left;white-space:normal;font-size:12px;line-height:1.3;border:1px solid var(--line)}.card svg{display:block;width:100%;height:92px;margin-bottom:5px;border-radius:5px;background:#f6f7f4}.card[aria-pressed=true],.card[aria-pressed=true]:hover{border-color:var(--green);box-shadow:0 0 0 1px var(--green);font-weight:640;background:white}.card small{display:block;font-size:11px;font-weight:400;color:var(--muted)}
+.foot{gap:8px;padding:9px 14px;border-top:1px solid var(--line)}.saved{margin-left:auto;gap:6px;font-size:12px;color:var(--muted)}.saved .icon{width:16px;color:#498373}
+#groups{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0 10px}#groups button{height:28px;padding:0 10px;font-size:12px;background:#f1f3ee}#groups button:hover{background:var(--wash)}#groups button[aria-pressed=true]{background:var(--green);color:white}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tile{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;height:auto;padding:0 0 7px;overflow:hidden;text-align:left;white-space:normal;border:1px solid var(--line);border-radius:9px;background:white}.tile .pic{display:block;aspect-ratio:5/4;margin-bottom:5px;background:#f1f3ee url(furniture.webp) 0 0/400% 400% no-repeat}.tile b{padding:0 7px;font-size:12px;font-weight:600;line-height:1.25}.tile small{padding:1px 7px 0;font-size:11px;font-weight:400;color:var(--muted)}.tile:hover:not(:disabled){background:white;border-color:#8fbca9;box-shadow:0 2px 8px #1c332318}.tile.in small{color:var(--green)}.tile.in .pic{opacity:.55}
+.pos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}.pos label,#angleBox{display:grid;gap:3px;font-size:12px;color:var(--muted)}.pos input,#angleBox input{width:100%}#sel .form-control{padding:6px 8px;font-size:13px;color:var(--ink)}
+#turnRow{display:flex;gap:12px;align-items:end;margin-top:10px}#angleBox{width:84px}#dial{width:58px;height:58px;flex:none;cursor:grab;touch-action:none;border-radius:50%}#dial:active{cursor:grabbing}#plan [data-turn]{cursor:grab}
+.acts{display:flex;gap:6px;margin-top:12px}.acts button{flex:1;padding:0 6px}
+footer:not(.show3d *){pointer-events:none}footer>*{pointer-events:auto}
+/* The bar floats, and so do two cards on the right: the selected piece, and furniture to add. */
+@media(min-width:851px){body{overflow:hidden}body>header{position:absolute;z-index:5;left:10px;right:10px;top:10px;height:auto;padding:7px 12px;border:1px solid var(--line);border-radius:12px;background:#fffffff2;backdrop-filter:blur(10px);box-shadow:0 4px 18px #253c2c24}main{height:100dvh}.stage:not(.show3d){padding-top:calc(var(--bar,76px) - 10px)}
+aside{position:absolute;z-index:4;top:var(--bar,76px);right:10px;bottom:68px;width:322px;display:flex;flex-direction:column;gap:10px;overflow:visible;border:0;background:none;pointer-events:none}aside>section,aside>section:last-child{pointer-events:auto;overflow:auto;scrollbar-width:thin;border:1px solid var(--line);border-radius:12px;background:#fffffff5;backdrop-filter:blur(10px);box-shadow:0 4px 18px #253c2c24}
+#sel{flex:none;max-height:100%}#sel:has(+#adding:not([hidden])){max-height:calc(100% - 270px)}#adding{flex:0 1 auto;min-height:0}:is(.shooting,:has(.rendering)) aside{display:none}}
+#add[aria-expanded=true],#shoot[aria-pressed=true]{background:var(--wash);color:var(--green)}
+.show3d .tools #shoot{pointer-events:auto;height:43px;border-color:var(--line);border-radius:12px;background:#fffffff5;box-shadow:0 3px 12px #253c2c1c}.show3d .tools #shoot[aria-pressed=true]{background:var(--wash)}
+@media(max-width:850px){#cards{grid-template-columns:repeat(3,minmax(0,1fr))}.pop{position:fixed;left:12px;top:60px;max-height:calc(100dvh - 80px)}#picker>summary{max-width:170px}main:has(.show3d) aside{display:none}.tiles{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.saved{display:none}}
+@media(max-width:675px){#picker>summary{max-width:132px}#hint{order:-1;flex-basis:100%}}
+#times{position:absolute;left:50%;bottom:0;transform:translateX(-50%)}#times .icon{width:16px}#times button{gap:6px}.shooting #times{display:none}.stage.show3d.golden{background:#f3dcc0}.stage.show3d.evening{background:#1b2540}
+@media(max-width:1080px){#viewModes .icon,#renderModes .icon{display:none}#viewModes button,#renderModes button{padding:0 10px}#picker>summary{max-width:150px}#blender span{display:none}#blender{width:37px;padding:0}}
+@media(max-width:920px){#blender{display:none}header{gap:6px;padding-inline:10px}#add span{display:none}#add{width:37px;padding:0}header .actions{gap:5px}.logo{display:none}#picker>summary{max-width:120px}}
+@media(max-width:1000px){#times button span{display:none}#times button{width:36px;padding:0}}@media(max-width:850px){#times{position:static;transform:none;margin-right:auto}}@media(max-width:675px){.show3d #walkPad{bottom:64px}}
+@media(max-width:675px){body:not(:has(.show3d)) #full{display:none}body:has(.rendering)>header{right:10px}#renderModes button{padding:0 9px}.actions.keep{gap:5px}}
 @media print{header,.tools,footer,aside{display:none}main{display:block;height:auto}.stage{display:block;background:white}.canvas{height:85vh}}
 </style>
 </head>
@@ -270,52 +239,54 @@ header:has(+main .rendering) :is(#layoutSelect,#files,.actions){visibility:hidde
   <div class="row">
     <svg class="logo" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#145f50"/><path d="M8 8h9v12H8zm11 0h9v6h-9zM8 22h9v6H8zm11-6h9v12h-9z" fill="#f8fcf7"/><path fill="#b6d8bc" d="M19 16h9v12h-9z"/></svg>
     <h1>Office planner</h1>
-    <select aria-label="Layout" id="layoutSelect"></select>
-    <details id="files">
-      <summary title="Layout files and reset" aria-label="Layout files and reset"><i data-icon="more"></i></summary>
-      <div class="file-menu">
-        <button id="exportJSON"><i data-icon="download"></i>Export JSON</button>
-        <button id="importJSON" aria-haspopup="dialog"><i data-icon="upload"></i>Import JSON</button>
-        <button id="original" title="Restore this layout to its initial arrangement"><i data-icon="reset"></i>Reset layout</button>
-        <div class="saved row"><i data-icon="checkCircle"></i><span id="saveState">Auto-save on</span></div>
+    <details id="picker"><summary title="Choose or edit a layout"><span id="lnow"></span><i data-icon="down"></i></summary><div class="pop">
+      <div class="current">
+        <label for="lname">Layout name</label><input id="lname" class="form-control" type="text" maxlength="60" autocomplete="off">
+        <p id="note"></p>
+        <div class="row"><button id="copyLayout" class="outline"><i data-icon="copy"></i>Duplicate</button><button id="original" class="outline"><i data-icon="reset"></i><span></span></button><button id="dropLayout" class="outline"><i data-icon="delete"></i>Delete</button></div>
       </div>
-    </details>
-  </div>
-  <div class="group" id="viewModes"><button id="flat">2D plan</button><button id="spatial"><i data-icon="cube"></i>3D view</button><button id="firstPerson">First person</button><button id="render">Render</button></div>
-  <div class="actions">
+      <div id="cards"></div>
+      <div class="row foot"><button id="exportJSON" class="outline"><i data-icon="download"></i>Export</button><button id="importJSON" class="outline" aria-haspopup="dialog"><i data-icon="upload"></i>Import</button><button id="export" class="outline" title="Save the 2D plan as a PNG picture"><i data-icon="picture"></i>Export plan</button><span class="saved row"><i data-icon="checkCircle"></i><span id="saveState">Saved as you go</span></span></div>
+    </div></details>
     <button id="configure" class="outline" title="Room measurements" aria-label="Room measurements"><i data-icon="settings"></i></button>
-    <button id="blender" class="outline" aria-label="Export for Blender (.glb)" title="Save the room and this camera as a GLB for Blender" hidden><i data-icon="cube"></i><span>Blender</span></button>
-    <button id="export" class="primary" aria-label="Export plan as PNG"><i data-icon="download"></i><span>Export plan</span></button>
   </div>
+  <div class="group" id="viewModes"><button id="flat"><i data-icon="plan"></i>2D plan</button><button id="spatial"><i data-icon="cube"></i>3D view</button><button id="firstPerson"><i data-icon="eye"></i>First person</button><button id="render"><i data-icon="picture"></i>Render</button></div>
+  <div class="group" id="renderModes" role="group" aria-label="What to show" hidden><button id="walkThrough"><i data-icon="walk"></i>Walk through</button><button id="pictures"><i data-icon="picture"></i>Pictures</button></div>
+  <div class="actions">
+    <div class="group" id="editTools"><button aria-label="Undo" title="Undo (⌘Z)" class="square" id="undo"><i data-icon="undo"></i></button><button aria-label="Redo" title="Redo (⇧⌘Z)" class="square" id="redo"><i data-icon="redo"></i></button></div>
+    <button id="blender" class="outline" aria-label="Export for Blender (.glb)" title="Save the room and this camera as a GLB for Blender" hidden><i data-icon="cube"></i><span>Blender</span></button>
+  </div>
+  <div class="actions keep"><button id="full" class="outline square" aria-label="Full screen" title="Full screen, without the controls (F)"><i data-icon="full"></i></button><button id="add" class="outline" aria-controls="adding" aria-expanded="false" title="Add furniture"><i data-icon="plus"></i><span>Add furniture</span></button></div>
 </header>
+<button id="bare" hidden>Show controls</button>
 <main>
-  <aside aria-label="Furniture">
-    <div class="heading"><h2>Furniture <span id="pieceCount"></span></h2>
-      <button id="add" aria-haspopup="dialog" title="Add furniture"><i data-icon="plus"></i>Add</button>
-    </div>
-    <div id="inventory" aria-label="Furniture sizes in centimetres"></div>
-    <div id="sizeTools" role="group" aria-label="Size in centimetres" hidden></div>
-    <div id="rugTools" role="group" aria-label="Layer both large rugs">
-      <button id="fanRugs" title="Angle both rugs in opposite directions">Fan out</button>
-      <button id="crossRugs" title="Lay one rug across the other">Cross</button>
-      <button id="swapRugs" title="Swap the top and bottom rugs">Swap layers</button>
-      <span id="rugOrder" aria-live="polite"></span>
-    </div>
-    <div id="partitionTools" hidden>
-      <select id="partitionStyle" aria-label="Divider style"><option value="planter">Oak planter</option><option value="felt">Sage felt</option><option value="slats">Oak slats</option></select>
-      <label><input id="partitionHeight" type="number" class="form-control" aria-label="Divider height from floor in centimetres" min="85" max="160" step="1">cm tall</label>
-      <span id="partitionInfo" aria-live="polite"></span>
-      <button id="fitPartition" title="Centre in the gap and space desk pairs if needed">Fit to desks</button>
-    </div>
-    <p class="about" id="note"></p><div id="moreIssues"></div>
+  <aside id="sidebar" aria-label="Furniture">
+    <section id="sel" hidden>
+      <div class="heading"><h2 id="selName"></h2><button id="deselect" aria-label="Deselect" title="Deselect (Esc)"><i data-icon="close"></i></button></div>
+      <p id="itemSize"></p>
+      <div id="sizeTools" role="group" aria-label="Size in centimetres" hidden></div>
+      <div class="pos"><label>X<input id="x" class="form-control" type="number" step="0.5" aria-label="Left edge from room left in centimetres"></label><label>Y<input id="y" class="form-control" type="number" step="0.5" aria-label="Top edge from room top in centimetres"></label></div>
+      <div id="turnRow"><svg id="dial" viewBox="-30 -30 60 60" aria-hidden="true"></svg><label id="angleBox">Angle<input id="degrees" class="form-control" type="number" min="-180" max="180" step="1"></label><button id="rotate" class="outline" title="Turn 90° (R)"><i data-icon="rotate"></i>90°</button></div>
+      <div id="rugTools" role="group" aria-label="Layer both large rugs">
+        <button id="fanRugs" class="outline" title="Angle both rugs in opposite directions">Fan out</button>
+        <button id="crossRugs" class="outline" title="Lay one rug across the other">Cross</button>
+        <button id="swapRugs" class="outline" title="Swap the top and bottom rugs">Swap layers</button>
+        <span id="rugOrder" aria-live="polite"></span>
+      </div>
+      <div id="partitionTools" hidden>
+        <select id="partitionStyle" aria-label="Divider style"><option value="planter">Oak planter</option><option value="felt">Sage felt</option><option value="slats">Oak slats</option></select>
+        <label><input id="partitionHeight" type="number" class="form-control" aria-label="Divider height from floor in centimetres" min="85" max="160" step="1">cm tall</label>
+        <span id="partitionInfo" aria-live="polite"></span>
+        <button id="fitPartition" title="Centre in the gap and space desk pairs if needed">Fit to desks</button>
+      </div>
+      <div class="acts"><button id="duplicate" class="outline" title="Duplicate (⌘/Ctrl D)"><i data-icon="copy"></i>Duplicate</button><button id="remove" class="outline" title="Remove (Delete)"><i data-icon="delete"></i>Remove</button></div>
+    </section>
+    <section id="adding" hidden><div class="heading"><h2>Add furniture <small>sizes in cm</small></h2><button id="addClose" aria-label="Close" title="Close (Esc)"><i data-icon="close"></i></button></div><div id="groups" role="group" aria-label="Kind of furniture"></div><div id="list" class="tiles"></div></section>
   </aside>
   <section class="stage" aria-label="Interactive office floor plan">
     <div class="tools">
-      <div class="group" id="walkTools" role="group" aria-label="Jump to a viewpoint" hidden>
-        <button id="prevView" class="square" aria-label="Previous viewpoint"><i data-icon="left"></i></button>
-        <select id="viewSelect" aria-label="Viewpoint"><option value="left">Left entry</option><option value="right">Right entry</option><option value="side">Side entry</option><option value="closet">Closet</option><option value="shelves">Pass-through</option><option value="desks">Desks</option><option value="seat">Seated</option><option value="corner">Back corner</option><option value="entry">Front entrance</option><option value="hall">Hallway to street</option><option value="meeting">Meeting area</option><option value="meetingback">Boardroom to street</option><option value="kitchen">Kitchen</option><option value="street">From the street</option><option value="door">Front door</option><option value="nook">Reading nook</option></select>
-        <button id="nextView" class="square" aria-label="Next viewpoint"><i data-icon="right"></i></button>
-      </div>
+      <div class="group" id="walkTools" role="group" aria-label="Go to" hidden><button data-go="left">Main Room</button><button data-go="meetingback">Boardroom</button></div>
+      <button id="shoot" class="outline" title="Frame a picture and render it in Blender" hidden><i data-icon="camera"></i>Camera</button>
       <div id="orbitTools" class="group" hidden>
         <button id="iso">Overview</button><button id="front">Lounge</button><button id="across">Sideboard</button><button id="mountain">Mountain wall</button>
       </div>
@@ -327,13 +298,6 @@ header:has(+main .rendering) :is(#layoutSelect,#files,.actions){visibility:hidde
         <button id="dimensions" aria-label="Dimensions" title="Dimensions"><i data-icon="dimension"></i><span>Dimensions</span></button>
         <button id="clearance" aria-label="Clearance" title="Clearance"><i data-icon="zones"></i><span>Clearance</span></button>
       </div>
-      <div class="group" id="editTools">
-        <button aria-label="Duplicate" title="Duplicate (⌘/Ctrl D)" class="square" id="duplicate"><i data-icon="copy"></i></button>
-        <button aria-label="Remove selected" title="Remove selected (Delete)" class="square" id="remove"><i data-icon="delete"></i></button>
-        <span class="sep"></span>
-        <button aria-label="Undo" title="Undo" class="square" id="undo"><i data-icon="undo"></i></button>
-        <button aria-label="Redo" title="Redo" class="square" id="redo"><i data-icon="redo"></i></button>
-      </div>
     </div>
     <div class="canvas">
       <div id="legend" hidden></div>
@@ -344,38 +308,23 @@ header:has(+main .rendering) :is(#layoutSelect,#files,.actions){visibility:hidde
       <svg xmlns="http://www.w3.org/2000/svg" id="plan" role="group" aria-label="Office plan in metres. Choose a piece below to move it using the arrow keys."></svg>
       <div id="warning" aria-live="polite" hidden></div>
       <div id="renderView"></div>
+      <div id="gallery" hidden></div>
     </div>
     <footer>
       <div class="scale">1 m<div id="bar"></div></div>
-      <div id="orbitHint" hidden>Drag to orbit · Scroll to zoom · Edit in 2D · Heights estimated</div>
-      <div class="editline">
-        <select id="piece" aria-label="Select furniture"></select>
-        <span id="hint"></span>
-        <div id="editor" class="row" hidden>
-          <span id="itemSize"></span>
-          <label>X <input id="x" type="number" step="0.5" aria-label="Left edge from room left in centimetres"></label>
-          <label>Y <input id="y" type="number" step="0.5" aria-label="Top edge from room top in centimetres"></label>
-          <span>cm</span>
-          <button id="rotate" title="Rotate 90° (R)"><i data-icon="rotate"></i>Rotate</button>
-          <button id="deselect" class="square" aria-label="Deselect"><i data-icon="close"></i></button>
-        </div>
-      </div>
-      <div id="angleEditor" class="editline" hidden>
-        <label for="angle">Angle</label><input id="angle" type="range" min="-180" max="180" step="1" aria-label="Angle in degrees">
-        <input id="degrees" type="number" min="-180" max="180" step="1" aria-label="Exact angle in degrees">°
-      </div>
+      <span id="hint" role="status" hidden></span>
       <div class="zoom group">
         <button id="minus" class="square" aria-label="Zoom out"><i data-icon="minus"></i></button>
         <button id="zoomText" title="Fit the room">100%</button>
+        <span id="zoomSlide" hidden><input id="zoomRange" type="range" min="-0.737" max="2" step="0.01" value="0" aria-label="Zoom"><i></i></span>
         <button id="plus" class="square" aria-label="Zoom in"><i data-icon="plus"></i></button>
       </div>
+      <div class="group" id="times" role="group" aria-label="Time of day" hidden><button data-time="day" title="Day"><i data-icon="sun"></i><span>Day</span></button><button data-time="golden" title="Golden hour"><i data-icon="dusk"></i><span>Golden hour</span></button><button data-time="evening" title="Evening"><i data-icon="moon"></i><span>Evening</span></button></div>
+      <details id="tips"><summary aria-label="Tips" title="Tips (?)">?</summary><div id="orbitHint"></div></details>
     </footer>
   </section>
+  <div id="cameraPanel" hidden></div>
 </main>
-<dialog id="catalog" aria-labelledby="catalogTitle">
-  <div class="heading"><h2 id="catalogTitle">Add furniture</h2><button id="closeCatalog" aria-label="Close"><i data-icon="close"></i></button></div>
-  <div class="scroll" id="catalogItems"></div>
-</dialog>
 <dialog id="layoutTransfer" aria-labelledby="transferTitle">
   <div class="heading"><h2 id="transferTitle">Import layout</h2><button id="closeTransfer" aria-label="Close"><i data-icon="close"></i></button></div>
   <div class="scroll">
@@ -392,20 +341,20 @@ header:has(+main .rendering) :is(#layoutSelect,#files,.actions){visibility:hidde
   <form id="form">
     <div class="heading"><h2 id="settingsTitle">Room measurements</h2><button type="button" aria-label="Close" id="closeSettings"><i data-icon="close"></i></button></div>
     <div class="scroll">
-      <p>All measurements are in centimetres. Changes apply to every layout. Undo restores the previous dimensions. To resize furniture, select it on the plan and use the furniture list.</p>
+      <p>All measurements are in centimetres. Changes apply to every layout. Undo restores the previous dimensions. To resize furniture, select it on the plan.</p>
       <div id="inputs"></div>
       <h3>About the measurements</h3>
       <p>The sketch’s top segments total 510 cm and the right segments total 420 cm. The plan uses the overall 490 × 415 cm, leaving 120 cm for the upper right opening and 115 cm below the right alcove.</p>
       <p>The right alcove depth is read as 60 cm. The two sofas and the inward closet swing are estimates. Kenton and Crystal’s desks measure 120 × 70 cm each and move within the dashed sublet area.</p>
       <p>The bookshelf above the top alcove limits headroom. Check the underside height and shelf overhang where people sit and stand. The drawing only checks floor space. Heights in 3D are illustrative. Edit the shelf dimensions above to match the room.</p>
-      <p>Fan out and Cross position both VALBY RUTA rugs. Swap layers changes which sits on top. Use the furniture menu to select a covered rug. Rotate rugs and lounge chairs in 1° steps. A negative angle turns counterclockwise.</p>
+      <p>Fan out and Cross position both VALBY RUTA rugs. Swap layers changes which sits on top. To reach a covered rug, select the one on top and press Swap layers. Rotate rugs and lounge chairs in 1° steps. A negative angle turns counterclockwise.</p>
       <p>The kitchen, hallway, boardroom, shopfront, street, bathroom door and electrical cupboard are estimates from the photos. Only the measured plan and sublet area are used for furniture placement.</p>
       <p>The pass-through shelves start at the back of the right alcove. The sill height and the meeting area behind it are estimates from the photos.</p>
-      <p>In 3D, Export PNG saves a still at up to 3840 pixels on the long edge. In first person, Blender saves a GLB with the room, lights and current camera. Render the GLB with <code>render-office.py</code> to give the main desks detailed FLINTAN-style chairs. Keep <code>flintan.py</code> beside the script. A direct glTF import keeps the simple chairs.</p>
+      <p>In first person, Blender saves a GLB with the room, lights and current camera. Render the GLB with <code>render-office.py</code> to give the main desks detailed FLINTAN-style chairs. Keep <code>flintan.py</code> beside the script. A direct glTF import keeps the simple chairs.</p>
       <p>The plan allows 60 × 60 cm per desk chair. The rendered FLINTAN base spans about 71 cm. Clearance shows a 75 cm wide space behind each main desk and two entrance buffers. These are planning estimates. Check the route with chairs pulled out and the closet open.</p>
-      <p>Shift-click pieces to add or remove them, or use Multi-select on touchscreens. Drag any selected piece to move the group. Choose Main desks or Sublet desks in the furniture menu to select a whole set. Escape clears the selection.</p>
-      <p>Choose Add to furnish the room or bring back a piece. Select a row or an object on the plan to edit it. Use Delete to remove the selection and ⌘D or Ctrl+D to duplicate a desk or another repeatable item. A dot marks edited layouts.</p>
-      <p>Open the ••• menu beside the layout name for layout files and reset. Export JSON saves the selected layout, including hidden furniture and measurements. Import JSON restores it to the matching layout. Measurements apply to all layouts. Undo reverses the whole import.</p>
+      <p>Shift-click pieces to add or remove them, or use Multi-select on touchscreens. Drag any selected piece to move the group. Escape clears the selection.</p>
+      <p>Press Add furniture and choose a picture to add a piece or bring one back. Select an object on the plan to edit it. Use Delete to remove the selection and ⌘D or Ctrl+D to duplicate a desk or another repeatable item. A dot marks edited layouts.</p>
+      <p>Open the layout menu beside the title to rename, duplicate, reset or delete a layout. Export saves the selected layout, including hidden furniture and measurements. Import restores it to the layout with the same name, or adds it as a new one. Measurements apply to all layouts. Undo reverses the whole import.</p>
       <p>Positions use the top left corner of the main room. Drag in 5 cm steps, hold Option or Alt for finer movement, or use the arrow keys for 1 cm. Shift moves by 10 cm. Press R to rotate.</p>
       <p>IKEA Canada &nbsp; <a target="_blank" rel="noopener" href="https://www.ikea.com/ca/en/files/pdf/fb/5d/fb5d3496/professional-office-buying-guide-en-fy26-l1.pdf#page=6">TROTTEN desk guide</a></p>
     </div>
@@ -508,13 +457,29 @@ function officePlanner(root, inline) {
     ['Studio island','Sideboard & angled rugs','The long sideboard has sliding fronts for the narrow aisle. The bench gives visitors a seat by the desks. Check shelf clearance before standing up.'],
     ['Reading nook','Bench, lamp & pouf','The paper floor lamp and mustard pouf turn the pass-through bench into a reading nook. A planter separates the desk pairs.']
   ]
-  for(const index of [6,7,5,0,1,2,3,4]){
-    $('layoutSelect').add(new Option(options[index][0],index))
-  }
+  const starting=[6,7,5,0,1,2,3,4]
   const key = 'office.four-desks.v3'
   const clone = v => JSON.parse(JSON.stringify(v))
-  const initial = () => ({version:8, dims:{...base}, index:6, edits:{}, dimensions:true, clearance:false})
+  const initial = () => ({version:8, dims:{...base}, index:6, edits:{}, mine:[], names:{}, dimensions:true, clearance:false})
   let s = initial()
+  // Layouts are numbered: 0 to 7 are the starting ones, 100 and up are the user's own, each
+  // made from a starting layout. Any of them can carry a new name.
+  const ownStart=100, maxOwn=40
+  const own=i=>s.mine.find(l=>l.id===i)
+  const preset=i=>options[i]?i:own(i).from
+  const layoutIds=()=>[...s.mine.map(l=>l.id),...starting]
+  const title=i=>own(i)?.name??s.names[i]??options[i][0]
+  const named=text=>layoutIds().find(i=>title(i)===text)??options.findIndex(([n])=>n===text)
+  const goodName=n=>typeof n==='string'&&n.trim()?n.trim().slice(0,60):null
+  function freeName(text,but){
+    const taken=n=>layoutIds().some(i=>i!==but&&(title(i)===n||options[i]?.[0]===n))
+    text=text.slice(0,54)
+    if(!taken(text))return text
+    let n=2
+    while(taken(text+' '+n))n++
+    return text+' '+n
+  }
+  const fileName=()=>'office-'+title(s.index).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-|-$/g,'')
   const fields = sections.flatMap(x=>x.slice(1))
   const validDims = d => d && fields.every(([k,,min,max])=>Number.isInteger(d[k]) && d[k]>=min && d[k]<=max) &&
     d.topX+d.topW<=d.width-40 && d.rightY+d.rightW<=d.height-d.door
@@ -568,13 +533,14 @@ function officePlanner(root, inline) {
   function isEdited(i){
     const list=s.edits[i]
     if(!list)return false
-    const preset=layout(i)
-    return list.length!==preset.length||preset.some((p,j)=>{
+    const start=layout(i)
+    return list.length!==start.length||start.some((p,j)=>{
       const q=list[j]
       return Object.keys({...p,...q}).some(k=>(p[k]||0)!==(q[k]||0))
     })
   }
   function layout(i,d=s.dims) {
+    i=preset(i)
     const {width:w,height:h,deskW:l,deskD:b,rugW:rw,rugD:rd} = d
     const out = []
     function place(id,left,top,q,off=false,tilt=0) {
@@ -686,13 +652,18 @@ function officePlanner(root, inline) {
   // The sublet has been made shallower, so bring its desks in from the back wall.
   const keepInSublet=(p,d)=>{if(isSublet(p))p.x=Math.max(p.x,size(p,d)[0]/2-d.subletW)}
   function load(saved) {
-    if (!saved || ![3,4,5,6,7,8].includes(saved.version) || !Number.isInteger(saved.index) || !options[saved.index]) return
-    const next = {...initial(),index:saved.index,dims:currentRooms({...base,...saved.dims},saved.roomRev),dimensions:saved.dimensions!==false,clearance:!!saved.clearance}
+    if (!saved || ![3,4,5,6,7,8].includes(saved.version)) return
+    const mine=[]
+    for(const l of Array.isArray(saved.mine)?saved.mine.slice(0,maxOwn):[])
+      if(Number.isInteger(l?.id)&&l.id>=ownStart&&options[l.from]&&goodName(l.name)&&!mine.some(q=>q.id===l.id))mine.push({id:l.id,name:goodName(l.name),from:l.from})
+    const names=Object.fromEntries(starting.filter(i=>goodName(saved.names?.[i])).map(i=>[i,goodName(saved.names[i])]))
+    if(!options[saved.index]&&!mine.some(l=>l.id===saved.index))return
+    const next = {...initial(),mine,names,index:saved.index,dims:currentRooms({...base,...saved.dims},saved.roomRev),dimensions:saved.dimensions!==false,clearance:!!saved.clearance}
     if (!validDims(next.dims)) return
-    options.forEach((_,i)=>{
+    for(const [i,from] of [...options.map((_,i)=>[i,i]),...mine.map(l=>[l.id,l.from])]){
       let edit=saved.edits?.[i]
-      if (!Array.isArray(edit)) return
-      const expected=layout(i,next.dims)
+      if (!Array.isArray(edit)) continue
+      const expected=layout(from,next.dims)
       // Preserve earlier layouts, including the exact gaps between desk pairs.
       const missing={3:12,4:8,5:4,6:3,7:2}[saved.version]
       if (missing && edit.length===expected.length-missing) edit=edit.concat(expected.slice(edit.length))
@@ -701,7 +672,7 @@ function officePlanner(root, inline) {
         const ordered=expected.concat(extras)
         if(edit.every((p,j)=>validPiece(p,ordered[j].id))){edit.forEach(p=>keepInSublet(p,next.dims));next.edits[i]=edit}
       }
-    })
+    }
     s=next
   }
   let savedPlan
@@ -712,6 +683,7 @@ function officePlanner(root, inline) {
   let selection=[], mode='move', measure=null, drag=null, zoom=1, pan={x:0,y:0}
   const selectedPieces=()=>shown().filter(p=>selection.includes(p.id))
   const past=[], future=[]
+  let time=['golden','evening'].includes(savedPlan?.time)?savedPlan.time:'day'
   // Camera changes are independent of furniture history. Avoid writing every
   // animation frame, but flush the latest position even on a quick reload.
   let cameraTimer=0, lastWalk=savedPlan?.camera
@@ -725,10 +697,10 @@ function officePlanner(root, inline) {
     clearTimeout(cameraTimer)
     cameraTimer=0
     if(walking)lastWalk=modelView.snapshot()
-    const state={...s,roomRev,view3D:in3D,rendering,viewpoint:walking?viewpoint:null,camera:lastWalk??null}
+    const state={...s,roomRev,time,view3D:in3D,rendering,viewpoint:walking?viewpoint:null,camera:lastWalk??null}
     try {
       if (inline) window.openai?.setWidgetState?.({modelContent:{
-        layout:options[s.index][0],measurementsCm:s.dims,
+        layout:title(s.index),measurementsCm:s.dims,
         divider:find('partition').off?null:find('partition').finish||'planter',
         furnitureCentresCm:shown().map(p=>[name(p.id),p.x,p.y,angleOf(p)])
       },privateContent:state}).catch(()=>{})
@@ -1306,10 +1278,14 @@ function officePlanner(root, inline) {
     narrow=width<600
     const pxMargin=narrow?30:34
     const bounds=planBox()
-    const scale=Math.min((width-2*pxMargin)/bounds.w,(height-2*pxMargin)/bounds.h)*zoom
+    // Room for the cards on the right, whether or not they are out, so the plan never jumps.
+    const cards=!inline&&innerWidth>850?332:0
+    const fitted=Math.min((width-cards-2*pxMargin)/bounds.w,(height-2*pxMargin)/bounds.h)
+    const scale=fitted*zoom
     pixel=1/Math.max(.1,scale)
     const w=width*pixel,h=height*pixel
-    const cx=bounds.x+bounds.w/2,cy=bounds.y+bounds.h/2
+    const aside=Math.max(0,bounds.w*fitted/2+pxMargin+cards-width/2)
+    const cx=bounds.x+bounds.w/2+aside*pixel,cy=bounds.y+bounds.h/2
     const limX=(zoom-1)*w/2,limY=(zoom-1)*h/2
     pan.x=cmp(pan.x,-limX,limX);pan.y=cmp(pan.y,-limY,limY)
     svg.setAttribute('viewBox',[cx-w/2-pan.x,cy-h/2-pan.y,w,h].join(' '))
@@ -1366,14 +1342,20 @@ function officePlanner(root, inline) {
     }
     const solids=objects.filter(p=>!isRug(p)).sort(order)
     art+=solids.map(p=>item(p,status)).join('')
-    $('items').innerHTML=art+'<g pointer-events="none">'+closet()+'</g>'
+    const one=selection.length===1&&!in3D&&mode!=='measure'&&find(selection[0])
+    let turner=''
+    if(one&&!round(one)){
+      const h=size({id:one.id,q:0})[1]/2,y=h+25*pixel,a=normalize(angleOf(one))
+      turner=group(`translate(${one.x} ${one.y}) rotate(${angleOf(one)})`,path(`M0 ${h}V${y}`,selected,1.5*pixel)+dot(0,y,7.5*pixel,paper,selected,2.4*pixel)+dot(0,y,17*pixel,'transparent'),'data-turn=""')+
+        (drag?.turn?'<g pointer-events="none">'+box(one.x-22*pixel,one.y-12*pixel,44*pixel,24*pixel,7*pixel,accent)+label(one.x,one.y,(a===-180?180:a)+'°',paper,13,0,650)+'</g>':'')
+    }
+    $('items').innerHTML=art+'<g pointer-events="none">'+closet()+'</g>'+turner
     $('tape').innerHTML=drawMeasure()
     const issues=status.issues.slice()
     const tight=[...status.tight].filter(id=>!status.bad.has(id))
     if (s.clearance && tight.length) issues.push('Tight chair space at '+tight.map(name).join(', ').toLowerCase())
     $('warning').hidden=in3D||!issues.length
-    $('warning').textContent=issues.length ? issues[0]+(issues.length>1?' (+'+(issues.length-1)+')':''):''
-    if ($('moreIssues')) $('moreIssues').textContent=issues.join(' · ')
+    $('warning').textContent=issues.join(' · ')
   }
 
 
@@ -1404,6 +1386,11 @@ function officePlanner(root, inline) {
   }
   function pointerStart(e) {
     if (e.button!==0 || !e.isPrimary || drag) return
+    if(e.target.closest('[data-turn]')){
+      svg.setPointerCapture(e.pointerId)
+      drag={turn:true,ref:e.pointerId}
+      return
+    }
     const id=e.target.closest('[data-piece]')?.dataset.piece, point=screenPoint(e)
     const g={id,start:point,ref:e.pointerId,cx:e.clientX,cy:e.clientY,moved:false}
     svg.setPointerCapture(e.pointerId)
@@ -1426,6 +1413,11 @@ function officePlanner(root, inline) {
   }
   function pointerMove(e) {
     if (!drag || drag.ref!==e.pointerId) return
+    if(drag.turn){
+      const p=find(selection[0]),a=screenPoint(e)
+      anglePreview(settle(Math.atan2(a.y-p.y,a.x-p.x)*180/Math.PI-90,e.shiftKey))
+      return
+    }
     const g=drag, x=e.clientX-g.cx,y=e.clientY-g.cy
     if (Math.hypot(x,y)<3 && !g.moved) return
     g.moved=true
@@ -1447,6 +1439,12 @@ function officePlanner(root, inline) {
   function pointerEnd(e) {
     if (drag?.ref!==e.pointerId) return
     const g=drag
+    if(g.turn){
+      drag=null
+      if(e.type==='pointercancel'&&turning){s=turning.before;turning=null}
+      finishAngle();update(false)
+      return
+    }
     if (e.type==='pointercancel') {
       if (g.before) s=g.before
       measure=null
@@ -1464,26 +1462,34 @@ function officePlanner(root, inline) {
   // One undo step for a complete angle adjustment. Start each preview
   // from the same center so the piece doesn't drift along a wall.
   let turning=null
+  // Rugs and lounge chairs take any angle, the rest go in quarter turns.
   function anglePreview(value) {
-    if (!Number.isFinite(value) || selection.length!==1 || !canAngle(find(selection[0]))) return
+    if (!Number.isFinite(value) || selection.length!==1) return
     if (!turning) turning={before:clone(s),source:{...find(selection[0])}}
     if (!s.edits[s.index]) s.edits[s.index]=layout(s.index)
-    const piece=find(selection[0]),deg=cmp(Math.round(value),-180,180)
-    Object.assign(piece,turning.source,{q:0,tilt:deg})
-    if (!translate([piece],0,0)) Object.assign(piece,turning.source,{tilt:turning.source.tilt||0})
-    $('angle').value=angleOf(piece)
-    $('degrees').value=angleOf(piece)
+    const piece=find(selection[0]),source=turning.source
+    const put=next=>{delete piece.tilt;Object.assign(piece,source,next)}
+    put(canAngle(source)?{q:0,tilt:cmp(Math.round(value),-180,180)}:{q:((Math.round(value/90)%4)+4)%4})
+    if (!translate([piece],0,0)) put({})
     showPosition();paint()
   }
+  // Settles on every 15° unless Shift is held.
+  const settle=(a,free)=>{a=normalize(a);const n=Math.round(a/15)*15;return !free&&Math.abs(a-n)<5?(n===-180?180:n):Math.round(a)}
   function finishAngle() {
     if (!turning) return
     const before=turning.before
     turning=null
     record(before); update(false)
   }
-  $('angle').oninput=e=>anglePreview(e.target.valueAsNumber)
-  $('angle').onchange=finishAngle
   $('degrees').onchange=e=>{anglePreview(e.target.valueAsNumber);finishAngle();update(false)}
+  const dial=$('dial')
+  dial.innerHTML='<circle r="28" fill="#f1f3ee" stroke="#d5dbd5"/>'+Array.from({length:24},(_,i)=>`<path d="M0 ${i%6?-25.5:-24}V-27.5" stroke="${i%6?'#c3cbc4':'#7d8983'}" stroke-width="${i%6?1:1.6}" transform="rotate(${i*15})"/>`).join('')+
+    '<g id="hand" fill="#145f50"><path d="M0 0V16" stroke="#145f50" stroke-width="2.5" stroke-linecap="round"/><circle cy="18" r="5"/><circle r="2.5"/></g>'
+  let dialling=false
+  const dialTo=e=>{const b=dial.getBoundingClientRect();anglePreview(settle(Math.atan2(e.clientY-b.top-b.height/2,e.clientX-b.left-b.width/2)*180/Math.PI-90,e.shiftKey))}
+  dial.onpointerdown=e=>{if(e.button||selection.length!==1)return;e.preventDefault();dialling=true;dial.setPointerCapture(e.pointerId);dialTo(e)}
+  dial.onpointermove=e=>{if(dialling)dialTo(e)}
+  dial.onlostpointercapture=()=>{dialling=false;finishAngle()}
   function rotate() {
     if (!selection.length || drag) return
     const pieces=selectedPieces(), a=bounds(pieces)
@@ -1501,9 +1507,14 @@ function officePlanner(root, inline) {
   }
   function showPosition() {
     if (!selection.length) return
+    if(selection.length===1){
+      const p=find(selection[0]),a=normalize(angleOf(p))||0
+      dial.querySelector('#hand').setAttribute('transform',`rotate(${a})`)
+      if($('degrees').valueAsNumber!==a)$('degrees').value=a===-180?180:a
+    }
     const a=bounds(selectedPieces())
     const [w,h]=selection.length===1&&canAngle(find(selection[0]))?size({id:selection[0],q:0}):[a.w,a.h]
-    if ($('itemSize')) $('itemSize').textContent=half(w)+' × '+half(h)+' cm'
+    if ($('itemSize')) $('itemSize').textContent=half(w)+' × '+half(h)+' cm'+(selection.length>1?' together':'')
     for (const k of ['x','y']) if ($(k) && $(k).valueAsNumber!==half(a[k])) $(k).value=half(a[k])
   }
   for (const k of ['x','y']) $(k)?.addEventListener('change',e=>{
@@ -1519,12 +1530,89 @@ function officePlanner(root, inline) {
     save()
   }
   const pressed=(node,on)=>node?.setAttribute('aria-pressed',String(on))
-  $('layoutSelect').onchange=e=>{choose(+e.target.value);e.target.blur()}
-  const files=$('files')
-  document.addEventListener('click',e=>{
-    if(!files.contains(e.target)||e.target.closest('button'))files.open=false
-  })
-  files.addEventListener('focusout',e=>{if(e.relatedTarget&&!files.contains(e.relatedTarget))files.open=false})
+  // The layout menu: a small plan of every layout, with the current one's name and actions above.
+  const picker=$('picker')
+  const tints={desk:'#dfb17a',sublet:'#cfc0a5',partition:'#79998a',rug:'#a8474a',runner:'#c98a6d',sofa:'#4a4c4e',extra:'#667a80',seat:'#cf8250',table:'#9a6248',
+    cabinet:'#b98450',sideboard:'#c08c55',bench:'#7a6353',plant:'#5d8a62',lamp:'#f0d9a0',pouf:'#d29940'}
+  function mini(i){
+    const d=s.dims,x0=-d.subletW,y0=-d.topD,floor=(x,y,w,h,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`
+    const pieces=(s.edits[i]||layout(i)).filter(p=>!p.off).sort((a,b)=>Number(isRug(b))-Number(isRug(a))||(isRug(a)?rugOrder(a,b):0))
+    return `<svg viewBox="${x0-14} ${y0-14} ${d.width+d.rightD+d.subletW+28} ${d.height+d.topD+28}" aria-hidden="true"><g stroke="#66736d" stroke-width="9" stroke-linejoin="round">`+
+      `<path d="M${x0} 0H0V${d.height}H${x0}Z" fill="#e9e8e2" stroke="#b9c2bb"/><path d="M0 0H${d.topX}V${y0}H${d.topX+d.topW}V0H${d.width}V${d.rightY}H${d.width+d.rightD}V${d.rightY+d.rightW}H${d.width}V${d.height}H0Z" fill="#efe3cc"/></g>`+
+      pieces.map(p=>{
+        const [w,h]=size({id:p.id,q:0}),at=`transform="translate(${p.x} ${p.y}) rotate(${angleOf(p)})" fill="${tints[kind(p)]}"`+(isRug(p)?' opacity=".6"':' stroke="#3a2c1f" stroke-opacity=".35" stroke-width="3"')
+        return round(p)?`<circle r="${w/2}" ${at}/>`:`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="4" ${at}/>`
+      }).join('')+'</svg>'
+  }
+  function drawCards(){
+    if(!picker.open)return
+    const cards=$('cards'),top=cards.scrollTop,held=document.activeElement?.closest?.('.card')?.dataset.layout
+    const heading=text=>{const h=document.createElement('h3');h.textContent=text;return h}
+    const card=i=>{
+      const b=document.createElement('button'),n=document.createElement('span')
+      b.className='card';b.dataset.layout=i;b.innerHTML=mini(i);n.textContent=title(i)
+      b.append(n);pressed(b,i===s.index)
+      if(options[i]&&isEdited(i)){const e=document.createElement('small');e.textContent='Edited';b.append(e)}
+      b.onclick=()=>{if(i===s.index)return;const before=clone(s);choose(i);record(before);update(false)}
+      return b
+    }
+    cards.replaceChildren(...(s.mine.length?[heading('Your layouts'),...s.mine.map(l=>card(l.id)),heading('Starting layouts')]:[heading('Layouts')]),...starting.map(card))
+    cards.scrollTop=top
+    if(held)cards.querySelector(`[data-layout="${held}"]`)?.focus({preventScroll:true})
+  }
+  function drawLayoutMenu(){
+    const i=s.index,mine=own(i),from=options[preset(i)][0],name=title(i)
+    $('lnow').textContent=name
+    if(document.activeElement!==$('lname'))$('lname').value=name
+    $('note').textContent=options[preset(i)][2]
+    const back=mine||name!==from?`Reset to “${from}”`:'Reset'
+    $('original').lastElementChild.textContent=back
+    $('original').title=back
+    $('original').disabled=!isEdited(i)
+    $('copyLayout').disabled=s.mine.length>=maxOwn
+    $('dropLayout').disabled=!mine
+    $('dropLayout').title=mine?'Delete this layout':'The starting layouts stay. Reset puts one back as it was.'
+    drawCards()
+  }
+  picker.addEventListener('toggle',drawLayoutMenu)
+  window.addEventListener('pointerdown',e=>{if(!picker.contains(e.target))picker.open=false})
+  $('lname').onchange=e=>{
+    const text=goodName(e.target.value),i=s.index
+    if(text&&text!==title(i)){
+      const before=clone(s),mine=own(i)
+      if(mine)mine.name=freeName(text,i)
+      else if(text===options[i][0])delete s.names[i]
+      else s.names[i]=freeName(text,i)
+      record(before)
+    }
+    e.target.value=title(i)
+    update(false)
+  }
+  $('lname').onkeydown=e=>{
+    if(e.key==='Enter'){e.target.blur();picker.open=false}
+    else if(e.key==='Escape'){e.target.value=title(s.index);e.target.blur();picker.open=false}
+  }
+  function addOwn(name,from,pieces){
+    const id=Math.max(ownStart-1,...s.mine.map(l=>l.id))+1
+    s.mine.push({id,name:freeName(name),from})
+    if(pieces)s.edits[id]=pieces
+    s.index=id
+  }
+  $('copyLayout').onclick=()=>{
+    if(drag||s.mine.length>=maxOwn)return
+    const before=clone(s),i=s.index
+    addOwn(title(i).replace(/( copy( \d+)?)+$/,'')+' copy',preset(i),s.edits[i]&&clone(s.edits[i]))
+    record(before);tool('move')
+    $('lname').focus();$('lname').value=title(s.index);$('lname').select()
+  }
+  $('dropLayout').onclick=()=>{
+    const at=s.mine.findIndex(l=>l.id===s.index)
+    if(drag||at<0)return
+    const before=clone(s),[gone]=s.mine.splice(at,1)
+    delete s.edits[gone.id]
+    s.index=(s.mine[at]||s.mine[at-1])?.id??gone.from
+    record(before);tool('move')
+  }
   $('move').onclick=()=>tool('move')
   $('multi').onclick=()=>{
     mode=mode==='multi'?'move':'multi'
@@ -1543,49 +1631,30 @@ function officePlanner(root, inline) {
   })
   function selectPiece(id,extend=false){
     if(drag)return
-    if(id==='desks'||id==='sublet') selection=shown().filter(id==='desks'?isDesk:isSublet).map(p=>p.id)
-    else if(!id) selection=[]
+    if(!id) selection=[]
     else if(extend||mode==='multi') selection=selection.includes(id)?selection.filter(k=>k!==id):[...selection,id]
     else selection=[id]
     if(mode==='measure')mode='move'
     measure=null
     update(false)
   }
-  $('piece').onchange=e=>{
-    selectPiece(e.target.value)
-    if(selection.length)$('rotate').focus({preventScroll:true})
-  }
   const groups=[
-    ['Workstations',['desk','sublet','partition']],
+    ['Desks',['desk','sublet','partition']],
     ['Seating',['sofa','extra','seat','pouf','bench']],
-    ['Storage & accents',['sideboard','cabinet','table','plant','lamp']],
+    ['Storage and accents',['sideboard','cabinet','table','plant','lamp']],
     ['Rugs',['rug','runner']]
   ]
-  const symbols={sublet:'desk',seat:'armchair',extra:'sofa',sideboard:'storage',cabinet:'storage',runner:'rug'}
-  const symbol=p=>icon(symbols[kind(p)]||kind(p))
   function dimensions(p){
     const [w,h]=size({id:p.id,q:0})
     return (round(p)?'Ø '+w:w+' × '+h)+' cm'
   }
-  function grouped(list,row){
-    return groups.map(([label,kinds])=>{
-      const items=list.filter(p=>kinds.includes(kind(p)))
-      if(!items.length)return ''
-      items.sort((a,b)=>kinds.indexOf(kind(a))-kinds.indexOf(kind(b))||a.id.localeCompare(b.id,'en',{numeric:true}))
-      return '<section><h3>'+label+'</h3>'+items.map(row).join('')+'</section>'
-    }).join('')
-  }
-  const inventory=$('inventory'),catalog=$('catalog')
-  const dividerControls=$('partitionTools'),rugControls=$('rugTools'),sizeControls=$('sizeTools')
-  let inventoryHtml='',lastSelected=''
+  const rugControls=$('rugTools'),dividerControls=$('partitionTools'),sizeControls=$('sizeTools')
   const sharedSize={desk:'All main desks share this size, in every layout.',rug:'Both VALBY RUTA rugs share this size, in every layout.',seat:'All lounge chairs share this size, in every layout.'}
   let sizedKind=''
-  function renderSizes(row){
-    if(!sizeControls)return
+  function renderSizes(){
     const kinds=new Set(selectedPieces().map(kind)),k=kinds.size===1?[...kinds][0]:''
-    sizeControls.hidden=!sizeKeys[k]||!row
+    sizeControls.hidden=!sizeKeys[k]
     if(sizeControls.hidden)return
-    if(row.nextElementSibling!==sizeControls)row.after(sizeControls)
     if(k!==sizedKind){
       sizedKind=k
       sizeControls.innerHTML=sizeKeys[k].map(key=>{
@@ -1595,7 +1664,7 @@ function officePlanner(root, inline) {
     }
     for(const input of sizeControls.querySelectorAll('input'))if(input.valueAsNumber!==s.dims[input.name])input.value=s.dims[input.name]
   }
-  if(sizeControls)sizeControls.onchange=e=>{
+  sizeControls.onchange=e=>{
     const key=e.target.name,[,,min,max]=fields.find(f=>f[0]===key),value=e.target.valueAsNumber
     if(!Number.isFinite(value)){e.target.value=s.dims[key];return}
     const before=clone(s)
@@ -1604,45 +1673,60 @@ function officePlanner(root, inline) {
     record(before)
     update()
   }
-  function renderInventory(){
-    const pieces=shown()
-    const html=grouped(pieces,p=>
-      '<div class="piece-row"><button data-select="'+p.id+'" title="'+name(p.id)+' · '+dimensions(p)+'">'+
-      symbol(p)+'<span>'+name(p.id)+'</span><small>'+dimensions(p).replace(' cm','')+'</small></button>'+
-      '<button data-remove="'+p.id+'" aria-label="Remove '+name(p.id)+'" title="Remove '+name(p.id)+'">'+icon('close')+'</button></div>'
-    )||'<p class="about">Add a piece to start furnishing this layout.</p>'
-    if(html!==inventoryHtml){
-      // Keep the existing control nodes and their input handlers across list changes.
-      const focused=inventory.contains(document.activeElement)&&document.activeElement.matches('input,select')?document.activeElement:null
-      inventory.innerHTML=html
-      const anchor=id=>inventory.querySelector('[data-select="'+id+'"]')?.parentElement
-      const dividerRow=anchor('partition')||inventory
-      const rugRow=anchor('rugB')||anchor('rug')||inventory
-      dividerRow.after(dividerControls)
-      rugRow.after(rugControls)
-      const sizedRow=sizeControls&&!sizeControls.hidden&&anchor(selection.at(-1))
-      if(sizedRow)sizedRow.after(sizeControls)
-      focused?.focus({preventScroll:true})
-      inventoryHtml=html
-      $('pieceCount').textContent=pieces.length
+  function renderSelected(){
+    const count=selection.length,one=count===1?find(selection[0]):null
+    $('sel').hidden=!count
+    if(count){
+      $('selName').textContent=one?name(one.id):count+' pieces'
+      $('turnRow').hidden=!!one&&round(one)
+      dial.style.display=one?'':'none'
+      $('angleBox').hidden=!one||!canAngle(one)
+      $('duplicate').hidden=count>1
     }
-    const current=selection.at(-1)
     rugControls.hidden=!selection.some(id=>id==='rug'||id==='rugB')
     dividerControls.hidden=!selection.includes('partition')
-    renderSizes(inventory.querySelector('[data-select="'+current+'"]')?.parentElement)
-    for(const row of all('[data-select]')){
-      const id=row.dataset.select
-      pressed(row,selection.includes(id))
-      if(current===id&&current!==lastSelected&&matchMedia('(min-width:851px)').matches){
-        const list=inventory.parentElement, box=list.getBoundingClientRect(), r=row.getBoundingClientRect()
-        const controls=[sizeControls,id==='partition'&&dividerControls,(id==='rug'||id==='rugB')&&rugControls].filter(n=>n&&!n.hidden)
-        const bottom=Math.max(r.bottom,...controls.map(n=>n.getBoundingClientRect().bottom))
-        list.scrollTop+=Math.min(0,r.top-box.top-68)+Math.max(0,bottom-box.bottom+8)
-      }
-    }
-    lastSelected=current
-    $('remove').disabled=!selection.length
-    $('duplicate').disabled=selection.length!==1||!canCopy(find(current))
+    renderSizes()
+    $('remove').disabled=!count
+    $('duplicate').disabled=!one||!canCopy(one)
+    drawTiles()
+  }
+  // One picture per kind of furniture, from furniture.webp, made by furniture.mjs.
+  // The last entry is the piece that extra copies are made from.
+  const tiles=[['desk','Desk','d1'],['kenton','Kenton’s desk'],['crystal','Crystal’s desk'],['partition','Desk divider'],
+    ['sofa','Long sofa','sofa'],['extra','Small sofa','extra'],['seat','Lounge chair','seatA'],['pouf','Pouf','pouf'],['bench','Storage bench','bench'],
+    ['sideboard','Sideboard','sideboard'],['cabinet','Low cabinet','cabinet'],['table','Round table','table'],['plant','Floor plant','plant'],['lamp','Paper lamp','lamp'],
+    ['rug','VALBY RUTA'],['runner','Lounge rug']]
+  const tileOf=p=>isSublet(p)?p.id:kind(p)
+  const idFor=key=>key==='desk'?'d1':key==='seat'?'seatA':key
+  let group_='',tilesHtml=''
+  function nextPiece(key){
+    const back=here().filter(p=>p.off&&tileOf(p)===key).sort((a,b)=>a.id.localeCompare(b.id,'en',{numeric:true}))[0]
+    if(back)return back.id
+    const from=tiles.find(t=>t[0]===key)[2]
+    return from&&canCopy({id:from})?nextId(from):null
+  }
+  function drawTiles(){
+    const html=tiles.map(([key,text],k)=>{
+      const p={id:idFor(key)},into=groups.find(([,kinds])=>kinds.includes(kind(p)))[0]
+      if(group_&&group_!==into)return ''
+      const free=nextPiece(key),placed=shown().some(p=>tileOf(p)===key)
+      return `<button class="tile${free?'':' in'}" data-tile="${key}" title="${free?'Add':'Already in this layout. Click to select it'}"><span class="pic" style="background-position:${k%4/3*100}% ${Math.floor(k/4)/3*100}%"></span><b>${text}</b><small>${free||!placed?dimensions(p).replace(' cm',''):'In this layout'}</small></button>`
+    }).join('')
+    if(html===tilesHtml)return
+    const held=document.activeElement?.dataset?.tile
+    $('list').innerHTML=tilesHtml=html
+    if(held)$('list').querySelector(`[data-tile="${held}"]`)?.focus({preventScroll:true})
+  }
+  $('groups').innerHTML='<button data-group="">All</button>'+groups.map(([label])=>`<button data-group="${label}">${label.replace(' and accents','')}</button>`).join('')
+  const showGroup=()=>{for(const b of $('groups').children)pressed(b,b.dataset.group===group_)}
+  $('groups').onclick=e=>{const b=e.target.closest('button');if(!b)return;group_=b.dataset.group;showGroup();drawTiles()}
+  showGroup()
+  $('list').onclick=e=>{
+    const key=e.target.closest('[data-tile]')?.dataset.tile
+    if(!key)return
+    const id=nextPiece(key)
+    if(id)addPiece(id)
+    else{const p=shown().find(p=>tileOf(p)===key);if(p)selectPiece(p.id)}
   }
   function removePieces(ids){
     if(drag||!ids.length)return
@@ -1655,12 +1739,6 @@ function officePlanner(root, inline) {
         else list.splice(list.findIndex(p=>p.id===id),1)
       }
     })
-  }
-  inventory.onclick=e=>{
-    const button=e.target.closest('button')
-    if(!button)return
-    if(button.dataset.remove)removePieces([button.dataset.remove])
-    else if(button.dataset.select)selectPiece(button.dataset.select,e.shiftKey)
   }
   $('remove').onclick=()=>removePieces(selection)
   const canCopy=p=>(isDesk(p)||repeatable.includes(family(p.id)))&&here().length<layout(s.index).length+maxExtras
@@ -1682,7 +1760,7 @@ function officePlanner(root, inline) {
     const avoid=[...thresholds(),...shown().filter(p=>!isRug(p)&&p!==piece)
       .flatMap(p=>isDesk(p)?[footprint(p),chair(p,Math.max(60,d.pull),75)]:[footprint(p)])]
     const wallSide=['lamp','plant'].includes(kind(piece))
-    const origin=near?position(near):wallSide?{x:d.width,y:d.rightY+d.rightW/2}:{x:d.width/2,y:d.height/2}
+    const origin=near?{x:near.x,y:near.y}:wallSide?{x:d.width,y:d.rightY+d.rightW/2}:{x:d.width/2,y:d.height/2}
     const [w,h]=size(piece)
     let best=Infinity
     for(let x=w/2;x<=d.width+d.rightD-w/2;x+=5){
@@ -1702,8 +1780,17 @@ function officePlanner(root, inline) {
       contain(piece)
     }
   }
+  // What is in the middle of the picture, once someone has zoomed or moved. Null means the whole office is showing.
+  function viewCentre(){
+    if(in3D)return modelView.middle()
+    if(zoom<=1)return null
+    const v=svg.viewBox.baseVal
+    return {x:v.x+v.width/2,y:v.y+v.height/2}
+  }
   function addPiece(id,source){
     if(drag)return
+    const near=source||viewCentre()
+    setAdding(false)
     mode='move'
     measure=null
     edit(list=>{
@@ -1713,10 +1800,10 @@ function officePlanner(root, inline) {
       else if(p){
         p.off=false
         contain(p)
-        if(!isRug(p)&&!isSublet(p)&&check().bad.has(id))placeNew(p,p)
+        if(!isRug(p)&&!isSublet(p)&&(check().bad.has(id)||near&&Math.hypot(p.x-near.x,p.y-near.y)>150))placeNew(p,near||p)
       }else{
         const item={q:0,...source,id,off:false}
-        placeNew(item,source)
+        placeNew(item,near)
         list.push(item)
       }
       selection=[id]
@@ -1725,26 +1812,6 @@ function officePlanner(root, inline) {
   $('duplicate').onclick=()=>{
     const p=find(selection[0])
     if(p&&canCopy(p))addPiece(nextId(p.id),p)
-  }
-  $('add').onclick=()=>{
-    const available=here().filter(p=>p.off)
-    if(canCopy({id:'d1'})){
-      for(const id of ['d1',...repeatable]){
-        if(id==='seatB'||available.some(p=>kind(p)===kind({id})))continue
-        available.push({id:nextId(id)})
-      }
-    }
-    $('catalogItems').innerHTML=grouped(available,p=>
-      '<button data-add="'+p.id+'">'+symbol(p)+'<span>'+name(p.id)+'<small>'+dimensions(p)+'</small></span>'+icon('plus')+'</button>'
-    )||'<p>This layout is full. Remove a piece before adding more.</p>'
-    catalog.showModal()
-  }
-  $('closeCatalog').onclick=()=>catalog.close()
-  $('catalogItems').onclick=e=>{
-    const button=e.target.closest('[data-add]')
-    if(!button)return
-    catalog.close()
-    addPiece(button.dataset.add)
   }
   function arrangeRugs(cross) {
     const {width:w,height:h}=s.dims
@@ -1781,7 +1848,8 @@ function officePlanner(root, inline) {
     s[id]=!s[id];save();update()
   }
   let in3D=false, walking=false, viewpoint=inline?'shelves':'left', modelView=null, lastModel=''
-  const views=all('#viewSelect option').map(option=>option.value)
+  const viewNames={left:'Main Room',right:'Right entry',side:'Side entry',closet:'Closet',shelves:'Pass-through',desks:'Desks',seat:'Seated',corner:'Back corner',entry:'Front entrance',hall:'Hallway to street',meeting:'Meeting area',meetingback:'Boardroom',kitchen:'Kitchen',street:'From the street',door:'Front door',nook:'Reading nook'}
+  const views=Object.keys(viewNames)
   function walkable(pieces,d) {
     const {floors,fixtures}=extents(d)
     const obstacles=pieces.filter(p=>!isRug(p)).flatMap(p=>hasChair(p)?[footprint(p),chair(p)]:[footprint(p)])
@@ -1799,23 +1867,24 @@ function officePlanner(root, inline) {
       return obstacles.every(a=>distanceTo(x,z,a)>=radius)
     }
   }
+  const pickTip=[(/Mac/.test(navigator.platform)?'⌘':'Ctrl')+'-click','Select a piece']
+  function showTips(title,rows){
+    $('orbitHint').innerHTML='<h3>'+title+'</h3><dl>'+rows.map(([k,v])=>`<dt>${k}</dt><dd>${v}</dd>`).join('')+'</dl>'
+  }
+  if($('tips'))window.addEventListener('pointerdown',e=>{if(!e.target.closest('#tips'))$('tips').open=false})
   function walkUI(){
     const seated=viewpoint==='seat'
     $('walkPad').hidden=!walking||seated
-    $('viewSelect').value=viewpoint
     const eye=seated?s.dims.seatedH:s.dims.eyeH
-    $('orbitHint').textContent='Drag to look · '+(seated?'Seated · Eye height '+eye+' cm (estimated)':matchMedia('(pointer:coarse)').matches?'Tap the floor to walk':'WASD to walk · Q and E to raise and lower · Shift to crouch')
+    showTips('First person',seated?[['Drag','Look around'],['Scroll','Zoom'],['Eye height',eye+' cm seated (estimated)']]:matchMedia('(pointer:coarse)').matches?[['Tap','Go there'],['Drag','Look around']]:
+      [['Drag','Look around'],['WASD or arrows','Walk'],['Double-click','Go there'],['Q and E','Raise and lower'],['Scroll','Zoom'],pickTip,['F','Hide the controls']])
   }
   function jumpTo(id,restore){
     viewpoint=views.includes(id)?id:'left'
     modelView.enter(viewpoint,restore)
     walkUI()
   }
-  $('viewSelect').onchange=e=>{jumpTo(e.target.value);e.target.blur();save()}
-  for(const [id,step] of [['prevView',-1],['nextView',1]]) $(id).onclick=()=>{
-    jumpTo(views[(views.indexOf(viewpoint)+step+views.length)%views.length])
-    save()
-  }
+  for(const b of all('[data-go]'))b.onclick=()=>{jumpTo(b.dataset.go);b.blur();save()}
   $('walkPad').oncontextmenu=e=>e.preventDefault()
   for(const button of all('[data-walk]')) {
     const key=button.dataset.walk
@@ -1827,9 +1896,9 @@ function officePlanner(root, inline) {
     button.onlostpointercapture=()=>modelView.move(key,false)
     button.onclick=e=>{if(!e.detail)modelView.step(key)}
   }
-  const walkKey=k=>({arrowup:'w',arrowleft:'a',arrowdown:'s',arrowright:'d'})[k]||(/^([wasdqe]|shift)$/.test(k)?k:null)
+  const walkKey=k=>({arrowup:'w',arrowleft:'a',arrowdown:'s',arrowright:'d'})[k]||(/^[wasdqe]$/.test(k)?k:null)
   window.addEventListener('keyup',e=>{
-    if(walking)modelView.move(walkKey(e.key.toLowerCase()),false)
+    if(in3D)modelView.move(walkKey(e.key.toLowerCase()),false)
   })
   window.addEventListener('blur',()=>modelView?.stop())
   document.addEventListener('visibilitychange',()=>{
@@ -1841,39 +1910,124 @@ function officePlanner(root, inline) {
     const vars=inline?['background','foreground','viz-series-1','viz-series-2','viz-series-6','red'].map(k=>'--'+k+':'+theme.getPropertyValue('--'+k)+';').join(''):''
     return `<svg xmlns="http://www.w3.org/2000/svg" style="${vars}" width="${w*6}" height="${h*6}" viewBox="${-w/2} ${-h/2} ${w} ${h}">${defs()}${id==='runner'?runner():rug()}</svg>`
   }
+  function solidPieces(){
+    const rugs=shown().filter(isRug).sort(rugOrder)
+    return shown().map(p=>{
+      const [w,h]=size({id:p.id,q:0})
+      return {...p,w,h,kind:kind(p),angle:angleOf(p),layer:rugs.indexOf(p)}
+    })
+  }
   // The baked walkthrough is a separate page, loaded the first time it is opened.
   let rendering=false
-  function setRender(on){
-    if(inline||on===rendering)return
-    rendering=on
+  function setRender(on,pictures=false){
+    if(inline)return
+    if(on!==rendering){
+      rendering=on
+      root.querySelector('.stage').classList.toggle('rendering',on)
+      pressed($('render'),on)
+      setAdding(adding)
+      $('renderModes').hidden=!on
+      if(on){root.querySelector('.stage').classList.add('show3d');pressed($('flat'),false)}
+    }
+    if(on||picturing)showPictures(on&&pictures)
+  }
+  function loadWalkthrough(){
     const holder=$('renderView')
-    root.querySelector('.stage').classList.toggle('rendering',on)
-    pressed($('render'),on)
-    if(!on)return
-    root.querySelector('.stage').classList.add('show3d')
-    pressed($('flat'),false)
     if(!holder.firstChild){
       if(location.protocol==='file:')holder.innerHTML='<p>The render can’t load from a file. In this folder run <code>python3 -m http.server</code>, then open <code>localhost:8000</code>.</p>'
       else{
         const frame=document.createElement('iframe')
-        frame.title='Real-time render of the boardroom'
-        frame.src='walkthrough/index.html'
-        frame.onload=()=>{if(rendering)frame.contentWindow.focus()}
+        frame.title='Real-time render of the office'
+        frame.src='walkthrough/index.html?v=cf625d490b'
+        frame.onload=()=>{setBar();if(rendering&&!picturing)frame.contentWindow.focus()}
         holder.append(frame)
       }
     }
-    holder.querySelector('iframe')?.contentWindow.focus()
+    holder.querySelector('iframe')?.contentWindow?.focus()
   }
+  // The camera and the pictures are shared with the home planner: see ../render-server/studio.js.
+  let studio=null,studioModule=null,picturing=false
+  const studioReady=inline||location.protocol==='file:'?Promise.resolve(null):import('./studio.js').then(m=>{
+    studioModule=m
+    studio=m.studio({
+      canvas:$('model'),lights:[['day','Day'],['golden','Golden hour'],['evening','Evening']],light:()=>time,setLight:k=>{setTime(['golden','evening'].includes(k)?k:'day');save()},height:()=>modelView.eyes.position.y,setHeight:v=>modelView.stand(v),
+      optics:()=>modelView?.lens(m),get camera(){return modelView.eyes},matrix:()=>modelView.matrix(),pick:(x,y)=>modelView.pick(x,y),point:a=>modelView.vector(a),
+      place:roomHere,title:roomHere,layout:()=>title(s.index),
+      scene:()=>modelView.blenderScene(),lamps:()=>[],setLens:v=>modelView.zoomTo(v),lens:()=>modelView.snapshot().zoom,draw:()=>modelView?.draw(),pose:()=>modelView.snapshot(),
+      go(p,shot){const i=named(shot.layout);if(i>=0&&i!==s.index)choose(i);lastWalk=p;openTab('first-person');jumpTo(p.id,p)},
+      changed(on){document.body.classList.toggle('shooting',on);setAdding(false);modelView?.select(on?null:selection[0]);pressed($('shoot'),on);if(on)showTips('Camera',[['Click','Focus there'],['Drag','Look around'],['WASD or arrows','Walk'],['Q and E','Raise and lower'],['Scroll','Change the lens']]);else if(walking)walkUI()}
+    },{over:root.querySelector('.canvas'),panel:$('cameraPanel'),gallery:$('gallery')})
+    return studio
+  }).catch(e=>{console.warn(e);return null})
+  if($('shoot'))$('shoot').onclick=()=>studioReady.then(q=>q?.shoot(!q.open))
+  function showPictures(on){
+    picturing=on
+    $('gallery').hidden=!on
+    pressed($('walkThrough'),!on);pressed($('pictures'),on)
+    $('renderView').querySelector('iframe')?.toggleAttribute('hidden',on)
+    if(rendering&&!on)loadWalkthrough()
+    studioReady.then(q=>{if(q)q.show(picturing);else if(picturing){showPictures(false);address(false)}})
+  }
+  // The room the camera is standing in, to name pictures after.
+  function roomHere(){
+    const e=extents(s.dims),{x,z}=modelView.eyes.position
+    return x>e.ex||x>e.door&&z<12?'Street':z>0&&x>=e.mx?'Boardroom':z<0&&x>=e.hx0?'Hall':z<0&&x<e.kw?'Kitchen':x<0?'Kenton & Crystal':'Main Room'
+  }
+  // The same three lights that pictures can be rendered in.
+  function setTime(t){
+    time=t
+    modelView?.setTime(t)
+    for(const k of ['golden','evening'])root.querySelector('.stage').classList.toggle(k,k===t)
+    for(const b of all('[data-time]'))pressed(b,b.dataset.time===t)
+  }
+  for(const b of all('[data-time]'))b.onclick=()=>{setTime(b.dataset.time);b.blur();save()}
+  // Furniture to add has its own card, which goes away once a piece is placed.
+  let adding=false
+  function setAdding(on){
+    adding=on&&!rendering&&!studio?.open
+    if(!$('adding'))return
+    $('adding').hidden=!adding
+    $('add').setAttribute('aria-expanded',String(adding))
+    if(adding&&!matchMedia('(min-width:851px)').matches)$('adding').scrollIntoView({block:'start'})
+  }
+  if($('add')){
+    $('add').onclick=()=>{const on=!adding;if(on)studio?.shoot(false);setAdding(on)}
+    $('addClose').onclick=()=>setAdding(false)
+    // A pressed button would keep the keyboard, and show a focus ring as soon as someone walks.
+    document.querySelector('header').addEventListener('click',e=>{if(e.detail)e.target.closest('button')?.blur()})
+  }
+  // Full screen also clears the controls away. Esc or F brings them back.
+  function full(on=!document.body.classList.contains('bare')){
+    document.body.classList.toggle('bare',on);$('bare').hidden=!on;setBar()
+    if(on)document.documentElement.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen()
+    if(rendering)$('renderView').querySelector('iframe')?.contentWindow.focus()
+  }
+  // The walkthrough inside the Render tab leaves room for the bar, and passes its F key up here.
+  function setBar(){
+    const e=root.querySelector?.('header')||document.querySelector('header'),bar=document.body.classList.contains('bare')?0:e.offsetTop+e.offsetHeight+10,inner=$('renderView')?.querySelector('iframe')?.contentDocument
+    document.body.style.setProperty('--bar',bar+'px')
+    inner?.documentElement.style.setProperty('--bar',bar+'px');inner?.documentElement.classList.toggle('bare',!bar)
+  }
+  if(!inline){
+    window.officeFull=full;$('full').onclick=()=>full(true);$('bare').onclick=()=>full(false)
+    document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('bare'))full(false)})
+    new ResizeObserver(setBar).observe(document.querySelector('header'))
+  }
+  const LOG=Math.log2
+  if($('zoomRange')){$('zoomRange').oninput=e=>{const v=2**+e.target.value;modelView?.zoomTo(Math.abs(v-1)<.06?1:v)};$('zoomRange').onpointerup=()=>$('zoomRange').blur()}
   function showModel(active,entry=null,restore=null) {
     setRender(false)
+    studio?.shoot(false)
     if(active && !modelView) {
       try {
         modelView=createRoomView($('model'),mag=>{
           if(!in3D||!$('zoomText'))return
           $('zoomText').textContent=Math.round(mag*100)+'%'
           $('minus').disabled=mag<=.601
-          $('plus').disabled=mag>=2.799
-        },cameraChanged)
+          $('plus').disabled=mag>=3.99
+          if($('zoomRange'))$('zoomRange').value=LOG(mag)
+          if(studio?.open)studio.tell()
+        },cameraChanged,(x,y)=>{if(!studio?.open)return false;studio.focusOn(x,y);return true},id=>{selection=id&&shown().some(p=>p.id===id)?[id]:[];update(false)})
       } catch(e) {
         $('warning').hidden=false
         $('warning').textContent='3D requires a browser with WebGL 2 enabled. The 2D plan is still available.'
@@ -1891,29 +2045,35 @@ function officePlanner(root, inline) {
     $('orbitTools').hidden=!active||walking
     $('walkTools').hidden=!walking
     $('walkPad').hidden=true
-    $('model').setAttribute('aria-label',walking?'First-person office view. Drag to look, use WASD or arrow keys to walk, Q and E to raise and lower, Shift to crouch.':'3D office model. Drag to orbit, Shift-drag to pan and scroll to zoom.')
-    for(const id of ['orbitHint','model']) $(id).hidden=!active
+    $('model').setAttribute('aria-label',walking?'First-person office view. Drag to look, use WASD or arrow keys to walk, Q and E to raise and lower.':'3D office model. Drag to orbit, Shift-drag to pan and scroll to zoom.')
+    $('model').hidden=!active
+    $('times').hidden=!active
+    setTime(time)
+    setAdding(adding)
+    $('tips').open=false
     if ($('export')) {
       $('blender').hidden=!walking
-      $('export').lastElementChild.textContent=active?'Export PNG':'Export plan'
-      $('export').title=active?'Export a PNG up to 3840 px on the long edge':'Export plan as PNG'
-      $('export').setAttribute('aria-label',$('export').title)
+      // Pictures are rendered on this computer, so a published copy has no use for the camera.
+      $('shoot').hidden=!walking||!/^(127\.0\.0\.1|localhost)$/.test(location.hostname)
+      $('zoomSlide').hidden=!active
     }
-    if(active){selection=[];measure=null;mode='move'}
+    // One selected piece stays selected in 3D. A group only makes sense on the plan.
+    if(active){if(selection.length>1)selection=[];measure=null;mode='move'}
     if(!walking)modelView?.leave()
     update()
     if(walking)jumpTo(entry,restore)
+    if(active)studioReady.then(()=>{if(modelView&&studioModule)modelView.lens(studioModule)})
   }
   // Each tab has its own address, so it can be linked to and Back works.
-  const tabs={'2d-plan':'flat','3d-view':'spatial','first-person':'firstPerson','render':'render'}
-  const currentTab=()=>rendering?'render':walking?'first-person':in3D?'3d-view':'2d-plan'
+  const tabs={'2d-plan':'flat','3d-view':'spatial','first-person':'firstPerson','render':'render','render/walkthrough':'walkThrough','render/pictures':'pictures'}
+  const currentTab=()=>rendering?picturing?'render/pictures':'render/walkthrough':walking?'first-person':in3D?'3d-view':'2d-plan'
   function address(push){
     const hash='#'+currentTab()
     if(!inline&&location.hash!==hash)window.history[push?'pushState':'replaceState'](null,'',hash)
   }
   function openTab(name,push=true){
     if(name!==currentTab()||name==='2d-plan'){
-      if(name==='render'){showModel(false);setRender(true)}
+      if(name.startsWith('render')){if(!rendering)showModel(false);setRender(true,name==='render/pictures'||name==='render'&&picturing)}
       else if(name==='first-person')showModel(true,lastWalk?.id||viewpoint,lastWalk)
       else showModel(name==='3d-view')
     }
@@ -1934,9 +2094,22 @@ function officePlanner(root, inline) {
     paint(true)
   })
   function shortcuts(e) {
-    if (e.target.matches('input,select,textarea') || $('settings')?.open || $('layoutTransfer').open || catalog.open || drag || rendering) return
+    if (e.target.matches('input,select,textarea') || $('settings')?.open || $('layoutTransfer').open || drag || rendering) return
     const k=e.key.toLowerCase()
-    if(k==='escape'&&files.open){files.open=false;return}
+    if(k==='escape'&&picker.open){picker.open=false;return}
+    if(k==='?'){$('tips').open=!$('tips').open;return}
+    if(k==='escape'&&$('tips').open){$('tips').open=false;return}
+    if(k==='escape'&&adding){setAdding(false);return}
+    if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&!inline){
+      if(k==='f'){full();return}
+      if(k==='escape'&&document.body.classList.contains('bare')){full(false);return}
+      if(k==='escape'&&studio?.open){studio.shoot(false);return}
+    }
+    if(in3D&&!walking&&!e.ctrlKey&&!e.metaKey&&!e.altKey){
+      const direction=walkKey(k)
+      if(/^[wasdqe]$/.test(direction)){e.preventDefault();if(!e.repeat)modelView.move(direction,true);return}
+    }
+    if(k==='escape'&&in3D&&selection.length){tool('move');return}
     if(walking&&!e.ctrlKey&&!e.metaKey&&!e.altKey) {
       if(k==='escape'){$('spatial').click();return}
       const direction=walkKey(k)
@@ -2017,7 +2190,7 @@ function officePlanner(root, inline) {
   function readLayout(text) {
     const data=JSON.parse(text)
     if (data?.format!==fileFormat || data.version!==1) throw Error('Choose an Office planner layout exported with Export JSON.')
-    const index=options.findIndex(([name])=>name===data.layout)
+    const index=options.findIndex(([name])=>name===data.layout), called=goodName(data.name)
     if (index<0) throw Error('Unknown layout name.')
     // Files saved before the hall and meeting area were measured get defaults.
     const {hallD,meetW,meetD,kitchenW,kitchenD,subletW}=base
@@ -2066,7 +2239,7 @@ function officePlanner(root, inline) {
       }
       return item
     })
-    return {index,dims,pieces}
+    return {index,dims,pieces,name:called}
   }
   function resetImport() {
     pendingLayout=null
@@ -2074,15 +2247,18 @@ function officePlanner(root, inline) {
     fileError.textContent=info.textContent=''
   }
   const maxLayoutSize=256*1024
+  // A file goes back into the layout it was saved from, if that is still here. Otherwise it becomes a new one.
+  const importTarget=({index,name})=>name?layoutIds().find(i=>title(i)===name&&preset(i)===index)??null:index
   function previewImport(text) {
     resetImport()
     if (!text.trim()) return
     try {
       if (text.length>maxLayoutSize) throw Error('Choose a layout smaller than 256 KB.')
       pendingLayout=readLayout(text)
-      const {index,dims}=pendingLayout
+      const {dims,name}=pendingLayout,into=importTarget(pendingLayout)
+      if(into===null&&s.mine.length>=maxOwn){pendingLayout=null;throw Error('There is no room for another layout. Delete one of yours first.')}
       const changes=fields.some(([k])=>dims[k]!==s.dims[k])
-      info.textContent=`Replace “${options[index][0]}” (${dims.width} × ${dims.height} cm)? `+
+      info.textContent=(into===null?`Add “${name}” as a new layout`:`Replace “${title(into)}”`)+` (${dims.width} × ${dims.height} cm)? `+
         (changes?'This also changes shared measurements across all layouts. ':'')+'You can undo this import.'
       applyImport.disabled=false
     } catch(e) {
@@ -2124,24 +2300,23 @@ function officePlanner(root, inline) {
   $('closeTransfer')?.addEventListener('click',closeTransfer)
   $('cancelImport').onclick=closeTransfer
   $('importJSON').onclick=()=>openTransfer()
-  const layoutJSON=()=>JSON.stringify({format:fileFormat,version:1,roomRev,layout:options[s.index][0],dimensionsCm:s.dims,pieces:here()},null,2)
+  const layoutJSON=()=>JSON.stringify({format:fileFormat,version:1,roomRev,layout:options[preset(s.index)][0],...(title(s.index)===options[preset(s.index)][0]?{}:{name:title(s.index)}),dimensionsCm:s.dims,pieces:here()},null,2)
   $('exportJSON').onclick=()=>{
-    const layout=options[s.index][0]
     const text=layoutJSON()
     if (inline) return openTransfer(text)
     const link=document.createElement('a')
     link.href=URL.createObjectURL(new Blob([text],{type:'application/json'}))
-    link.download='office-'+layout.toLowerCase().replaceAll(' ','-')+'.json'
+    link.download=fileName()+'.json'
     link.click()
     setTimeout(()=>URL.revokeObjectURL(link.href),10000)
   }
   applyImport.onclick=()=>{
     if (!pendingLayout||drag) return
-    const {index,dims,pieces}=pendingLayout, before=clone(s)
+    const {index,dims,pieces,name}=pendingLayout, before=clone(s), into=importTarget(pendingLayout)
     closeTransfer()
     applyMeasurements(dims)
-    s.index=index
-    s.edits[index]=pieces
+    if(into===null)addOwn(name,index,pieces)
+    else{s.index=into;s.edits[into]=pieces}
     record(before)
     if (inline) { $('settings').open=false;renderFields() }
     zoom=1;pan={x:0,y:0}
@@ -2149,17 +2324,8 @@ function officePlanner(root, inline) {
   }
   function update(walls=true) {
     selection=selection.filter(id=>shown().some(p=>p.id===id))
-    const changed=isEdited(s.index), selectedLayout=options[s.index]
-    $('layoutSelect').value=s.index
-    $('layoutSelect').title=selectedLayout[2]
-    for(const opt of $('layoutSelect').options){
-      const label=options[+opt.value][0]+(isEdited(+opt.value)?' •':'')
-      if(opt.text!==label)opt.text=label
-    }
-    if ($('title')) $('title').textContent=selectedLayout[0]
-    if ($('note')) $('note').textContent=changed?'Your changes are kept separately for this layout.':selectedLayout[2]
-    if ($('original')) $('original').disabled=!changed
-    renderInventory()
+    drawLayoutMenu()
+    renderSelected()
     const both=!find('rug').off&&!find('rugB').off
     $('swapRugs').disabled=!both
     $('rugOrder').textContent=both?(find('rugB').under?'A':'B')+' on top':''
@@ -2173,50 +2339,31 @@ function officePlanner(root, inline) {
       $('fitPartition').hidden=!gap||fitted&&gap.gap>=s.dims.partitionD
       $('partitionInfo').textContent=fitted?'Desk gap '+gap.gap+' cm · Base '+s.dims.partitionD+' cm':s.dims.partitionW+' × '+s.dims.partitionD+' cm base'
     }
-    const choices=shown().sort((a,b)=>Number(isDesk(b))-Number(isDesk(a))||Number(isSublet(b))-Number(isSublet(a))||a.id.localeCompare(b.id))
-    const count=selection.length
-    const adjustable=count===1&&canAngle(find(selection[0]))
-    $('angleEditor').hidden=!adjustable
-    if (adjustable) {
-      const value=angleOf(find(selection[0]))
-      $('angle').value=$('degrees').value=Math.abs(value)<=180?value:normalize(value)
-    }
-    const summary=count>1?'<option value="group" disabled>'+count+' selected</option>':''
-    const choicesHtml=summary+'<option value="">Select furniture</option><option value="desks">Main desks</option><option value="sublet">Sublet desks</option>'+choices.map(p=>`<option value="${p.id}">${name(p.id)}</option>`).join('')
-    if ($('piece').innerHTML!==choicesHtml) $('piece').innerHTML=choicesHtml
-    $('piece').value=count>1?'group':selection[0]||''
     $('undo').disabled=!past.length;$('redo').disabled=!future.length
     pressed($('move'),mode==='move');pressed($('measure'),mode==='measure')
     pressed($('multi'),mode==='multi')
     pressed($('dimensions'),s.dimensions);pressed($('clearance'),s.clearance)
     svg.dataset.mode=mode
     svg.classList.toggle('magnified',zoom>1)
-    $('rotate').disabled=!count
-    if ($('editor')) $('editor').hidden=!count
-    if ($('hint')) {
-      $('hint').hidden=!!count
-      $('hint').textContent=mode==='measure'?(measure?.pending?'Pick the end point.':'Drag or tap two points to measure.') :
-        mode==='multi'?'Tap pieces to group them, then drag.':zoom>1?'Drag the floor to pan.':'Select a rug or lounge chair to angle it. Shift-click to group.'
-    }
+    $('hint').textContent=mode==='measure'?(measure?.pending?'Pick the end point.':'Drag or tap two points to measure.'):mode==='multi'?'Tap pieces to group them, then drag.':''
+    $('hint').hidden=!$('hint').textContent
     if ($('legend')) {
       $('legend').hidden=!s.clearance
       $('legend').textContent=`Chairs ${s.dims.pull} cm · Entries ${s.dims.entry} cm`
     }
     showPosition()
     paint(walls)
+    if(!in3D)showTips('2D plan',[['Drag a piece','Move it'],['Drag its round handle','Turn it. Hold Shift to turn freely'],['R','Turn 90°'],['Arrows','Nudge 1 cm, or 10 with Shift'],['Shift-click','Select several'],['Delete','Remove'],['⌘D','Duplicate'],['Esc','Deselect']])
     if(in3D){
       if(walking)walkUI()
-      else $('orbitHint').textContent='Drag to orbit · Shift-drag to pan · Lower shelf '+(s.dims.shelfH-s.dims.shelfDrop)+' cm above floor (estimated)'
-      const rugs=shown().filter(isRug).sort(rugOrder)
-      const pieces=shown().map(p=>{
-        const [w,h]=size({id:p.id,q:0})
-        return {...p,w,h,kind:kind(p),angle:angleOf(p),layer:rugs.indexOf(p)}
-      })
+      else showTips('3D view',[['Drag','Turn'],['WASD or arrows','Move around'],['Q and E','Raise and lower'],['Shift-drag','Slide the view'],['Scroll','Zoom'],pickTip,['F','Hide the controls'],['Lower shelf',(s.dims.shelfH-s.dims.shelfDrop)+' cm above the floor (estimated)']])
+      const pieces=solidPieces()
       const fingerprint=JSON.stringify([s.dims,pieces])
       if(fingerprint!==lastModel) {
         modelView.build(s.dims,pieces,rugSVG,walkable(pieces,s.dims))
         lastModel=fingerprint
       }
+      modelView.select(studio?.open?null:selection[0])
     }
   }
 
@@ -2225,13 +2372,6 @@ function officePlanner(root, inline) {
     const button=$('export')
     button.disabled=true
     try {
-      if(in3D){
-        const link=document.createElement('a')
-        link.download='office-'+(walking?viewpoint+'-view':'3d')+'-'+options[s.index][0].toLowerCase().replaceAll(' ','-')+'.png'
-        link.href=await modelView.capture()
-        link.click()
-        return
-      }
       const current={selection,measure,pixel,narrow}
       selection=[]; measure=null;pixel=1;narrow=false
       const d=s.dims,bounds=planBox()
@@ -2242,7 +2382,7 @@ function officePlanner(root, inline) {
       const art=$('items').innerHTML
       ;({selection,measure,pixel,narrow}=current)
       paint()
-      const subtitle=options[s.index][0]+' · '+shown().filter(isDesk).length+' main desks · '+d.deskW+' × '+d.deskD+' cm'
+      const subtitle=title(s.index).replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'})[c])+' · '+shown().filter(isDesk).length+' main desks · '+d.deskW+' × '+d.deskD+' cm'
       const footer='Estimated sofa sizes and closet swing · Check dimensions on site'
       const markup=`<svg xmlns="http://www.w3.org/2000/svg" width="${width*3}" height="${height*3}" viewBox="${x0} ${y0} ${width} ${height}">`+
         box(x0,y0,width,height,0,paper)+label(cx,y0+27,subtitle,ink,18,0,650)+
@@ -2258,7 +2398,7 @@ function officePlanner(root, inline) {
       const blob=await new Promise(done=>canvas.toBlob(done,'image/png'))
       const link=document.createElement('a')
       link.href=URL.createObjectURL(blob)
-      link.download='office-'+options[s.index][0].toLowerCase().replaceAll(' ','-')+'.png'
+      link.download=fileName()+'.png'
       link.click()
       setTimeout(()=>URL.revokeObjectURL(link.href),10000)
     } catch {
@@ -2314,15 +2454,15 @@ function officePlanner(root, inline) {
   }
   update()
   if(!inline&&Object.hasOwn(tabs,location.hash.slice(1)))openTab(location.hash.slice(1),false)
-  else if(savedPlan?.rendering&&!inline)openTab('render',false)
+  else if(savedPlan?.rendering&&!inline)openTab('render/walkthrough',false)
   else if(savedPlan?.view3D===true)showModel(true,savedPlan.viewpoint,lastWalk)
   address(false)
 
   // Scripted export, used by export-scene.mjs.
   if(!inline){
     function show(layoutChoice,viewId){
-      const i=typeof layoutChoice==='number'?layoutChoice:options.findIndex(([name])=>name===layoutChoice)
-      if(!options[i])throw Error('Unknown layout: '+layoutChoice)
+      const i=typeof layoutChoice==='number'?layoutChoice:named(layoutChoice)
+      if(!layoutIds().includes(i))throw Error('Unknown layout: '+layoutChoice)
       if(!views.includes(viewId))throw Error('Unknown view: '+viewId+'. Choose from '+views.join(', '))
       if(s.index!==i)choose(i)
       showModel(true,viewId)
@@ -2332,12 +2472,23 @@ function officePlanner(root, inline) {
     window.officePlannerAPI={
       layouts:options.map(([name])=>name),
       views,
+      look(view){if(!views.includes(view))throw Error('Unknown view: '+view);if(!walking)showModel(true,view);jumpTo(view)},
+      choose(name){const i=named(name);if(i<0)throw Error('Unknown layout: '+name);if(i!==s.index)choose(i)},
+      // One piece on its own, for the pictures in the sidebar. Used by furniture.mjs.
+      tiles:tiles.map(t=>t[0]),
+      async picture(key,width,height){
+        const id=idFor(key),[w,h]=size({id,q:0})
+        if(!in3D)showModel(true)
+        modelView.build(s.dims,[{id,x:200,y:200,q:0,w,h,kind:kind({id}),angle:0,layer:0,finish:'planter'}],rugSVG,()=>true)
+        lastModel=''
+        return modelView.portrait(id,width,height)
+      },
       exportJSON:layoutJSON,
       importJSON(text){
         previewImport(text)
         if(!pendingLayout)throw Error(fileError.textContent||'Empty layout file')
         applyImport.onclick()
-        return options[s.index][0]
+        return title(s.index)
       },
       async export3D(layoutChoice,viewId,aspect=1.5){
         show(layoutChoice,viewId)
@@ -2352,13 +2503,32 @@ function officePlanner(root, inline) {
       async png(layoutChoice,viewId,width=1500,height=1000){
         show(layoutChoice,viewId)
         return modelView.capture([width,height])
+      },
+      // Where a person can stand, for the baked walkthrough: metres, each row as
+      // run lengths that start with blocked. It stops at the street door.
+      walkMap(layoutChoice,step=.04){
+        const i=named(layoutChoice)
+        if(i<0)throw Error('Unknown layout: '+layoutChoice)
+        if(s.index!==i)choose(i)
+        const d=s.dims,e=extents(d),free=walkable(solidPieces(),d)
+        const x0=2-d.subletW,z0=-e.kd,rows=[]
+        for(let z=z0;z<=d.height;z+=step*100){
+          const row=[0];let on=false
+          for(let x=x0;x<=e.ex;x+=step*100){
+            const ok=free(x,z)&&!(z<0&&x>e.door-12)
+            if(ok!==on){row.push(0);on=ok}
+            row[row.length-1]++
+          }
+          rows.push(row)
+        }
+        return {x:x0/100,z:z0/100,step,rows}
       }
     }
   }
 }
 
 // 3D cutaway. World axes are X across, Y up and Z down the plan, in cm.
-function createRoomView(canvas,zoomLabel,cameraChanged) {
+function createRoomView(canvas,zoomLabel,cameraChanged,clicked=()=>false,chosen=()=>{}) {
   const T=OfficeEngine
   const gl=canvas.getContext('webgl2',{antialias:true,alpha:true,preserveDrawingBuffer:true})
   if (!gl) throw new Error('WebGL 2 unavailable')
@@ -2382,6 +2552,46 @@ function createRoomView(canvas,zoomLabel,cameraChanged) {
   const fill=new T.DirectionalLight(0xddeaff,.71)
   fill.position.set(-4,5,-6)
   scene.add(sky,sun,sun.target,fill)
+  // Light for each time of day: [in the overview, on foot] for the sun and the sky.
+  const TIMES={
+    day:{sun:'#fff3dd',from:[480,970,635],suns:[1.83,.68],sky:'#fff8f1',ground:'#e8dfdc',skies:[1.69,1.38],fill:.71,back:'#dbeaf5',windows:1,window:'#e1f1ff',lamps:1,ceiling:1},
+    golden:{sun:'#ffa65a',from:[1120,430,470],suns:[2.5,1.5],sky:'#ffe3c8',ground:'#d9b79c',skies:[1.25,.98],fill:.3,back:'#f8c98f',windows:.95,window:'#ffb877',lamps:1,ceiling:.8},
+    evening:{sun:'#9fb4e8',from:[480,970,635],suns:[.3,.06],sky:'#b5a9bd',ground:'#80634f',skies:[.72,.4],fill:.1,back:'#1a2440',windows:.12,window:'#ffb877',lamps:2.3,ceiling:.62}}
+  let time='day'
+  const dusk=new T.Group()
+  scene.add(dusk)
+  function setTime(t){
+    if(t===time)return
+    time=t
+    if(dim){light();draw()}
+  }
+  function light(){
+    const q=TIMES[time],on=walk?1:0
+    sun.color.set(q.sun);sun.position.set(...q.from);sun.intensity=q.suns[on]
+    sky.color.set(q.sky);sky.groundColor.set(q.ground);sky.intensity=q.skies[on]
+    fill.intensity=q.fill
+    // The lamps hang from a ceiling the overview leaves out, so in the evening it gets a few of its own.
+    dusk.visible=time==='evening'&&!walk
+    if(!dusk.children.length)for(let i=0;i<4;i++)dusk.add(new T.PointLight('#ffbf7d',36000,620,2))
+    const e=extents(dim)
+    ;[[dim.width*.35,dim.height*.55],[dim.width*.8,dim.height*.45],[e.table.x,e.table.z],[(e.kx+e.kw)/2,-e.kd*.5]].forEach(([x,z],i)=>dusk.children[i].position.set(x,175,z))
+    room.traverse(o=>{
+      if(o.isPointLight){
+        const own=o.userData.own??={i:o.intensity,c:o.color.getHex()},window=/daylight|Window light/.test(o.name)
+        // The boardroom's bulbs are small, so they need the biggest lift once the daylight has gone.
+        o.intensity=own.i*(window?q.windows:q.lamps*(time==='evening'&&o.name==='Meeting pendant'?3.2:1))
+        o.color.set(window&&time!=='day'?q.window:own.c)
+        if(time==='evening'&&o.userData.radius)o.color.set('#ffcb94')
+      }
+      const m=o.material
+      if(!m||Array.isArray(m))return
+      if(m.name==='Sky backdrop')m.color.set(q.back)
+      if(m.name==='Shop glass'){m.emissive.set('#ffb765');m.emissiveIntensity=time==='evening'?1.6:0}
+      if(m.emissive?.getHex()===0x484541)m.emissiveIntensity=q.ceiling
+    })
+    renderer.shadowMap.needsUpdate=true
+    for(const layer of layers.splice(0))layer.dispose()
+  }
   let room,back,screen,mountains,interior,diagram,dim,request=0,revision=0
   let yaw=-.47,pitch=.74,mag=1,focus='iso',lastW=0,lastH=0
   const center=new T.Vector3()
@@ -4447,6 +4657,8 @@ function createRoomView(canvas,zoomLabel,cameraChanged) {
       }else if(['bench','cabinet','sideboard'].includes(p.kind))storage(g,w,h,p.kind)
       else upholstered(g,w,h,p.kind==='seat')
     }
+    light()
+    mark()
     ready=Promise.all(images)
     renderer.shadowMap.needsUpdate=true
     draw()
@@ -4613,22 +4825,71 @@ function createRoomView(canvas,zoomLabel,cameraChanged) {
     scene.matrixWorldAutoUpdate=true
   }
   const held=new Set()
-  let lastMove=0,goal=null,crouch=0
-  // A tap walks to that spot on the floor, or a few steps towards a wall.
+  let lastMove=0,goal=null
+  // Set once the shared camera code has loaded.
+  let shared=null,optic=null,depth=null
+  // The piece under the pointer, if nothing else is in front of it.
+  function pieceAt(clientX,clientY){
+    const r=canvas.getBoundingClientRect(),view=walk?eyes:camera,at=z=>new T.Vector3((clientX-r.left)/r.width*2-1,1-(clientY-r.top)/r.height*2,z).unproject(view)
+    const origin=at(-1),direction=at(1).sub(origin).normalize(),hits=[]
+    scene.updateMatrixWorld(true)
+    ;(function look(o,id){
+      if(!o.visible)return
+      if(o.isMesh&&(Array.isArray(o.material)||!o.material.transparent)){
+        const n=hits.length
+        o.raycast({ray:{origin,direction},near:0,far:Infinity},hits)
+        for(let i=n;i<hits.length;i++)hits[i].piece=id
+      }
+      for(const c of o.children)look(c,id||o===room&&c.name||null)
+    })(room,null)
+    return hits.sort((a,b)=>a.distance-b.distance)[0]?.piece||null
+  }
+  // The selected piece is tinted.
+  let selected=null,tint=null
+  function mark(fresh){
+    if(!tint)return
+    const g=selected&&room?.children.find(o=>o.name===selected),parts=[]
+    if(!g){tint.hide();return}
+    g.updateWorldMatrix(true,true)
+    g.traverse(o=>{if(o.isMesh&&!o.material.transparent)parts.push({mesh:o})})
+    tint.show(parts,fresh)
+  }
+  function select(id){
+    if((id||null)===selected)return
+    selected=id||null;mark(true);draw()
+  }
+  function lens(m){
+    if(optic)return optic
+    shared=m
+    depth=m.depthPick(T,{renderer,scene,camera:eyes,canvas,unit:100})
+    tint=m.highlight(T,scene,draw);mark(true);draw()
+    return optic=m.optics(T,{renderer,scene,camera:eyes,canvas,unit:100,paint:renderWalk,pick:depth,draw})
+  }
+  // Walk to the spot under the pointer, or as near to it as someone can stand, going around things.
   function walkTo(clientX,clientY){
     if(!walk||walk.id==='seat')return
     const r=canvas.getBoundingClientRect()
     const ray=new T.Vector3((clientX-r.left)/r.width*2-1,1-(clientY-r.top)/r.height*2,.5).unproject(eyes).sub(eyes.position).normalize()
     const flat=Math.hypot(ray.x,ray.z)
-    if(flat<.05)return
-    let far=ray.y<0?eyes.position.y*flat/-ray.y:Infinity
-    if(far>600)far=150
-    goal={x:walk.x+ray.x/flat*far,z:walk.z+ray.z/flat*far}
+    if(flat<.02)return
+    const hit=depth?.(clientX,clientY)
+    let far=hit?Math.hypot(hit.x-walk.x,hit.z-walk.z):ray.y<0?eyes.position.y*flat/-ray.y:Infinity
+    if(far>1500||!hit&&far>600)far=150
+    // Stop short of walls and furniture, so the nearest free spot is on this side of them.
+    if(hit&&hit.y>6)far=Math.max(0,far-18)
+    const x=walk.x+ray.x/flat*far,z=walk.z+ray.z/flat*far
+    goal=shared?shared.route(walk,x,z,canWalk):[{x,z}]
     lastMove=performance.now()
     draw()
   }
   function approach(ms){
-    const dx=goal.x-walk.x,dz=goal.z-walk.z,left=Math.hypot(dx,dz)
+    if(shared){
+      goal=shared.follow(walk,goal,ms*Math.min(.19,.035+shared.length(walk,goal)*.003),canWalk)
+      walk.moved=true
+      cameraChanged()
+      return
+    }
+    const to=goal[0],dx=to.x-walk.x,dz=to.z-walk.z,left=Math.hypot(dx,dz)
     // Slow down over the last stretch instead of stopping dead.
     const distance=Math.min(left,ms*Math.min(.19,.035+left*.003)),steps=Math.max(1,Math.ceil(distance/3))
     if(left>.5)for(let i=0;i<steps;i++){
@@ -4636,14 +4897,13 @@ function createRoomView(canvas,zoomLabel,cameraChanged) {
       if(canWalk(x,walk.z))walk.x=x
       if(canWalk(walk.x,z))walk.z=z
     }
-    if(ms>0&&left-Math.hypot(goal.x-walk.x,goal.z-walk.z)<distance*.1||left<=.5)goal=null
+    if(ms>0&&left-Math.hypot(to.x-walk.x,to.z-walk.z)<distance*.1||left<=.5)goal=null
     walk.moved=true
     cameraChanged()
   }
   function stop(){
     held.clear()
     goal=null
-    crouch=0
     lastMove=0
   }
   function leave(){
@@ -4716,7 +4976,7 @@ function createRoomView(canvas,zoomLabel,cameraChanged) {
       if(Number.isFinite(lift)&&!fixed)walk.lift=T.MathUtils.clamp(lift,25-d.eyeH,250-d.eyeH)
       if(fixed||canWalk(x,z)){
         if(!fixed)Object.assign(walk,{x,z})
-        Object.assign(walk,{dir,dip:T.MathUtils.clamp(dip,-1.3,1.44),zoom:T.MathUtils.clamp(zoom,.6,2.8)})
+        Object.assign(walk,{dir,dip:T.MathUtils.clamp(dip,-1.3,1.44),zoom:T.MathUtils.clamp(zoom,.6,4)})
       }
     }
     draw()
@@ -4740,36 +5000,36 @@ function createRoomView(canvas,zoomLabel,cameraChanged) {
     walk.lift=T.MathUtils.clamp((walk.lift||0)+cm,25-dim.eyeH,250-dim.eyeH)
     cameraChanged()
   }
+  function stand(cm){if(walk){raise(cm-eyes.position.y);draw()}}
   function step(key,distance=16){
-    if(key!=='shift')goal=null
+    goal=null
     travel((key==='w')-(key==='s'),(key==='d')-(key==='a'),distance)
     raise((key==='q')-(key==='e'))
     draw()
   }
   function move(key,down){
-    if(!walk||walk.id==='seat'||!key)return
+    if(!key||walk?.id==='seat')return
     if(!down){held.delete(key);return}
     if(!held.size)lastMove=performance.now()
     held.add(key)
-    step(key,4)
+    if(walk)step(key,4)
+    else draw()
   }
   function perspective(aspect){
     const now=performance.now()
-    const ducked=Number(held.has('shift'))
-    if(held.size||goal||crouch!==ducked){
+    if(held.size||goal){
       const ms=Math.min(70,now-lastMove)
       lastMove=now
       travel(held.has('w')-held.has('s'),held.has('d')-held.has('a'),ms*.115)
       raise((held.has('q')-held.has('e'))*ms*.07)
       if(goal)approach(ms)
-      crouch=ducked?Math.min(1,crouch+ms/160):Math.max(0,crouch-ms/160)
       draw()
     }
     const {x,z,id,dir,dip,zoom,lift=0}=walk
     // The porch and pavement sit a few centimetres below the floor inside.
     const e=extents(dim)
     const step=x>e.door&&(z<14||x>e.ex+14)?-1-5*Math.min(1,Math.max(0,(x-e.ex-2)/24)):0
-    const y=(id==='seat'?dim.seatedH:id==='meeting'&&!walk.moved?132:id==='entry'||id==='door'?Math.min(150,dim.eyeH):dim.eyeH)*(1-.4*crouch*(2-crouch))+lift*(1-.4*crouch)+step
+    const y=(id==='seat'?dim.seatedH:id==='meeting'&&!walk.moved?132:id==='entry'||id==='door'?Math.min(150,dim.eyeH):dim.eyeH)+lift+step
     // The street door swings in as a walker nears it.
     const near=walk.moved&&z>-e.hallD&&z<0?Math.min(1,Math.max(0,(150-Math.abs(x-e.door))/60)):0
     if(doorHinge&&doorHinge.rotation.y!==-1.45*near){
@@ -4785,7 +5045,9 @@ function createRoomView(canvas,zoomLabel,cameraChanged) {
     eyes.updateProjectionMatrix()
     back.visible=screen.visible=mountains.visible=true
     renderer.setRenderTarget(null)
+    optic?.adjust()
     renderWalk()
+    if(!held.size&&!goal&&!orbit)optic?.settle()
     zoomLabel(zoom)
   }
   function render(){
@@ -4799,18 +5061,26 @@ function createRoomView(canvas,zoomLabel,cameraChanged) {
       interior.visible=!!walk
       diagram.visible=!walk
       mountains.userData.backing.visible=!walk
-      sun.intensity=walk ? .68 : 1.83
-      sky.intensity=walk ? 1.38 : 1.69
-      renderer.shadowMap.needsUpdate=true
-      for(const layer of layers.splice(0))layer.dispose()
+      light()
     }
     if(walk){perspective(w/h);return}
+    optic?.stop()
     const d=dim
-    const target=center.clone()
-    if(focus==='front')target.set(d.topX+d.topW/2,d.shelfH*.5+13,-d.topD*.36)
-    if(focus==='across')target.set(80,45,d.height*.51)
-    if(focus==='mountain')target.set(d.width*.535,d.artBase+36,d.height-38)
-    target.add(pan)
+    if(held.size){
+      // The walking keys slide the view, slower when close.
+      const now=performance.now(),ms=Math.min(60,now-lastMove)
+      lastMove=now
+      const f=held.has('w')-held.has('s'),r=held.has('d')-held.has('a')
+      const up=held.has('q')-held.has('e')
+      if(up)pan.y=T.MathUtils.clamp(pan.y+up*ms*.0005*(camera.top-camera.bottom),-300,500)
+      if(f||r){
+        const k=ms*.0007*(camera.top-camera.bottom)/Math.hypot(f,r),sin=Math.sin(yaw),cos=Math.cos(yaw),far=v=>T.MathUtils.clamp(v,-900,900)
+        pan.x=far(pan.x+(r*cos-f*sin)*k)
+        pan.z=far(pan.z-(r*sin+f*cos)*k)
+      }
+      draw()
+    }
+    const target=aim().add(pan)
     camera.position.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(1700).add(target)
     camera.lookAt(target)
     camera.updateMatrixWorld()
@@ -4825,7 +5095,23 @@ function createRoomView(canvas,zoomLabel,cameraChanged) {
     cutaway()
     zoomLabel(mag)
   }
+  function aim(){
+    const d=dim,target=center.clone()
+    if(focus==='front')target.set(d.topX+d.topW/2,d.shelfH*.5+13,-d.topD*.36)
+    if(focus==='across')target.set(80,45,d.height*.51)
+    if(focus==='mountain')target.set(d.width*.535,d.artBase+36,d.height-38)
+    return target
+  }
+  // Turn around what is in the middle of the picture, taken at table height. The new
+  // centre lies on the line of sight, so nothing jumps.
+  function recentre(){
+    const target=aim().add(pan),e=extents(dim),down=Math.sin(pitch),along=(target.y-60)/down
+    const x=target.x-Math.sin(yaw)*Math.cos(pitch)*along,z=target.z-Math.cos(yaw)*Math.cos(pitch)*along
+    if(x<-dim.subletW-60||x>e.ex+60||z<-e.kd-60||z>dim.height+60)return
+    pan.set(x,60,z).sub(aim())
+  }
   let orbit=null
+  canvas.ondblclick=e=>{if(walk&&!e.metaKey&&!e.ctrlKey)walkTo(e.clientX,e.clientY)}
   canvas.onpointerdown=e=>{
     if(!e.isPrimary||e.button!==0)return
     canvas.setPointerCapture(e.pointerId)
@@ -4848,17 +5134,22 @@ function createRoomView(canvas,zoomLabel,cameraChanged) {
       const up=new T.Vector3().setFromMatrixColumn(camera.matrixWorld,1)
       pan.addScaledVector(right,-dx*scale).addScaledVector(up,dy*scale)
     }else{
+      if(!orbit.set){orbit.set=true;recentre()}
       yaw-=dx*.0048
       pitch=Math.min(1.53,Math.max(.12,pitch+dy*.0036))
     }
     draw()
   }
   canvas.onpointerup=e=>{
-    if(orbit?.id===e.pointerId&&orbit.tap&&e.timeStamp-orbit.at<400)walkTo(e.clientX,e.clientY)
+    if(orbit?.id!==e.pointerId)return
+    const still=Math.hypot(e.clientX-orbit.from[0],e.clientY-orbit.from[1])<=9
+    if(walk&&still&&clicked(e.clientX,e.clientY))return
+    if(e.metaKey||e.ctrlKey){if(still)chosen(pieceAt(e.clientX,e.clientY));return}
+    if(orbit.tap&&e.timeStamp-orbit.at<400)walkTo(e.clientX,e.clientY)
   }
-  canvas.onlostpointercapture=()=>{orbit=null}
+  canvas.onlostpointercapture=()=>{orbit=null;if(walk)draw()}
   function zoomBy(delta){
-    const next=delta===0?1:Math.max(.6,Math.min(2.8,(walk?walk.zoom:mag)+delta))
+    const next=delta===0?1:Math.max(.6,Math.min(4,(walk?walk.zoom:mag)+delta))
     if(walk){walk.zoom=next;cameraChanged()}
     else mag=next
     draw()
@@ -4876,6 +5167,46 @@ function createRoomView(canvas,zoomLabel,cameraChanged) {
     yaw=id==='front'?-.10:id==='across'?1.15:id==='mountain'?2.94:-.47
     pitch=id==='front'?.53:id==='across'?.62:id==='mountain'?.39:.74
     draw()
+  }
+  // Where on the floor new furniture should go: ahead of a walker, or under the middle of a moved overview.
+  function middle(){
+    if(walk)return {x:walk.x+Math.sin(walk.dir)*190,y:walk.z+Math.cos(walk.dir)*190}
+    if(focus==='iso'&&mag<1.05&&pan.lengthSq()<400)return null
+    const t=aim().add(pan),along=t.y/Math.sin(pitch)
+    return {x:t.x-Math.sin(yaw)*Math.cos(pitch)*along,y:t.z-Math.cos(yaw)*Math.cos(pitch)*along}
+  }
+  async function portrait(id,w,h){
+    await ready
+    const piece=room.children.find(o=>o.name===id),seen=room.children.map(o=>[o,o.visible]),lens=new T.PerspectiveCamera(24,w/h,10,9000)
+    lens.layers.enable(1)
+    for(const [o] of seen)o.visible=o===piece
+    scene.updateMatrixWorld(true)
+    const points=[]
+    piece.traverse(o=>{
+      if(!o.isMesh||o.material.transparent)return
+      const p=o.geometry.attributes.position
+      for(let i=0;i<p.count;i+=Math.max(1,Math.floor(p.count/300)))points.push(new T.Vector3().fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld))
+    })
+    const low=points[0].clone(),high=points[0].clone()
+    for(const p of points)for(const k of ['x','y','z']){low[k]=Math.min(low[k],p[k]);high[k]=Math.max(high[k],p[k])}
+    const mid=low.add(high).multiplyScalar(.5),flat=high.y<6
+    const up=flat?.95:.42,round=.62
+    let far=800
+    for(let i=0;i<12;i++){
+      lens.position.set(Math.sin(round)*Math.cos(up),Math.sin(up),Math.cos(round)*Math.cos(up)).multiplyScalar(far).add(mid)
+      lens.lookAt(mid);lens.updateProjectionMatrix();lens.updateMatrixWorld(true)
+      let edge=0
+      for(const p of points){const q=p.clone().project(lens);edge=Math.max(edge,Math.abs(q.x),Math.abs(q.y))}
+      far*=edge/.84
+    }
+    const ratio=renderer.getPixelRatio()
+    renderer.setPixelRatio(1);renderer.setSize(w,h,false)
+    renderer.shadowMap.needsUpdate=true
+    renderer.setRenderTarget(null);renderer.render(scene,lens)
+    const data=canvas.toDataURL('image/png')
+    for(const [o,on] of seen)o.visible=on
+    renderer.setPixelRatio(ratio);lastW=lastH=0;renderer.shadowMap.needsUpdate=true
+    return data
   }
   // Re-render at the export size. Keep the preview's aspect and return to
   // interactive resolution even if the browser refuses a large buffer.
@@ -4907,7 +5238,13 @@ function createRoomView(canvas,zoomLabel,cameraChanged) {
   }
   // Export the enclosed first-person room at metre scale. A separate scene
   // excludes cutaway helpers, invisible walls and baked contact-shadow planes.
+  // Blender sets its own time of day, so the room always leaves here in daylight.
   async function blenderScene(aspect){
+    const was=time
+    setTime('day')
+    try{return await exportScene(aspect)}finally{setTime(was)}
+  }
+  async function exportScene(aspect){
     await ready
     if(!walk)throw Error('Choose a first-person view to export')
     stop()
@@ -4957,7 +5294,8 @@ function createRoomView(canvas,zoomLabel,cameraChanged) {
     }finally{paper.dispose()}
   }
   new ResizeObserver(draw).observe(canvas)
-  return {build,preset,zoomBy,enter,leave,move,step,stop,snapshot:()=>walk&&{...walk},capture,blenderScene}
+  const matrix=()=>{const m=eyes.matrixWorld.toArray();for(const i of [12,13,14])m[i]*=.01;return m}
+  return {setTime,select,pieceAt,stand,middle,portrait,lens,eyes,draw,matrix,pick:(x,y)=>depth?.(x,y)??null,vector:a=>new T.Vector3(...a),zoomTo:v=>zoomBy(v-(walk?walk.zoom:mag)||1e-9),get walkable(){return canWalk},goal:()=>goal,build,preset,zoomBy,enter,leave,move,step,stop,snapshot:()=>walk&&{...walk},capture,blenderScene}
 }
 
 /* Bundled Three.js
@@ -8820,6 +9158,11 @@ three/build/three.module.js:
 </script>
 <script>
 const icons={
+  sun:'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4',dusk:'M3 18h18M7 18a5 5 0 0 1 10 0M12 5v4M4.500 10.500 6.500 12M19.500 10.500 17.500 12M8 21.500h8',moon:'M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z',
+  down:'M6 9l6 6 6-6',full:'M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5',panel:'M3 4h18v16H3zM15 4v16',
+  camera:'M4 7h4l2-3h4l2 3h4v13H4zM16 13a4 4 0 1 1-8 0 4 4 0 1 1 8 0',plan:'M4 4h16v16H4zM4 11h7V4m0 16v-4m0-5h3m3 0h3',
+  eye:'M2 12c4-8 16-8 20 0-4 8-16 8-20 0zM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',picture:'M3 4h18v16H3zM3 16l5-5 5 5 3-3 5 5M17 8.5h.1',
+  walk:'M14 4.5a1.6 1.6 0 1 1-3.200 0 1.600 1.600 0 1 1 3.200 0M9 21l2-6-2-3 1-4h3l2 3 3 1M11 15l3 2 1 4M10 8l-3 2-1 3',
   desk:'M3 11h18v3H3zM5 14v6m14-6v6M7 4h10v7H7z',
   copy:'M9 9h12v12H9zM15 6V3H3v12h3',
   delete:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15m-9 4v7m4-7v7',

@@ -13,6 +13,7 @@ are upgraded. Use --chairs all to include Crystal and Kenton, or
 import argparse
 import json
 import math
+import os
 from pathlib import Path
 import re
 import runpy
@@ -164,7 +165,16 @@ def meter(scene, output):
     print(f"Metered exposure {view.exposure:+.2f} EV", flush=True)
 
 
-def lens(scene, blur):
+def shot_camera(view, shot):
+    """The exact camera of a picture framed in the planner, on a full-frame sensor."""
+    m, half = shot["camera"]["m"], math.tan(math.radians(shot["camera"]["fov"])/2)
+    pose = Matrix.Rotation(math.pi/2, 4, "X") @ Matrix([m[i::4] for i in range(4)])
+    height = 36*shot["height"]/max(shot["width"], shot["height"])
+    return dict(view, pose=pose, yfov=2*math.atan(half), aspectRatio=shot["width"]/shot["height"],
+                sensor=height, shift=shot["shift"]/2/half)
+
+
+def lens(scene, blur, fstop=4, exact=False):
     """Bloom around windows and lanterns, a little distortion and vignette."""
     scene.use_nodes = True
     tree = scene.node_tree
@@ -175,7 +185,7 @@ def lens(scene, blur):
     glare.threshold, glare.size = 2.5, 8
     distort = tree.nodes.new("CompositorNodeLensdist")
     distort.use_fit = True
-    distort.inputs[1].default_value = .012
+    distort.inputs[1].default_value = 0 if exact else .012
     distort.inputs[2].default_value = .004
     out = tree.nodes.new("CompositorNodeComposite")
     tree.links.new(layers.outputs["Image"], glare.inputs[0])
@@ -185,7 +195,7 @@ def lens(scene, blur):
         camera = scene.camera.data
         camera.dof.use_dof = True
         camera.dof.focus_distance = blur
-        camera.dof.aperture_fstop = 4
+        camera.dof.aperture_fstop = fstop
 
 
 def main():
@@ -205,6 +215,8 @@ def main():
     parser.add_argument("--exposure", type=float, help="Fixed EV instead of metering")
     parser.add_argument("--ev", type=float, default=0, help="Adjust the metered exposure")
     parser.add_argument("--focus", type=float, default=0, help="Focus distance in metres, for shallow depth of field")
+    parser.add_argument("--fstop", type=float, default=4, help="Aperture for --focus")
+    parser.add_argument("--shot", type=Path, help="A picture framed in the planner, as JSON from the render server")
     parser.add_argument("--output", type=Path, help="A folder, or a PNG when rendering one GLB")
     parser.add_argument("--overwrite", action="store_true")
     parser.add_argument("--chairs", choices=("flintan", "all", "original"), default="flintan",
@@ -229,6 +241,9 @@ def main():
         glb, output, first = jobs[0]
         jobs = [(glb, output.with_name(f"{glb.stem.rsplit('-', 1)[0]}-{path.stem}-{args.time}.png"),
                  dict(camera_settings(path.resolve()), layout=first["layout"])) for path in args.cameras]
+    shot = json.loads(args.shot.read_text()) if args.shot else None
+    if shot:
+        jobs = [(glb, output, shot_camera(view, shot)) for glb, output, view in jobs]
     if args.eye is not None or args.pitch is not None:
         jobs = [(glb, output, lowered(view, args.eye, args.pitch)) for glb, output, view in jobs]
     used = [o for _, o, _ in jobs if o.exists()] + [o for _, o, _ in jobs[:1] if args.blend and o.with_suffix(".blend").exists()]
@@ -246,7 +261,9 @@ def main():
     camera = scene.camera.data
     camera.sensor_fit = "VERTICAL"
     camera.clip_end = 500                      # the planner stops at 60 m, short of the sky
+    camera.sensor_height = view.get("sensor", camera.sensor_height)
     camera.angle_y = view["yfov"]
+    camera.shift_y = view.get("shift", 0)
     settings = scene.render
     settings.resolution_x = args.width
     settings.resolution_y = round(args.width / view["aspectRatio"])
@@ -287,7 +304,7 @@ def main():
         lived_in.build(scene)
     dog = sophie.build(scene, args.draft) if args.sophie else None
     realism.light_room(scene, args.time)
-    lens(scene, args.focus)
+    lens(scene, args.focus, args.fstop, bool(shot))
     for index, (glb, output, view) in enumerate(jobs):
         output.parent.mkdir(parents=True, exist_ok=True)
         scene.camera.parent = None
@@ -297,6 +314,10 @@ def main():
         settings.filepath = str(output)
         if dog:
             sophie.stand(scene, dog, glb.stem.rsplit("-", 1)[-1])
+        if shot and not index and os.environ.get("RENDER_TOOLS"):
+            sys.path.append(os.environ["RENDER_TOOLS"])
+            import camera_fx
+            camera_fx.dress(scene, shot)
         if args.exposure is None:
             meter(scene, output)
             scene.view_settings.exposure += args.ev

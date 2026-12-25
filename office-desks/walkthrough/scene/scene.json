@@ -1,22 +1,79 @@
 {
  "sheets": {
   "beyond": {
-   "peak": 5.8942
+   "peak": 1.1768
   },
-  "close": {
-   "peak": 2.3223
+  "close-board": {
+   "peak": 2.332
   },
-  "floor": {
-   "peak": 0.2751
+  "close-main": {
+   "peak": 0.3342
   },
-  "furniture": {
-   "peak": 5.7109
+  "floor-board": {
+   "peak": 0.2849
   },
-  "shell": {
-   "peak": 2.1055
+  "floor-hall": {
+   "peak": 0.1953
+  },
+  "floor-kitchen": {
+   "peak": 0.0427
+  },
+  "floor-main": {
+   "peak": 0.1631
+  },
+  "floor-sublet": {
+   "peak": 0.0294
+  },
+  "furniture-board": {
+   "peak": 6.7617
+  },
+  "furniture-hall": {
+   "peak": 5.1863
+  },
+  "furniture-kitchen": {
+   "peak": 0.2605
+  },
+  "furniture-main": {
+   "peak": 10.8281
+  },
+  "furniture-sublet": {
+   "peak": 0.1825
+  },
+  "glow-hall": {
+   "peak": 42.7812
+  },
+  "glow-kitchen": {
+   "peak": 2.5078
+  },
+  "glow-main": {
+   "peak": 7.5352
+  },
+  "lounge-main": {
+   "peak": 1.8594
+  },
+  "seats-main": {
+   "peak": 5.5391
+  },
+  "shell-board": {
+   "peak": 1.8311
+  },
+  "shell-hall": {
+   "peak": 1.2744
+  },
+  "shell-kitchen": {
+   "peak": 1.6406
+  },
+  "shell-main": {
+   "peak": 0.7222
+  },
+  "shell-sublet": {
+   "peak": 0.7539
   }
  },
- "exposure": 0.6543,
+ "leaves": {
+  "cutout-main": 0.3375,
+  "cutout-sublet": 0.305
+ },
  "street": {
   "eye": [
    9.699999809265137,

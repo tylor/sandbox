@@ -8,19 +8,24 @@ so pieces can be merged freely.
 """
 from collections import defaultdict
 import json
+from pathlib import Path
 import re
 import sys
 
 import bmesh
 import bpy
+import numpy as np
 from mathutils import Vector
 
 seen_path, out_path = sys.argv[sys.argv.index("--")+1:][:2]
 seen = json.load(open(seen_path))
 scene = bpy.context.scene
-ROOM = Vector((5.0, -3.4, -.05)), Vector((10.42, .02, 2.75))
-EYES = [Vector(p) for p in ((6, -2.95, 1.55), (6, -.5, 1.55), (6.1, -1.7, 1.4), (7.6, -2.95, 1.55), (7.6, -.45, 1.55),
-                            (9.0, -2.95, 1.55), (9.0, -.45, 1.55), (9.9, -1.7, 1.55), (9.9, -2.9, 1.4), (9.9, -.5, 1.4))]
+sys.path.insert(0, str(Path(__file__).parent))
+import zones
+EYES = zones.eyes()
+# The importer numbers unnamed materials, so find the wall paint by the big ceiling slab.
+WALL = max((o for o in scene.objects if o.type == "MESH" and o.dimensions.z < .1 and o.dimensions.x > 4 and
+            min((o.matrix_world @ Vector(c)).z for c in o.bound_box) > 2.6), key=lambda o: o.dimensions.x).material_slots[0].material.name
 
 
 def shader(mat):
@@ -48,8 +53,9 @@ def kind(mat):
     return "baked"
 
 
-def inside(p):
-    return all(ROOM[0][i] <= p[i] <= ROOM[1][i] for i in range(3))
+def glows(mat):
+    node = shader(mat)
+    return bool(node) and node.inputs["Emission Strength"].default_value > 1 and max(node.inputs["Emission Color"].default_value[:3]) > 0
 
 
 def reduced(obj, room):
@@ -63,14 +69,16 @@ def reduced(obj, room):
         mesh.uv_layers[active].name = "UVMap"
     tris = sum(len(p.vertices)-2 for p in mesh.polygons)
     budget = tris
-    if re.match(r"(Ink|Marker)", obj.name):
+    if obj.name == "Wool throw":
+        pass                                        # its patches are drawn face by face
+    elif re.match(r"(Ink|Marker)", obj.name):
         budget = tris*.12
     elif re.match(r"(Cable|Fringe)", obj.name):
         budget = tris*.25
     elif not room:
         budget = max(300, min(tris, seen[obj.name]*.12, 9000))
     elif tris > 4000:
-        budget = tris*.55
+        budget = min(tris*.55, 24000)
     copy = bpy.data.objects.new(obj.name+" copy", mesh)
     scene.collection.objects.link(copy)
     if budget < tris*.95:
@@ -114,6 +122,36 @@ def join(name, objects):
     return out
 
 
+def crisp(mesh, normals):
+    """Keep flat faces flat and mark real corners sharp. Custom normals alone are not
+    enough: Cycles blends light across the corners of large welded boxes."""
+    faces, loops = len(mesh.polygons), len(mesh.loops)
+    flat = np.empty(faces*3, np.float32)
+    mesh.polygon_normals.foreach_get("vector", flat)
+    start, total = np.empty(faces, np.int32), np.empty(faces, np.int32)
+    mesh.polygons.foreach_get("loop_start", start)
+    mesh.polygons.foreach_get("loop_total", total)
+    face = np.repeat(np.arange(faces), total)
+    least = np.ones(faces)
+    np.minimum.at(least, face, (normals*flat.reshape(-1, 3)[face]).sum(1))
+    edge, vert = np.empty(loops, np.int32), np.empty(loops, np.int32)
+    mesh.loops.foreach_get("edge_index", edge)
+    mesh.loops.foreach_get("vertex_index", vert)
+    after = np.arange(loops)+1
+    after[start+total-1] = start
+    # The normal each face has at both ends of each of its edges, in the same order.
+    swap = (vert > vert[after])[:, None]
+    ends = np.where(swap, normals[after], normals), np.where(swap, normals, normals[after])
+    order = np.argsort(edge, kind="stable")
+    new = np.r_[True, edge[order][1:] != edge[order][:-1]]
+    first = order[np.maximum.accumulate(np.where(new, np.arange(loops), 0))]
+    sharp = np.zeros(len(mesh.edges), bool)
+    np.logical_or.at(sharp, edge[order], np.any([(e[order]*e[first]).sum(1) < .9995 for e in ends], axis=0))
+    mesh.polygons.foreach_set("use_smooth", least < .9999)
+    mesh.edges.foreach_set("use_edge_sharp", sharp)
+    mesh.normals_split_custom_set(normals)
+
+
 def weld(obj):
     """Rejoin corners the importer split, so each surface unwraps in one piece."""
     mesh = obj.data
@@ -127,12 +165,12 @@ def weld(obj):
     bm.free()
     was = [d.value for d in mesh.attributes["was"].data]
     mesh.attributes.remove(mesh.attributes["was"])
-    mesh.polygons.foreach_set("use_smooth", [True]*len(mesh.polygons))
-    mesh.normals_split_custom_set([normals[i] for i in was])
+    crisp(mesh, np.array([normals[i] for i in was], np.float32))
 
 
 for o in scene.objects:
     o.select_set(False)
+RUGS = ("Persian rug", "Red VALBY RUTA", "Lounge rug", "Layered rug")
 groups, originals = defaultdict(list), []
 for name, pixels in seen.items():
     obj = scene.objects.get(name)
@@ -146,7 +184,7 @@ for name, pixels in seen.items():
         continue
     if pixels < 40 and not kinds & {"glass", "decal"} or name.startswith("Mesh_1."):
         continue
-    room = inside(centre)
+    room = zones.zone(centre)
     copy = reduced(obj, room)
     originals.append(obj)
     for k in kinds - {None}:
@@ -158,21 +196,21 @@ for name, pixels in seen.items():
             continue
         big = max(high-low) > 1.4 and len(part.data.polygons) < 400
         if k != "baked":
-            groups[k].append(part)
-        elif big and min(high-low) < .35 and name != "Persian rug" and "rug" not in kinds and copy.data.polygons and \
-                part.material_slots[0].material.name in ("Material_72", "Painted concrete", "Persian rug", "Shopfront frame"):
+            groups[f"{k}-{room or 'beyond'}"].append(part)
+        elif big and min(high-low) < .35 and copy.data.polygons and \
+                part.material_slots[0].material.name in (WALL, "Painted concrete", "Shopfront frame", *RUGS):
             groups["structure"].append(part)
         else:
-            groups["furniture" if room else "beyond"].append(part)
+            groups["furniture-"+room if room else "beyond"].append(part)
     bpy.data.objects.remove(copy)
 for obj in originals:
     obj.hide_render = obj.hide_viewport = True      # and out of the way of the visibility rays
 
-# Slice walls, floor and ceiling where the boardroom ends, then keep what can be seen.
+# Slice walls, floor and ceiling where rooms meet, then keep what can be seen.
 structure = join("structure", groups.pop("structure"))
 bm = bmesh.new()
 bm.from_mesh(structure.data)
-for axis, at in ((0, 5.0), (0, 5.56), (0, 10.25), (1, -3.25), (1, 0), (1, -3.4), (1, .02), (0, 3.7)):
+for axis, at in zones.CUTS:
     normal = Vector((axis == 0, axis == 1, 0))
     bmesh.ops.bisect_plane(bm, geom=bm.verts[:]+bm.edges[:]+bm.faces[:], plane_co=normal*at, plane_no=normal, dist=.0001)
 bm.to_mesh(structure.data)
@@ -183,12 +221,13 @@ graph = bpy.context.evaluated_depsgraph_get()
 
 def clear_view(face):
     """Can any standing spot see part of this face?"""
+    near = sorted(EYES, key=lambda e: (e-face.calc_center_median()).length_squared)
     n = face.normal
     middle = face.calc_center_median()
     points = [middle] + [v.co.lerp(middle, t) for v in face.verts for t in (.03, .3, .6)]
     points += [a.co.lerp(b.co, .5).lerp(middle, .05) for a, b in zip(face.verts, face.verts[1:])]
     for p in points:
-        for eye in EYES:
+        for eye in near:
             way = eye-p
             if way.dot(n) <= 0:
                 continue
@@ -211,20 +250,21 @@ bm = bmesh.new()
 bm.from_mesh(structure.data)
 bm.faces.ensure_lookup_table()
 where = {}
-floor_slots = {i for i, s in enumerate(structure.material_slots) if s.material.name in ("Painted concrete", "Persian rug")}
+floor_slots = {i for i, s in enumerate(structure.material_slots) if s.material.name in ("Painted concrete", *RUGS)}
 for f in bm.faces:
     c = f.calc_center_median()
-    # The slab and rug always show from above; small trim is cheap to keep.
+    room = zones.zone(c+f.normal*.12)               # the room this side faces
+    # The slab and rugs always show from above; small trim is cheap to keep.
     if f.material_index in floor_slots and f.normal.z < .5:
         where[f.index] = "hidden"
-    elif f.calc_area() > (.3 if inside(c) else .02) and not clear_view(f):      # narrow strips stay, or gaps show
+    elif f.calc_area() > (.3 if room else .02) and not clear_view(f):      # narrow strips stay, or gaps show
         where[f.index] = "hidden"
-    elif not inside(c):
+    elif not room:
         where[f.index] = "beyond"
     else:
-        where[f.index] = "floor" if f.material_index in floor_slots else "shell"
+        where[f.index] = ("floor-" if f.material_index in floor_slots else "shell-")+room
 bm.free()
-for part in ("floor", "shell", "beyond", "hidden"):
+for part in sorted(set(where.values())):
     piece = only(structure, "structure "+part, lambda f: where[f.index] == part)
     if piece:
         groups[part].append(piece)
@@ -232,35 +272,42 @@ bpy.data.objects.remove(structure)
 
 # Drop hidden backs and undersides, and give what people look at closely its own sheet.
 CLOSE = re.compile(r"(Whitewashed wood|Loose paper|Sticky note|Pen |Material_(129|130|131)$|Bent plywood)")
-whole = join("whole", groups.pop("furniture"))
-bpy.context.view_layer.update()
-graph = bpy.context.evaluated_depsgraph_get()
-bm = bmesh.new()
-bm.from_mesh(whole.data)
-close = {i for i, s in enumerate(whole.material_slots) if CLOSE.match(s.material.name)}
-where = {}
-for f in bm.faces:
-    if f.calc_area() > .012 and not clear_view(f):
-        where[f.index] = "hidden"
-    else:
-        where[f.index] = "close" if f.material_index in close else "furniture"
-bm.free()
-for part in ("close", "furniture", "hidden"):
-    piece = only(whole, "whole "+part, lambda f: where[f.index] == part)
-    if piece:
-        groups[part].append(piece)
-bpy.data.objects.remove(whole)
+for room in zones.ZONES:
+    if "furniture-"+room not in groups:
+        continue
+    whole = join("whole", groups.pop("furniture-"+room))
+    bpy.context.view_layer.update()
+    graph = bpy.context.evaluated_depsgraph_get()
+    bm = bmesh.new()
+    bm.from_mesh(whole.data)
+    close = {i for i, s in enumerate(whole.material_slots) if CLOSE.match(s.material.name)} if (room, "close") in zones.SIZES else set()
+    glow = {i for i, s in enumerate(whole.material_slots) if glows(s.material)}
+    where = {}
+    for f in bm.faces:
+        if f.calc_area() > .012 and not clear_view(f):
+            where[f.index] = "hidden"
+        else:
+            # Lamps are far brighter than the rest, which would leave a shared sheet no room for dark colours.
+            where[f.index] = "glow-"+room if f.material_index in glow else "close-"+room if f.material_index in close else \
+                zones.sheet(room, f.calc_center_median())+"-"+room
+    bm.free()
+    for part in sorted(set(where.values())):
+        piece = only(whole, "whole "+part, lambda f: where[f.index] == part)
+        if piece:
+            groups[part].append(piece)
+    bpy.data.objects.remove(whole)
 
-SIZES = {"shell": 4096, "floor": 4096, "close": 4096, "furniture": 4096, "beyond": 4096}
 for name, parts in groups.items():
     obj = join(name, parts)
-    if name in SIZES:
+    part, _, room = name.partition("-")
+    size = 4096 if name == "beyond" else zones.SIZES.get((room, part), 2048) if part in ("floor", "shell", "close", "glow", *zones.SHEETS) else 0
+    if size:
         weld(obj)
         mesh = obj.data
         layer = mesh.uv_layers.new(name="Bake", do_init=False)
         mesh.uv_layers.active = layer
         mesh.uv_layers["UVMap"].active_render = True
-        gap = .0015 if name in ("furniture", "beyond") else .0025      # hundreds of small charts need less
+        gap = .0015 if part in ("beyond", *zones.SHEETS) else .0025      # hundreds of small charts need less
         bpy.ops.object.mode_set(mode="EDIT")
         bpy.ops.mesh.select_all(action="SELECT")
         bpy.ops.uv.smart_project(angle_limit=1.15, margin_method="FRACTION", island_margin=gap, area_weight=0,
@@ -275,10 +322,10 @@ for name, parts in groups.items():
         for p in mesh.polygons:
             pts = [uv[i].uv for i in p.loop_indices]
             used += abs(sum(a.x*b.y-b.x*a.y for a, b in zip(pts, pts[1:]+pts[:1])))/2
-        texel = (area/max(used, 1e-9))**.5/SIZES[name]*1000
+        texel = (area/max(used, 1e-9))**.5/size*1000
         note = f"area {area:.1f} m2, {used:.0%} of the sheet used, {texel:.2f} mm per texel"
     else:
         note = ""
-    obj["bake"] = SIZES.get(name, 0)
+    obj["bake"] = size
     print("GROUP", name, len(parts), "parts", sum(len(p.vertices)-2 for p in obj.data.polygons), "tris", note, flush=True)
 bpy.ops.wm.save_as_mainfile(filepath=out_path)

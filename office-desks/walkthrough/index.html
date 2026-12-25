@@ -2,53 +2,45 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Boardroom walkthrough</title>
+<title>Office walkthrough</title>
 <style>
-:root{--wipe:50%;color-scheme:dark}
+:root{color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;height:100dvh;overflow:hidden;background:#15110d;color:#f6efe4;font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
 #stage{position:absolute;inset:0;margin:auto}
-.comparing #stage{aspect-ratio:1.90668348;width:min(100vw,190.668vh);height:auto}
 #view{display:block;width:100%;height:100%;cursor:grab;touch-action:none;opacity:0;transition:opacity .6s}
 #view:active{cursor:grabbing}
 .ready #view{opacity:1}
-#still,#wipe,.tag,#edge{display:none}
-.comparing #still{display:block;position:absolute;inset:0;width:100%;height:100%;clip-path:inset(0 0 0 var(--wipe));pointer-events:none}
-.comparing #edge{display:block;position:absolute;top:0;bottom:0;left:var(--wipe);width:2px;margin-left:-1px;background:#fff;pointer-events:none}
-.comparing #wipe{display:block;position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
-#wipe:focus-visible~#edge{width:6px;margin-left:-3px}
-.comparing .tag{display:block;position:absolute;top:12px;padding:5px 9px;border-radius:6px;background:#15110dcc;pointer-events:none}
-#live{left:12px}#blender{right:12px}
 #bottom{position:absolute;left:16px;right:16px;bottom:16px;display:flex;gap:12px;align-items:center;pointer-events:none}
 #bottom>*{pointer-events:auto}
 button{font:inherit;color:inherit;background:#15110dd9;border:1px solid #f6efe440;border-radius:8px;padding:9px 13px;min-height:40px;cursor:pointer}
 button:hover{background:#2c241c}
 button:focus-visible{outline:2px solid #f0b56a;outline-offset:2px}
-#hint{padding:9px 13px;border-radius:8px;background:#15110dd9;transition:opacity .4s}
-#hint.gone,.comparing #hint{opacity:0;pointer-events:none}
+#places{position:absolute;left:12px;right:16px;top:var(--bar,16px);display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}#places button{pointer-events:auto;min-height:34px;padding:6px 11px}body:not(.ready) #places{visibility:hidden}#view:focus{outline:none}
 #rate{margin-left:auto;min-width:62px;text-align:right;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000}
 #pad{display:none;gap:6px}
-@media (pointer:coarse){#pad{display:flex}#hint{position:absolute;bottom:calc(100% + 10px);left:0}.comparing #pad{display:none}#pad button{width:44px;padding:0;touch-action:none}}
+@media (pointer:coarse){#pad{display:flex}#pad button{width:44px;padding:0;touch-action:none}}
 #loading{position:absolute;inset:0;display:grid;place-content:center;gap:12px;text-align:center;transition:opacity .5s;pointer-events:none}
 .ready #loading{opacity:0}
 #track{width:220px;height:3px;background:#f6efe426;margin:auto}#bar{height:100%;background:#f0b56a;transform:scaleX(0);transform-origin:left;transition:transform .2s}
 body:not(.ready) #bottom{visibility:hidden}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+#zoom{display:flex;gap:8px;align-items:center;padding:4px 6px 4px 12px;border-radius:8px;background:#15110dd9}#zoom span{position:relative;display:block;width:110px;height:24px}#zoom input{width:100%;height:24px;margin:0;accent-color:#f0b56a}
+#zoom i{position:absolute;top:-2px;width:2px;height:7px;margin-left:-1px;background:#f0b56a;left:calc(8px + (100% - 16px)*.2693);pointer-events:none}#zoom button{min-height:30px;min-width:70px;padding:3px 9px}#zoom button:disabled{opacity:.6;cursor:default}
+@media(pointer:coarse){#zoom{display:none}}.bare :is(#places,#bottom){display:none}
+#hint{position:relative}#hint summary{display:grid;place-items:center;width:40px;height:40px;border:1px solid #f6efe440;border-radius:50%;background:#15110dd9;font-weight:650;cursor:pointer;list-style:none}#hint summary::-webkit-details-marker{display:none}#hint[open] summary,#hint summary:hover{background:#f0b56a;color:#15110d}
+#hint dl{position:absolute;right:0;bottom:50px;width:290px;max-width:calc(100vw - 32px);margin:0;padding:13px 15px;border:1px solid #f6efe430;border-radius:12px;background:#15110df2;display:grid;grid-template-columns:auto 1fr;gap:7px 12px}#hint dt{font-weight:600}#hint dd{margin:0;opacity:.8}.coarse{display:none}@media(pointer:coarse){.fine{display:none}.coarse{display:block}}
 </style>
 <div id="stage">
-  <canvas id="view" aria-label="The boardroom in 3D"></canvas>
-  <img id="still" alt="The same view rendered in Blender">
-  <input id="wipe" type="range" min="0" max="100" value="50" aria-label="Move the divider between real time and Blender">
-  <div id="edge"></div>
-  <span class="tag" id="live">Real time</span><span class="tag" id="blender">Blender render</span>
+  <canvas id="view" aria-label="The office in 3D" tabindex="-1"></canvas>
 </div>
-<div id="loading"><span id="status" role="status">Loading the boardroom</span><div id="track"><div id="bar"></div></div></div>
+<div id="loading"><span id="status" role="status">Loading the office</span><div id="track"><div id="bar"></div></div></div>
+<div id="places" role="group" aria-label="Go to"></div>
 <div id="bottom">
-  <button id="compare">Compare with the Blender render</button>
   <div id="pad"><button data-go="f" aria-label="Walk forward">↑</button><button data-go="b" aria-label="Walk back">↓</button></div>
-  <span id="hint">Boardroom only. Drag to look, W A S D to walk, Q and E to raise and lower, Shift to crouch.</span>
-  <script>if(matchMedia('(pointer:coarse)').matches)document.getElementById('hint').textContent='Boardroom only. Tap the floor to walk, drag to look around.'</script>
+  <div id="zoom"><label for="lens">Zoom</label><span><input id="lens" type="range" min="-0.737" max="2" step="0.01" value="0"><i></i></span><button id="normal" disabled>Normal</button></div>
   <span id="rate"></span>
+  <details id="hint"><summary aria-label="Tips" title="Tips (?)">?</summary><dl><dt>Drag</dt><dd>Look around</dd><dt class="fine">WASD or arrows</dt><dd class="fine">Walk</dd><dt class="fine">Double-click</dt><dd class="fine">Go there</dd><dt class="fine">Q and E</dt><dd class="fine">Raise and lower</dd><dt class="fine">Scroll</dt><dd class="fine">Zoom</dd><dt class="fine">F</dt><dd class="fine">Hide the controls</dd><dt class="coarse">Tap the floor</dt><dd class="coarse">Go there</dd></dl></details>
 </div>
-<script type="module" src="viewer.js"></script>
+<script type="module" src="viewer.js?v=cf625d490b"></script>
 </html>

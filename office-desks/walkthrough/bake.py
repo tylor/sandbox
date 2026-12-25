@@ -19,7 +19,10 @@ parser.add_argument("out", type=Path)
 parser.add_argument("--samples", type=int, default=256)
 parser.add_argument("--light", type=int, default=2048)
 parser.add_argument("--only", default="")
+parser.add_argument("--draft", action="store_true", help="1024 px sheets and 12 samples, to check everything lines up")
 args = parser.parse_args(sys.argv[sys.argv.index("--")+1:])
+if args.draft:
+    args.samples, args.light = 12, 512
 args.out.mkdir(parents=True, exist_ok=True)
 scene = bpy.context.scene
 
@@ -137,7 +140,9 @@ wanted = [w for w in args.only.split(",") if w]
 for obj in [o for o in scene.objects if o.get("bake")]:
     if wanted and obj.name not in wanted:
         continue
-    size = obj["bake"]
+    if (args.out/f"{obj.name}-rough.png").exists():        # finished in an earlier run
+        continue
+    size = min(obj["bake"], 1024) if args.draft else obj["bake"]
     bpy.ops.object.select_all(action="DESELECT")
     obj.select_set(True)
     bpy.context.view_layer.objects.active = obj
@@ -162,9 +167,52 @@ for obj in [o for o in scene.objects if o.get("bake")]:
     lum = full @ np.array([.2126, .7152, .0722], np.float32)
     print("RANGE", obj.name, [round(float(v), 3) for v in np.percentile(lum[lum > 0], (1, 25, 50, 75, 99, 99.9))], flush=True)
 
+# Leaves keep their own picture and cut-out shape, so only the light is baked, one
+# value per corner. Corners in the clear part of the picture borrow from their neighbours.
+for obj in [o for o in scene.objects if o.name.startswith("cutout-")]:
+    if wanted and "cutout" not in wanted or (args.out/f"{obj.name}.npy").exists():
+        continue
+    bpy.ops.object.select_all(action="DESELECT")
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+    mesh = obj.data
+    layer = mesh.color_attributes.new("Baked", "FLOAT_COLOR", "CORNER")
+    mesh.color_attributes.active_color = layer
+    scene.cycles.samples = args.samples
+    bpy.ops.object.bake(type="DIFFUSE", target="VERTEX_COLORS", pass_filter={"DIRECT", "INDIRECT"})
+    raw = np.empty(len(layer.data)*4, np.float32)
+    layer.data.foreach_get("color", raw)
+    raw = raw.reshape(-1, 4)[:, :3]
+    corner = np.empty(len(mesh.loops), np.int32)
+    mesh.loops.foreach_get("vertex_index", corner)
+    edges = np.empty(len(mesh.edges)*2, np.int32)
+    mesh.edges.foreach_get("vertices", edges)
+    a, b = edges.reshape(-1, 2).T
+    good = raw.max(-1) > .002
+    total, count = np.zeros((len(mesh.vertices), 3)), np.zeros(len(mesh.vertices))
+    np.add.at(total, corner[good], raw[good])
+    np.add.at(count, corner[good], 1)
+    light = total/np.maximum(count, 1)[:, None]
+    known = count > 0
+    found = known.mean()
+    for _ in range(40):
+        total, count = np.zeros_like(light), np.zeros(len(light))
+        for p, q in ((a, b), (b, a)):
+            np.add.at(total, p[known[q]], light[q[known[q]]])
+            np.add.at(count, p[known[q]], 1)
+        new = ~known & (count > 0)
+        if not new.any():
+            break
+        light[new] = total[new]/count[new][:, None]
+        known |= new
+    light[~known] = np.median(light[known], axis=0)
+    np.save(args.out/f"{obj.name}.npy", light.astype(np.float32))
+    print("BAKED", obj.name, f"{found:.0%} of corners lit directly, median {np.median(light, axis=0).round(3)}", flush=True)
+
 # Thin lines have too few pixels for a texture, so they take one colour per corner.
-obj = scene.objects.get("strokes")
-if obj and (not wanted or "strokes" in wanted):
+for obj in [o for o in scene.objects if o.name.startswith("strokes-")]:
+    if wanted and "strokes" not in wanted or not len(obj.data.polygons):
+        continue
     bpy.ops.object.select_all(action="DESELECT")
     obj.select_set(True)
     bpy.context.view_layer.objects.active = obj
@@ -175,5 +223,5 @@ if obj and (not wanted or "strokes" in wanted):
                         pass_filter={"DIRECT", "INDIRECT", "DIFFUSE", "TRANSMISSION", "EMIT"})
     colours = np.empty(len(layer.data)*4, np.float32)
     layer.data.foreach_get("color", colours)
-    np.save(args.out/"strokes.npy", colours.reshape(-1, 4)[:, :3])
-    print("BAKED strokes", colours.reshape(-1, 4)[:, :3].max(), flush=True)
+    np.save(args.out/f"{obj.name}.npy", colours.reshape(-1, 4)[:, :3])
+    print("BAKED", obj.name, colours.reshape(-1, 4)[:, :3].max(), flush=True)

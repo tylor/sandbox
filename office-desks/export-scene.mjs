@@ -15,7 +15,7 @@ import {fileURLToPath, pathToFileURL} from 'node:url'
 import {parseArgs} from 'node:util'
 
 const {values:args}=parseArgs({options:{
-  layout:{type:'string'}, views:{type:'string',default:'hall'}, out:{type:'string',default:'renders/scenes'},
+  layout:{type:'string'}, walk:{type:'string'}, views:{type:'string',default:'hall'}, out:{type:'string',default:'renders/scenes'},
   json:{type:'string'}, plan:{type:'boolean'}
 }})
 const chromePath=process.env.CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
@@ -94,13 +94,12 @@ try {
     await save(`${slug}-${view}.glb`,await evaluate('officePlannerAPI.export3D'+call))
     await save(`${slug}-${view}.png`,(await evaluate('officePlannerAPI.png'+call)).split(',')[1])
   }
+  if(args.walk){
+    await writeFile(args.walk,JSON.stringify(await evaluate(`officePlannerAPI.walkMap(${JSON.stringify(layout)})`)))
+    console.log(args.walk)
+  }
   if(args.plan){
-    await evaluate(`(()=>{
-      const select=document.getElementById('layoutSelect')
-      select.value=officePlannerAPI.layouts.indexOf(${JSON.stringify(layout)})
-      select.onchange({target:select})
-      document.getElementById('flat').click()
-    })()`)
+    await evaluate(`officePlannerAPI.choose(${JSON.stringify(layout)});document.getElementById('flat').click()`)
     await screenshot(slug+'-plan.png')
     await evaluate(`document.getElementById('spatial').click();document.getElementById('iso').click()`)
     await screenshot(slug+'-overview.png')

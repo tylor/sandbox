@@ -1,4 +1,4 @@
-"""List what can be seen from inside the boardroom, with GPU object-ID panoramas.
+"""List what can be seen from anywhere you can walk, with GPU object-ID panoramas.
 
     blender -b scene.blend --python visible.py -- seen.json
 """
@@ -17,8 +17,9 @@ import numpy as np
 
 out = Path(sys.argv[sys.argv.index("--")+1])
 scene = bpy.context.scene
-eyes = [Vector((x, y, 1.55)) for x in (6.0, 6.6, 7.4, 8.2, 9.0, 9.7) for y in (-2.95, -.55, -.2)]
-eyes += [Vector((x, y, 1.55)) for x in (6.1, 9.95) for y in (-1.2, -1.8, -2.4)] + [Vector((6.1, y, 1.0)) for y in (-1.2, -1.8, -2.4)]
+sys.path.insert(0, str(Path(__file__).parent))
+import zones
+eyes = zones.eyes()
 CLEAR = re.compile(r"(Street glass|Shop glass|Water glass|Water|Window decals|Door decals|Material_9)(\.\d+)?$")
 hits, objects = Counter(), [o for o in scene.objects if o.type in ("MESH", "CURVE") and not o.hide_render]
 for i, o in enumerate(objects):
