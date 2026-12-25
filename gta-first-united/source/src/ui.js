@@ -19,12 +19,12 @@ export const stars = (n, neu) => $('stars').innerHTML = [1, 2, 3, 4, 5].map(i =>
 const cv = document.querySelector('#map canvas'), g = cv.getContext('2d'), cache = {};
 function floorCanvas(L) { const G = gridOf(L); if (cache[L]) return cache[L]; const c = document.createElement('canvas'); c.width = G.w; c.height = G.h; const q = c.getContext('2d'), im = q.createImageData(G.w, G.h); for (let i = 0; i < G.g.length; i++) if (G.g[i] === 1 || G.g[i] === 2 && [1, 2, -1, -2, G.w, 2 * G.w, -G.w, -2 * G.w].some(k => G.g[i + k] === 0)) im.data.set([238, 228, 214, 255], i * 4); q.putImageData(im, 0, 0); return cache[L] = c; }
 export const resetMap = () => { for (const k in cache) delete cache[k]; };
-export function drawMap({ x, z, yaw, L, inn, target, tL, path, drive }) {
+export function drawMap({ x, z, yaw, L, inn, target, tL, path, drive, june }) {
   const G = gridOf(1), s = drive ? 2.6 : L === 6 ? 24 : inn ? 12.5 : 6.5, W = cv.width, H = cv.height; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = inn ? '#2a2433' : '#3a3540'; g.fillRect(0, 0, W, H); g.translate(W / 2, H * .62); g.rotate(yaw); g.scale(s, s); g.translate(-x, -z);
   if (!inn) { g.fillStyle = '#6f6877'; g.fillRect(-330, ROAD.zN, 530, 16); for (const c of [GORE, MAIN]) g.fillRect(c.x0, -220, c.x1 - c.x0, 340); g.fillStyle = '#5a4a72'; g.beginPath(); [[2, -35.7], [6, -36], [15, -35.5], [15.3, -36.7], [38.4, -36.7], [38.4, 0], [7, 0], [7.8, -8.5], [5, -8.5]].forEach(p => g.lineTo(...p)); g.fill(); }
   if (!drive) { g.imageSmoothingEnabled = false; g.drawImage(floorCanvas(L), G.ox, G.oz, G.w * G.res, G.h * G.res); }
   if (path?.length > 1) { g.strokeStyle = '#F4B233'; g.lineWidth = 7 / s; g.lineJoin = g.lineCap = 'round'; g.beginPath(); path.forEach(p => g.lineTo(p[0], p[1])); g.stroke(); }
   const inv = g.getTransform(); g.setTransform(1, 0, 0, 1, 0, 0); const mark = (X, Z, c, r, t) => { const p = inv.transformPoint({ x: X, y: Z }); const m = 18, px = Math.max(m, Math.min(W - m, p.x)), py = Math.max(m, Math.min(H - m, p.y)); g.fillStyle = c; g.strokeStyle = '#000'; g.lineWidth = 3; g.beginPath(); g.arc(px, py, r, 0, 7); g.fill(); g.stroke(); if (t) { g.fillStyle = '#111'; g.font = '700 18px Davis'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, px, py + 1); } };
-  if (target) mark(target.x, target.z, '#F4B233', tL && tL !== L ? 15 : 11, tL && tL !== L ? (tL > L ? '▲' : '▼') : '');
+  if (june) mark(june.x, june.z, '#7fe0d0', 13, 'J'); if (target) mark(target.x, target.z, '#F4B233', tL && tL !== L ? 15 : 11, tL && tL !== L ? (tL > L ? '▲' : '▼') : '');
   g.translate(W / 2, H * .62); g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -15); g.lineTo(10, 11); g.lineTo(0, 5); g.lineTo(-10, 11); g.closePath(); g.fill(); g.stroke();
 }

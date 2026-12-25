@@ -94,3 +94,4 @@ body:not(.touch) #touch #tBrake{right:calc(var(--r) + 262px);bottom:var(--b);wid
 @media(orientation:landscape){.touch #toast{top:56%}}
 
 #touch #tDone{display:none;right:var(--r);top:calc(var(--t) + 80px);min-height:40px;font-size:15px;padding:.19em 14px 0}.done #touch #tDone{display:block}.touch #touch #tDone{top:calc(var(--t) + 54px)}#pass .left{margin-top:18px;font-size:18px;font-weight:700;color:#ffe08a}#pass .left+.row{margin-top:10px}.touch #pass .left{margin-top:12px;font-size:16px}
+#pass .left small{display:block;font-size:15px;font-weight:500;color:#fff;opacity:.9;margin-top:4px}

@@ -45,9 +45,13 @@ export async function loadBuilding(scene, onProgress, lite = false) {
     for (const p of d.parts) { const piv = new THREE.Group(); piv.position.set(p.piv[0], 0, p.piv[1]);
       for (const [k, mat] of [['solid', M.solid], ['glass', M.glass]]) if (p[k].n) { const g = make(p[k]); g.translate(-p.piv[0], 0, -p.piv[1]); const o = new THREE.Mesh(g, mat); o.castShadow = k === 'solid' && !lite; o.receiveShadow = true; piv.add(o); }
       root.add(piv); e.parts.push({ piv, sgn: p.sgn }); }
+    // The dining hall door is three glass panels, and the export cut the middle one in half. Two whole leaves instead.
+    if (d.level === 1 && Math.abs(d.c[0] - 7.85) < .1) e.parts.forEach(({ piv }, i) => { piv.clear(); const s = Math.sign(d.c[0] - d.parts[i].piv[0]), w = d.w / 2 - .02, fr = std({ color: 0xe9e4da, roughness: .5 }), B = (a, h, t, x, y, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(a, h, t), m); o.position.set(s * x, y, 0); o.castShadow = m === fr && !lite; o.receiveShadow = m === fr; piv.add(o); }; B(w - .1, 2, .012, w / 2, 1.06, M.glass); for (const y of [.04, 2.1]) B(w, .07, .045, w / 2, y, fr); for (const x of [.03, w - .03]) B(.06, 2.13, .045, x, 1.065, fr); B(.03, .4, .11, w - .13, 1.05, std({ color: 0x2a2a2e })); });
     const p0 = d.parts[0].piv, p1 = d.parts[1]?.piv || [d.c[0], d.c[2]], sx = d.hi[0] - d.lo[0], sz = d.hi[2] - d.lo[2]; let ux = p1[0] - p0[0], uz = p1[1] - p0[1]; if (sz < sx * .4) { ux = 1; uz = 0; } else if (sx < sz * .4) { ux = 0; uz = 1; } const ul = Math.hypot(ux, uz) || 1; e.ux = ux / ul; e.uz = uz / ul;
     doors.push(e);
   }
+  // The fixed glass beside the inner entrance door. export_level.py leaves it out, so it's rebuilt here from the model's own measurements.
+  { const B = (w, h, t, x, y, z, m, rz = 0) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, t), m); o.position.set(x, y, z); o.rotation.set(0, .15, rz); o.castShadow = m !== M.glass; o.receiveShadow = m !== M.glass; root.add(o); }, f = std({ color: 0xe9e4da }); B(.7, 1.31, .02, 3.2, .715, -31.215, M.glass); B(.66, 1.59, .02, 3.23, 2.225, -31.22, M.glass); B(.6, 2.96, .02, 3.91, 1.54, -31.32, M.glass); B(1.44, .06, .13, 3.53, .03, -31.265, f); B(.72, .06, .13, 3.21, 1.4, -31.22, f); for (const [x, z] of [[3.59, -31.285], [4.23, -31.36]]) B(.07, 2.4, .13, x, 1.24, z, f); B(.07, .74, .13, 2.905, 2.09, -31.2, f, -.26); for (let x = 2.8; x < 4.28; x += .1) setBox(1, x, -31.2 - (x - 2.9) * .15, x, -31.2 - (x - 2.9) * .15); }
   await brickBox(root); await housePosts(root); featureWalls(root); return { root, M, hdr };
 }
 const loader = new THREE.TextureLoader(); const tex = async (u) => { const t = await loader.loadAsync(u); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 16; return t; };
@@ -71,7 +75,7 @@ async function housePosts(root) { // photographs of the real posts, gently curve
     const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: t, alphaTest: .5, roughness: .75 })); const x = 10.75 - i * 1.7, z = -37.15 + (i - 1) * .17; m.rotation.y = Math.PI + .1; m.position.set(x, .6 + h / 2, z + .3); m.castShadow = true; root.add(m);
     const back = new THREE.Mesh(new THREE.CylinderGeometry(ww * .3, ww * .32, h * .93, 12), cedar); back.position.set(x, .6 + h * .47, z + .2); back.castShadow = true; root.add(back); }));
 }
-export function sign(root, text, x, y, z, ry, h = .3, o = {}) { const { tex: t, aspect } = label(text, o); const m = new THREE.Mesh(new THREE.PlaneGeometry(h * aspect, h), new THREE.MeshStandardMaterial({ map: t, transparent: !o.bg, roughness: .7, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: o.glow ?? .25 })); m.position.set(x, y, z); m.rotation.y = ry; root.add(m); return m; }
+export function sign(root, text, x, y, z, ry, h = .3, o = {}) { const { tex: t, aspect } = label(text, o); const m = new THREE.Mesh(new THREE.PlaneGeometry(h * aspect, h), new THREE.MeshStandardMaterial({ map: t, transparent: !o.bg, depthWrite: !!o.bg, roughness: .7, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: o.glow ?? .25 })); m.position.set(x, y, z); m.rotation.y = ry; root.add(m); return m; }
 function featureWalls(root) { // paint colours matched to the July 2026 photos
   const P = (w, h, c, x, y, z, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ color: c, roughness: .8 })); m.position.set(x, y, z); m.rotation.y = ry; m.receiveShadow = true; root.add(m); };
   const Y = 0xf0a818, LIME = 0xa9b81c, PUR = 0x4d2c5e, GRN = 0x1f4632;
