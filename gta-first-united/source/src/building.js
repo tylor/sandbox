@@ -1,5 +1,5 @@
 // Loads the exported IFC model of 320 East Hastings, plus doors, collision grids, stairs.
-import * as THREE from 'three';
+import * as THREE from 'three'; import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { wood, slats, paver, noise, label } from './tex.js';
 export const LV = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
 const grids = {}; let G; const doors = [];
@@ -40,16 +40,21 @@ export async function loadBuilding(scene, onProgress, lite = false) {
     if (m.mat === 'slabdn') { put(make(m, 2), L === 2 || L === 3 ? M.slat : M.white); continue; }
     put(make(m), M.solid);
   }
+  // The model glues each door to its frame. Pieces that reach the edge of the opening are frame and stay put; the leaf inside them is what swings.
+  const frames = [], stuck = []; const unframe = (g, d) => { const p = g.attributes.position.array, n = p.length / 9, par = [...Array(n).keys()], find = i => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; }, seen = new Map(), ax = d.hi[0] - d.lo[0] > d.hi[2] - d.lo[2] ? 0 : 2; for (let i = 0; i < n * 3; i++) { const q = g.attributes.color.array, k = `${p[i * 3].toFixed(3)},${p[i * 3 + 1].toFixed(3)},${p[i * 3 + 2].toFixed(3)},${q[i * 3]},${q[i * 3 + 1]},${q[i * 3 + 2]}`, t = i / 3 | 0; if (seen.has(k)) par[find(t)] = find(seen.get(k)); else seen.set(k, t); }
+    const C = new Map(); for (let i = 0; i < n * 3; i++) { const r = find(i / 3 | 0); let b = C.get(r); if (!b) C.set(r, b = [9e9, -9e9, 9e9, -9e9]); const a = p[i * 3 + ax], y = p[i * 3 + 1]; b[0] = Math.min(b[0], a); b[1] = Math.max(b[1], a); b[2] = Math.min(b[2], y); b[3] = Math.max(b[3], y); } const edge = b => b[0] < d.lo[ax] + .02 || b[1] > d.hi[ax] - .02 || b[3] > d.hi[1] - .02; if (![...C.values()].some(b => !edge(b) && b[1] - b[0] > .5 && b[3] - b[2] > 1.4)) { stuck.push([d.level, +d.c[0].toFixed(1), +d.c[2].toFixed(1), n]); return g; }
+    const A = [], B = []; for (let t = 0; t < n; t++) (edge(C.get(find(t))) ? A : B).push(t * 3, t * 3 + 1, t * 3 + 2); if (A.length) { const f = g.clone(); f.setIndex(A); frames.push(f.toNonIndexed()); } const l = g.clone(); l.setIndex(B); return l.toNonIndexed(); };
   for (const d of hdr.doors) {
     const e = { ...d, parts: [], a: 0 };
     for (const p of d.parts) { const piv = new THREE.Group(); piv.position.set(p.piv[0], 0, p.piv[1]);
-      for (const [k, mat] of [['solid', M.solid], ['glass', M.glass]]) if (p[k].n) { const g = make(p[k]); g.translate(-p.piv[0], 0, -p.piv[1]); const o = new THREE.Mesh(g, mat); o.castShadow = k === 'solid' && !lite; o.receiveShadow = true; piv.add(o); }
-      root.add(piv); e.parts.push({ piv, sgn: p.sgn }); }
+      for (const [k, mat] of [['solid', M.solid], ['glass', M.glass]]) if (p[k].n) { let g = make(p[k]); if (k === 'solid') g = unframe(g, d); g.translate(-p.piv[0], 0, -p.piv[1]); const o = new THREE.Mesh(g, mat); o.castShadow = k === 'solid' && !lite; o.receiveShadow = true; piv.add(o); }
+      root.add(piv); { const ux = d.c[0] - p.piv[0], uz = d.c[2] - p.piv[1], l = Math.hypot(ux, uz) || 1; e.parts.push({ piv, sgn: p.sgn, ux: ux / l, uz: uz / l, len: d.parts.length > 1 ? d.w / 2 : d.w }); } }
     // The dining hall door is three glass panels, and the export cut the middle one in half. Two whole leaves instead.
     if (d.level === 1 && Math.abs(d.c[0] - 7.85) < .1) e.parts.forEach(({ piv }, i) => { piv.clear(); const s = Math.sign(d.c[0] - d.parts[i].piv[0]), w = d.w / 2 - .02, fr = std({ color: 0xe9e4da, roughness: .5 }), B = (a, h, t, x, y, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(a, h, t), m); o.position.set(s * x, y, 0); o.castShadow = m === fr && !lite; o.receiveShadow = m === fr; piv.add(o); }; B(w - .1, 2, .012, w / 2, 1.06, M.glass); for (const y of [.04, 2.1]) B(w, .07, .045, w / 2, y, fr); for (const x of [.03, w - .03]) B(.06, 2.13, .045, x, 1.065, fr); B(.03, .4, .11, w - .13, 1.05, std({ color: 0x2a2a2e })); });
     const p0 = d.parts[0].piv, p1 = d.parts[1]?.piv || [d.c[0], d.c[2]], sx = d.hi[0] - d.lo[0], sz = d.hi[2] - d.lo[2]; let ux = p1[0] - p0[0], uz = p1[1] - p0[1]; if (sz < sx * .4) { ux = 1; uz = 0; } else if (sx < sz * .4) { ux = 0; uz = 1; } const ul = Math.hypot(ux, uz) || 1; e.ux = ux / ul; e.uz = uz / ul;
     doors.push(e);
   }
+  if (frames.length) put(mergeGeometries(frames), M.solid); if (location.search.includes('manual')) window.STUCK = stuck;
   // The fixed glass beside the inner entrance door. export_level.py leaves it out, so it's rebuilt here from the model's own measurements.
   { const B = (w, h, t, x, y, z, m, rz = 0) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, t), m); o.position.set(x, y, z); o.rotation.set(0, .15, rz); o.castShadow = m !== M.glass; o.receiveShadow = m !== M.glass; root.add(o); }, f = std({ color: 0xe9e4da }); B(.7, 1.31, .02, 3.2, .715, -31.215, M.glass); B(.66, 1.59, .02, 3.23, 2.225, -31.22, M.glass); B(.6, 2.96, .02, 3.91, 1.54, -31.32, M.glass); B(1.44, .06, .13, 3.53, .03, -31.265, f); B(.72, .06, .13, 3.21, 1.4, -31.22, f); for (const [x, z] of [[3.59, -31.285], [4.23, -31.36]]) B(.07, 2.4, .13, x, 1.24, z, f); B(.07, .74, .13, 2.905, 2.09, -31.2, f, -.26); for (let x = 2.8; x < 4.28; x += .1) setBox(1, x, -31.2 - (x - 2.9) * .15, x, -31.2 - (x - 2.9) * .15); }
   await brickBox(root); await housePosts(root); featureWalls(root); return { root, M, hdr };
@@ -76,6 +81,12 @@ async function housePosts(root) { // photographs of the real posts, gently curve
     const back = new THREE.Mesh(new THREE.CylinderGeometry(ww * .3, ww * .32, h * .93, 12), cedar); back.position.set(x, .6 + h * .47, z + .2); back.castShadow = true; root.add(back); }));
 }
 export function sign(root, text, x, y, z, ry, h = .3, o = {}) { const { tex: t, aspect } = label(text, o); const m = new THREE.Mesh(new THREE.PlaneGeometry(h * aspect, h), new THREE.MeshStandardMaterial({ map: t, transparent: !o.bg, depthWrite: !!o.bg, roughness: .7, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: o.glow ?? .25 })); m.position.set(x, y, z); m.rotation.y = ry; root.add(m); return m; }
+// Wayfinding: one look for all of it. Dark board, white text, amber arrow. rows: [[arrow, text], ...]; faces ry, blank on the back.
+export function board(root, x, y, z, ry, rows, { h = .2, both = false, min = 0 } = {}) {
+  const c = document.createElement('canvas'), g = c.getContext('2d'), RH = 100, f = '700 62px Davis, Arial'; g.font = f; const w = Math.max(min, ...rows.map(([a, t]) => g.measureText(t).width + (a ? 100 : 0))) + 90; c.width = w; c.height = rows.length * RH + 36; g.fillStyle = '#2D2A26'; g.fillRect(0, 0, w, c.height); g.fillStyle = '#F4B233'; g.fillRect(0, 0, w, 10); g.textBaseline = 'middle';
+  rows.forEach(([a, t], i) => { const Y = 26 + RH * (i + .5), right = a === '→'; g.font = f; g.fillStyle = '#fff'; g.textAlign = right ? 'right' : 'left'; g.fillText(t, right ? w - 140 : a ? 140 : 45, Y + 6); if (!a) return; g.save(); g.translate(right ? w - 78 : 78, Y); g.rotate({ '→': 0, '←': Math.PI, '↑': -Math.PI / 2, '↕': -Math.PI / 2 }[a]); g.strokeStyle = '#F4B233'; g.lineWidth = 11; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(-28, 0); g.lineTo(28, 0); g.moveTo(8, -20); g.lineTo(28, 0); g.lineTo(8, 20); if (a === '↕') { g.moveTo(-8, -20); g.lineTo(-28, 0); g.lineTo(-8, 20); } g.stroke(); g.restore(); });
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const H = h * c.height / RH, W = H * w / c.height, o = new THREE.Group(), dk = new THREE.MeshStandardMaterial({ color: 0x2d2a26, roughness: .7 }), fm = new THREE.MeshStandardMaterial({ map: t, roughness: .7, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .35 }); const b = new THREE.Mesh(new THREE.BoxGeometry(W + .03, H + .03, .035), dk); b.castShadow = true; o.add(b); for (const s of both ? [1, -1] : [1]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(W, H), fm); p.position.z = s * .0195; if (s < 0) p.rotation.y = Math.PI; o.add(p); } o.position.set(x, y, z); o.rotation.y = ry; root.add(o); return o;
+}
 function featureWalls(root) { // paint colours matched to the July 2026 photos
   const P = (w, h, c, x, y, z, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ color: c, roughness: .8 })); m.position.set(x, y, z); m.rotation.y = ry; m.receiveShadow = true; root.add(m); };
   const Y = 0xf0a818, LIME = 0xa9b81c, PUR = 0x4d2c5e, GRN = 0x1f4632;
@@ -111,9 +122,18 @@ const crosses = (d, x0, z0, x1, z1) => { const cx = d.c[0], cz = d.c[2], a = (x0
 export function updateDoors(dt, p, route, cam) {
   const segs = [], foot = p.mode === 'foot' && !p.inS; if (foot && route?.length > 1) { let k = 0, bd = 1e9; route.forEach((r, i) => { const q = Math.hypot(r[0] - p.x, r[1] - p.z); if (q < bd) { bd = q; k = i; } }); let x = p.x, z = p.z, len = 0; if (bd < 1.5) for (let i = k + 1; i < route.length && len < 2.6; i++) { const [a, b] = route[i]; segs.push([x, z, a, b]); len += Math.hypot(a - x, b - z); x = a; z = b; } }
   const push = foot && p.v > .5 ? [p.x, p.z, p.x + p.dx * 1.6, p.z + p.dz * 1.6] : null;
-  for (const d of doors) { const near = Math.abs(p.y - LV[d.level]) < 1.2 ? Math.hypot(p.x - d.c[0], p.z - d.c[2]) : 99; let t = 0;
+  for (const d of doors) { const near = Math.abs(p.y - LV[d.level]) < 1.2 ? Math.hypot(p.x - d.c[0], p.z - d.c[2]) : 99; let t = d.prop ? 1 : 0;
     if (near < 4.5) { if (segs.some(s => crosses(d, ...s) >= 0)) t = 1; else if (push && crosses(d, ...push) >= 0) { const q = crosses(d, ...push) * 1.6 + .45; if (!solid(d.level, p.x + p.dx * q, p.z + p.dz * q, .15)) t = 1; } else if (d.a > 0 && (near < 1.25 || crosses(d, p.x, p.z, cam.x, cam.z) >= 0)) t = 1; }
-    if (d.a !== t) { d.a += Math.sign(t - d.a) * Math.min(Math.abs(t - d.a), dt * 3.8); const e = d.a * d.a * (3 - 2 * d.a); d.parts.forEach(p => p.piv.rotation.y = p.sgn * e * 1.45); } } }
+    if (d.a !== t) { if (!d.a) swingFrom(d, p.x, p.z); d.a += Math.sign(t - d.a) * Math.min(Math.abs(t - d.a), dt * 3.8); pose(d); }
+    if (d.a > 0 && near < 7) for (const q of d.parts) { const [ex, ez] = tip(q), px = q.piv.position.x, pz = q.piv.position.z, hit = segD(p.x, p.z, px, pz, ex, ez) < .34 || p.carry && segD(p.x + Math.sin(p.yaw) * .45, p.z + Math.cos(p.yaw) * .45, px, pz, ex, ez) < .42 || cut2(p.x, p.z, cam.x, cam.z, px, pz, ex, ez) || segD(cam.x, cam.z, px, pz, ex, ez) < .3; q.hid = hit ? .25 : (q.hid || 0) - dt; q.piv.children.forEach(o => o.visible = !(q.hid > 0)); } else if (d.a > 0) d.parts.forEach(q => q.piv.children.forEach(o => o.visible = true)); } }
+// Doors swing away from whoever opens them. A leaf that would end up in you, your box or the camera steps out of the picture until you're clear.
+const pose = d => { const e = d.a * d.a * (3 - 2 * d.a); d.parts.forEach(p => p.piv.rotation.y = (p.dir || p.sgn) * e * 1.45); };
+const swingFrom = (d, x, z) => d.parts.forEach(q => { const s = q.uz * (x - d.c[0]) - q.ux * (z - d.c[2]); q.dir = s > 0 ? -1 : 1; });
+const tip = q => { const a = q.piv.rotation.y, c = Math.cos(a), s = Math.sin(a); return [q.piv.position.x + (q.ux * c + q.uz * s) * q.len, q.piv.position.z + (-q.ux * s + q.uz * c) * q.len]; };
+const segD = (x, z, a, b, c, d) => { const u = c - a, v = d - b, t = Math.max(0, Math.min(1, ((x - a) * u + (z - b) * v) / (u * u + v * v || 1))); return Math.hypot(a + u * t - x, b + v * t - z); };
+const cut2 = (ax, az, bx, bz, cx, cz, dx, dz) => { const o = (a, b, c, d, e, f) => (c - a) * (f - b) - (d - b) * (e - a); return o(ax, az, bx, bz, cx, cz) * o(ax, az, bx, bz, dx, dz) < 0 && o(cx, cz, dx, dz, ax, az) * o(cx, cz, dx, dz, bx, bz) < 0; };
+// propped open for good, swung away from (fx, fz)
+export function propDoor(L, x, z, fx, fz) { const d = doors.find(d => d.level === L && Math.hypot(d.c[0] - x, d.c[2] - z) < .3); if (!d) return; d.prop = true; d.a = 1; swingFrom(d, fx, fz); pose(d); }
 export const doorHit = (y, x0, z0, x1, z1) => { let m = 1; for (const d of doors) if (d.a < .5 && Math.abs(y - LV[d.level]) < 1.2 && Math.hypot(x0 - d.c[0], z0 - d.c[2]) < 6) { const t = crosses(d, x0, z0, x1, z1); if (t >= 0 && t < m) m = t; } return m; };
 export const inDoorway = (L, x, z) => doors.some(d => d.level === L && Math.abs((x - d.c[0]) * d.ux + (z - d.c[2]) * d.uz) < d.w / 2 + .3 && Math.abs((x - d.c[0]) * -d.uz + (z - d.c[2]) * d.ux) < .16);
 export const doorState = () => doors.map(d => [d.level, d.c[0], d.c[2], d.a]);
