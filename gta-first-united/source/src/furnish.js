@@ -8,7 +8,7 @@ export function furnish(root) {
   for (const [x, z] of [[6.7, -19.7], [7.9, -16.2], [8.6, -12.6], [15.2, -19.8], [15.4, -11.6], [10.1, -17.9], [10.7, -14.2], [10.6, -10.8], [14.4, -15.6]]) table(1, x, z);
   for (const [x, z] of [[24.2, -34.6], [27.2, -33.2], [24, -31.8], [29.6, -35]]) table(1, x, z);
   for (const [x, z] of [[24, -34.8], [24.2, -31.6]]) table(2, x, z); for (const [x, z] of [[17.4, -19.6], [18.4, -15.6], [17.2, -12.4]]) table(2, x, z);
-  for (const [x, z] of [[8.5, -13], [10.4, -27], [8, -30.5], [8.4, -23], [30, -22], [34, -22.5]]) table(3, x, z); for (const [x, z] of [[26.6, -3.4 + .2], [30.4, -3.4]]) table(4, x, z - .5, 3, 0x7a4a2a);
+  for (const [x, z] of [[10.4, -27], [8, -30.5], [8.4, -23], [30, -22], [34, -22.5]]) table(3, x, z); for (const [x, z] of [[26.6, -3.4 + .2], [30.4, -3.4]]) table(4, x, z - .5, 3, 0x7a4a2a);
   const inst = (g, m, list, f) => { const o = new THREE.InstancedMesh(g, m, list.length), q = new THREE.Object3D(); list.forEach((e, i) => { q.position.set(0, 0, 0); q.rotation.set(0, 0, 0); f(q, e, i, o); q.updateMatrix(); o.setMatrixAt(i, q.matrix); }); o.castShadow = o.receiveShadow = true; o.frustumCulled = false; root.add(o); return o; };
   const wood = S(0x9a5f3a, { roughness: .45 }), steel = S(0xbfc4c8, { metalness: .8, roughness: .32 }), dark = S(0x2b2c30), white = S(0xeeeae2);
   inst(new THREE.CylinderGeometry(.6, .6, .04, 28), wood, tables, (q, [L, x, z]) => q.position.set(x, LV[L] + .74, z)); inst(new THREE.CylinderGeometry(.035, .035, .72, 8), steel, tables, (q, [L, x, z]) => q.position.set(x, LV[L] + .37, z)); inst(new THREE.CylinderGeometry(.3, .32, .03, 20), steel, tables, (q, [L, x, z]) => q.position.set(x, LV[L] + .02, z));

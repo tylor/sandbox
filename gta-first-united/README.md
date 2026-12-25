@@ -12,4 +12,5 @@ Edit only `source/`; the top-level `index.html` and `assets/` are build output. 
 
 - `source/src/data.js`: all dialogue, facts, floors and mission stops. `where: 'inferred'` marks room placements that need confirming with FIRST UNITED.
 - `source/src/main.js`: player, van, camera, mission logic. `building.js`: model, doors, stairs, collision. `furnish.js`: furniture and signs. `city.js`, `people.js`, `audio.js` (all synthesized), `ui.js`.
+- `home.js` (suite 1111 + June's tour), `roof.js` (walkable roof), `life.js` (people and things in the rooms). `tools/export_home.py` turns level 11 of the IFC into `home.*` + `grid6.png`. June and the room activities are invented; confirm the suite details with Lu'ma Native Housing Society.
 - `tools/geo_*.py` convert an IFC model (`IFC_PATH`) to cached meshes, `export_level.py` turns those into `source/public/assets/building.*` + collision grids, `make_textures.py` builds the brick weave (from drawing ASK-18-01) and house post cutouts.

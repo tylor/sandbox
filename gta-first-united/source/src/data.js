@@ -14,6 +14,7 @@ export const PLACES = [
   { id: 'deck', L: 4, box: [23, -8.2, 38, -2.6], name: 'Rooftop Deck', where: 'inferred', fact: 'For ceremonies, music and fresh air, with Indigenous landscaping. The seven floors above are homes for Indigenous people, run by Lu’ma Native Housing Society.' },
   { id: 'brick', L: 4, box: [33.6, -8.2, 38, -5], name: 'A Piece of the Old Place', where: 'site', fact: 'A brick from the 1965 FIRST UNITED building is set into a concrete planter up here, so a piece of it came along.' },
   { id: 'roof', L: 5, box: [6, -37, 36, -22.5], name: 'The Very Top', where: 'game only', fact: 'You just passed seven floors of homes, run by Lu’ma Native Housing Society. That’s the North Shore out there. We left the roof door unlocked for you, but only in the game.' },
+  { id: 'home', L: 6, box: [31.4, -27.6, 38, -18.3], name: 'A Home on Eleven', where: 'site + drawings', fact: 'An accessible one-bedroom here is a bit over 600 square feet. Of the 103 homes on levels 5 to 11, 54 are studios and 49 are one-bedrooms, all run by Lu’ma Native Housing Society.' },
 ];
 export const FLOORS = { 1: ['hub', 'cafe', 'dining'], 2: ['foot', 'showers', 'women', 'court'], 3: ['legal', 'multi'], 4: ['deck', 'brick'], 5: ['roof'] };
 const Y = 'YOU';
@@ -30,6 +31,16 @@ export const SCRIPT = {
   end: [['FOOT CARE LEAD', 'And that’s the job. One hundred and ninety-seven to go.'], [Y, 'I thought this was about socks.'], ['FOOT CARE LEAD', 'Socks get people to sit down. Then we get to know each other.'], [Y, 'Same time next week?'], ['FOOT CARE LEAD', 'Tuesday, nine to eleven, second floor. You know the way now.']],
 };
 // Foot Care guests: invented people. What they describe comes from the program page and the 2023 story “Sole Comfort” on firstunited.ca.
+// June's tour. June is made up. The suite is not: layout, 34-inch counter, open space under the sink, wall oven, curbless shower and seat are from the
+// architect's model of suite 1111; home counts, sizes, pets and the Gore entrance are from firstunited.ca. PLEASE CONFIRM with Lu'ma before sharing widely.
+Object.assign(SCRIPT, {
+  june: [['JUNE', 'You’re the sock person. Word travels fast in an elevator.'], [Y, 'Two hundred pairs.'], ['JUNE', 'I live upstairs, on eleven. Want to see something really well designed?'], [Y, 'Am I allowed up there?'], ['JUNE', 'It’s my place, and I’m inviting you. Come on, it’s two minutes.']],
+  home1: [['JUNE', 'Here we are. First thing: the door’s wide, and once I’m in, I can turn all the way around.'], ['JUNE', 'See the circles? A metre and a half across. The whole place was drawn around them.'], [Y, 'So the home fits you.'], ['JUNE', 'Most places, I’m the one doing the fitting.']],
+  home2: [['JUNE', 'The counter’s lower. Thirty-four inches. And there’s no cupboard under the sink, so I roll right in.'], ['JUNE', 'Oven’s in the wall, so nothing heavy or hot comes up off the floor.'], [Y, 'You do a lot of roasts?'], ['JUNE', 'I do a lot of leftovers. But I like having the option.']],
+  home3: [['JUNE', 'Look down at the doorway. What do you see?'], [Y, 'Nothing.'], ['JUNE', 'Exactly. No lip, no step. It’s one level floor, right into the shower.'], ['JUNE', 'There’s a seat, there are grab bars, and the door slides out of the way. I shower when I feel like it.'], [Y, 'You don’t think about a step until it’s in your way.'], ['JUNE', 'Now you’ll see them everywhere. You’re welcome.']],
+  home4: [['JUNE', 'Room to get around the bed. Closet doors slide, too. And that’s Biscuit.'], [Y, 'Pets are allowed?'], ['JUNE', 'Pets are welcome. Big difference.'], [Y, 'Does Biscuit pay rent?'], ['JUNE', 'Biscuit is management.']],
+  home5: [['JUNE', 'There are a hundred and three homes up here, for Indigenous people. Lu’ma Native Housing Society runs them.'], ['JUNE', 'We’ve got our own front door, over on Gore. And if I want lunch or a hand with something, it’s an elevator ride.'], [Y, 'It’s a really nice place, June.'], ['JUNE', 'It’s home. That’s the whole idea.'], ['JUNE', 'Okay, out you go. Somebody downstairs has cold feet.']],
+});
 export const GUESTS = [
   { act: 'Top up the warm water', lines: [['RAY', 'Little warmer… little warmer… there. That’s the stuff.'], ['RAY', 'I was on my feet all day yesterday, in the rain, in these shoes. You feel every block.'], [Y, 'Thick ones. Completely dry.'], ['RAY', 'Dry socks in a Vancouver winter. That’s a good box.']] },
   { act: 'Pull up a chair', lines: [['DOT', 'I’ll tell you a secret. I don’t come for the socks.'], ['DOT', 'I come because somebody sits down, asks how I am, and then waits for the answer.'], [Y, '…How are you?'], ['DOT', 'See, you’re a natural. I’m good today. …I’m still taking the socks.']] },

@@ -35,8 +35,8 @@ export async function loadBuilding(scene, onProgress, lite = false) {
   const put = (g, m, sh = true) => { const o = new THREE.Mesh(g, m); o.castShadow = sh; o.receiveShadow = true; o.matrixAutoUpdate = false; root.add(o); if (lite) { g.computeBoundingSphere(); for (const a of Object.values(g.attributes)) a.onUpload(function () { this.array = null; }); } return o; };
   for (const m of hdr.meshes) {
     const L = m.level;
-    if (m.mat === 'glass') { put(make(m), L === 5 ? M.glassT : M.glass, false); continue; }
-    if (m.mat === 'slabup') { const g = make(m, 2.4); const [out, inn] = split(g, (x, z) => (L === 2 && x > 21.3 && z > -18.8) || (L === 4 && x > 22.8 && z > -18.8) || (L === 3 && x > 22.9 && z > -18.8 && z < -8.6)); put(out, M.paver); put(inn, L === 5 ? M.roof : L === 0 ? M.conc : M.wood); continue; }
+    if (m.mat === 'glass') { put(make(m), L === 5 ? M.glassT : M.glass, false).userData.tower = L === 5; continue; }
+    if (m.mat === 'slabup') { const g = make(m, 2.4); const [out, inn] = split(g, (x, z) => (L === 2 && x > 21.3 && z > -18.8) || (L === 4 && x > 22.8 && z > -18.8) || (L === 3 && x > 22.9 && z > -18.8 && z < -8.6)); put(out, M.paver); put(inn, L === 5 ? M.roof : L === 0 ? M.conc : M.wood).userData.tower = L === 5; continue; }
     if (m.mat === 'slabdn') { put(make(m, 2), L === 2 || L === 3 ? M.slat : M.white); continue; }
     put(make(m), M.solid);
   }
@@ -89,6 +89,8 @@ export const gridOf = L => ({ g: grids[L], ...G });
 export function blockCircle(L, x, z, r) { const R = Math.ceil(r / G.res), ci = (x - G.ox) / G.res | 0, ck = (z - G.oz) / G.res | 0; for (let k = -R; k <= R; k++) for (let i = -R; i <= R; i++) if (i * i + k * k <= R * R && ci + i >= 0 && ck + k >= 0 && ci + i < G.w && ck + k < G.h) grids[L][(ck + k) * G.w + ci + i] = 1; }
 export function setBox(L, x0, z0, x1, z1, v = 1) { for (let z = z0; z <= z1; z += G.res) for (let x = x0; x <= x1; x += G.res) { const i = (x - G.ox) / G.res | 0, k = (z - G.oz) / G.res | 0; if (i >= 0 && k >= 0 && i < G.w && k < G.h) grids[L][k * G.w + i] = v; } }
 export const addGrid = (L, free, block) => { grids[L] = new Uint8Array(G.w * G.h).fill(2); /* 2 = off the edge */ for (const b of free) setBox(L, ...b, 0); for (const b of block) setBox(L, ...b); };
+// red: 0 free, 100 solid, 200 outside; green: walls tall enough to stop the camera
+export const addGridImage = async (L, src) => { const im = await img(src), c = document.createElement('canvas'); c.width = im.width; c.height = im.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, c.width, c.height).data; grids[L] = new Uint8Array(c.width * c.height); walls[L] = new Uint8Array(grids[L].length); for (let i = 0; i < grids[L].length; i++) { grids[L][i] = Math.round(d[i * 4] / 100); walls[L][i] = d[i * 4 + 1] > 127 ? 1 : 0; } };
 const walls = {}; export const snapshotWalls = () => { for (const L of [1, 2, 3, 4, 5]) walls[L] = grids[L].slice(); }; // camera ignores furniture
 export const wallAt = (L, x, z) => { for (const [a, b] of [[0, 0], [.12, 0], [-.12, 0], [0, .12], [0, -.12]]) { const i = (x + a - G.ox) / G.res | 0, k = (z + b - G.oz) / G.res | 0; if (i >= 0 && k >= 0 && i < G.w && k < G.h && walls[L][k * G.w + i]) return true; } return false; };
 const OFF = [...Array(10)].map((_, i) => [Math.cos(i * .628), Math.sin(i * .628)]);
@@ -109,6 +111,7 @@ export function updateDoors(dt, p, route, cam) {
     if (near < 4.5) { if (segs.some(s => crosses(d, ...s) >= 0)) t = 1; else if (push && crosses(d, ...push) >= 0) { const q = crosses(d, ...push) * 1.6 + .45; if (!solid(d.level, p.x + p.dx * q, p.z + p.dz * q, .15)) t = 1; } else if (d.a > 0 && (near < 1.25 || crosses(d, p.x, p.z, cam.x, cam.z) >= 0)) t = 1; }
     if (d.a !== t) { d.a += Math.sign(t - d.a) * Math.min(Math.abs(t - d.a), dt * 3.8); const e = d.a * d.a * (3 - 2 * d.a); d.parts.forEach(p => p.piv.rotation.y = p.sgn * e * 1.45); } } }
 export const doorHit = (y, x0, z0, x1, z1) => { let m = 1; for (const d of doors) if (d.a < .5 && Math.abs(y - LV[d.level]) < 1.2 && Math.hypot(x0 - d.c[0], z0 - d.c[2]) < 6) { const t = crosses(d, x0, z0, x1, z1); if (t >= 0 && t < m) m = t; } return m; };
+export const inDoorway = (L, x, z) => doors.some(d => d.level === L && Math.abs((x - d.c[0]) * d.ux + (z - d.c[2]) * d.uz) < d.w / 2 + .3 && Math.abs((x - d.c[0]) * -d.uz + (z - d.c[2]) * d.ux) < .16);
 export const doorState = () => doors.map(d => [d.level, d.c[0], d.c[2], d.a]);
 // ---------- coarse 3D map of floors, ceilings, stairs and walls, so the camera can stay inside rooms
 const V = { r: .12, y0: -.6, nx: 334, ny: 150, nz: 384 }; const vox = new Uint8Array(V.nx * V.ny * V.nz >> 3);
