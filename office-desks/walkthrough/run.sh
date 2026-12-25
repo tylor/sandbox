@@ -15,4 +15,5 @@ mkdir -p "$work" scene
 step "$work/prepared.blend" bake.py "$work/bakes" --samples "$samples" --light "$light"
 step "$work/prepared.blend" pack.py "$work/bakes" "$work/street" scene
 "$blender" -b "$blend" --python colour-table.py -- scene/lut.png > /dev/null 2>&1
+./small.sh
 node stamp.mjs

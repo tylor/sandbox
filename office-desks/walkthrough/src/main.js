@@ -42,20 +42,25 @@ async function fetched(url,tries=4){
 }
 const get=url=>progress(new Promise((yes,no)=>{queue.push(()=>fetched(url).then(yes,no));next()}))
 const small=matchMedia('(pointer:coarse)').matches||query.has('small')
+// Every room at full size needs over a gigabyte of graphics memory, too much for a phone. Phones get the
+// copies from small.sh, unpacked one at a time.
+let turn=Promise.resolve()
+const alone=work=>small?turn=turn.then(work,work):work()
 async function picture(name,{srgb=true,alpha=false,repeat=false}={}){
-  const blob=await (await get(at(name))).blob()
+  const sheet=name.endsWith('.webp'),blob=await (await get(at((small&&sheet?'small-':'')+name))).blob()
+  return alone(async()=>{
   // Straight alpha and top-down rows, matching glTF texture coordinates.
-  const options={premultiplyAlpha:'none',colorSpaceConversion:'none'}
-  let image=await createImageBitmap(blob,options)
-  // Every room at full size needs over a gigabyte of graphics memory, too much for a phone.
-  if(small&&image.width===image.height&&image.width>1024){const n=image.width/2;image.close();image=await createImageBitmap(blob,{...options,resizeWidth:n,resizeHeight:n,resizeQuality:'high'})}
+  const image=await createImageBitmap(blob,{premultiplyAlpha:'none',colorSpaceConversion:'none'})
   const map=new T.Texture(image)
   map.flipY=false
   map.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace
   map.anisotropy=8
   map.wrapS=map.wrapT=repeat?T.RepeatWrapping:T.ClampToEdgeWrapping
   map.needsUpdate=true
+  // Send it to the graphics chip now and let go of the unpacked copy.
+  if(sheet){map.onUpdate=()=>image.close();renderer.initTexture(map)}
   return map
+  })
 }
 
 // Bend reflections so they line up with the walls instead of infinity.
