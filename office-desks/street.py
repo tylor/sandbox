@@ -3,7 +3,7 @@
 Everything is built here (no Street View pixels). Metres; the office looks along
 +X (east), and +Y is north, which is to the left when you look out.
 """
-from math import cos, pi, radians, sin, tau
+from math import cos, exp, pi, radians, sin, tau
 import random
 
 import bmesh
@@ -102,65 +102,162 @@ def tree(at, height, seed, leaves, bark):
         bpy.context.scene.collection.objects.link(obj)
 
 
+def curve(points, t):
+    """Monotone cubic through (t, value) points: smooth, with no overshoot."""
+    if t <= points[0][0]:
+        return points[0][1]
+    slopes = [(q-p)/(b-a) for (a, p), (b, q) in zip(points, points[1:])]
+    tangents = [slopes[0]] + [0 if m*n <= 0 else 2*m*n/(m+n) for m, n in zip(slopes, slopes[1:])] + [slopes[-1]]
+    for i, ((a, p), (b, q)) in enumerate(zip(points, points[1:])):
+        if t <= b:
+            h, k = b-a, (t-a)/(b-a)
+            return ((1+2*k)*(1-k)**2*p + k*(1-k)**2*h*tangents[i] + k*k*(3-2*k)*q + k*k*(k-1)*h*tangents[i+1])
+    return points[-1][1]
+
+
 def car(at, paint, glass, trim, rubber, alloy, lights, suv=False, facing=1):
-    """A parked car lofted from cross-sections along its length (Y)."""
-    length, width, roof = (4.65, 1.86, 1.68) if suv else (4.55, 1.78, 1.43)
-    belt = .98 if suv else .90
-    # Position along the car (0-1), bonnet or roof height, and half-width factor.
-    body = [(0, .60, .86), (.008, .70, .93), (.035, .77, .97), (.12, belt-.08, 1), (.27, belt-.01, 1),
-            (.5, belt, 1), (.75, belt+.02, 1), (.93, belt+.03, .98), (.985, belt-.02, .95), (1, belt-.2, .90)]
-    cabin = [(.24, belt-.03, .93), (.38, roof-.07, .82), (.50, roof, .80), (.68, roof-.01, .80),
-             ((.90 if suv else .78), roof-(.06 if suv else .12), .78), ((.985 if suv else .93), belt-.02, .90)]
+    """A parked car: one shell with cut wheel arches, glazing, shut lines and lamps."""
+    if suv:
+        length, width, belt, radius, front, rear = 4.68, 1.90, 1.00, .37, .88, 3.62
+        roofline = [(0, .66), (.02, .82), (.07, .90), (.25, .965), (.70, 1.03), (1.18, 1.085), (1.36, 1.14), (1.72, 1.39),
+                    (2.08, 1.575), (2.45, 1.635), (2.95, 1.635), (3.55, 1.575), (4.05, 1.475), (4.22, 1.40), (4.42, 1.16),
+                    (4.56, 1.03), (4.64, .96), (4.68, .74)]
+        glazing = [(1.50, 1.03), (1.80, 1.30), (2.12, 1.475), (2.55, 1.535), (3.0, 1.53), (3.55, 1.455), (3.92, 1.33), (4.12, 1.16)]
+        doors, pillars = (1.40, 2.46, 3.34), (2.46, 3.36)
+        rise, screens = .10, ((1.32, 2.06), (4.17, 4.45))
+    else:
+        length, width, belt, radius, front, rear = 4.62, 1.80, .92, .325, .88, 3.58
+        roofline = [(0, .52), (.02, .66), (.07, .735), (.30, .81), (.80, .90), (1.24, .955), (1.42, 1.0), (1.80, 1.22),
+                    (2.18, 1.375), (2.55, 1.415), (2.95, 1.39), (3.40, 1.285), (3.85, 1.115), (4.10, 1.045), (4.42, 1.02),
+                    (4.56, .985), (4.60, .90), (4.62, .70)]
+        glazing = [(1.56, .95), (1.88, 1.165), (2.22, 1.295), (2.6, 1.325), (2.95, 1.295), (3.35, 1.195), (3.72, 1.04)]
+        doors, pillars = (1.46, 2.46, 3.30), (2.46,)
+        rise, screens = .07, ((1.38, 2.14), (3.16, 3.92))
+    sill, arch = .21, radius + .045
+    stations = sorted({round(i*.0125, 4) for i in range(int(length/.0125)+1)} | {0, .008, .02, .045, length-.045, length-.02, length-.008, length}
+                      | {round(d+k, 3) for d in doors for k in (-.006, .006)})
+    LOW, HIGH = 60, 44
 
-    def loft(name, sections, bottom, mat, smooth=2):
-        bm = bmesh.new()
-        rings = []
-        for t, top, wide in sections:
-            y, w = (t-.5)*length*facing, width/2*wide
-            low = bottom if not isinstance(bottom, str) else belt-.06
-            waist = low + (top-low)*.55
-            points = [(-w*.93, low), (-w, waist), (-w*.93, top-.05), (-w*.72, top), (w*.72, top), (w*.93, top-.05),
-                      (w, waist), (w*.93, low)]
-            rings.append([bm.verts.new((x, y, z)) for x, z in points])
-        for a, b in zip(rings, rings[1:]):
-            for i in range(8):
-                bm.faces.new((a[i], a[(i+1) % 8], b[(i+1) % 8], b[i]))
-        bm.faces.new(rings[0])
-        bm.faces.new(rings[-1])
-        obj = R.mesh_object(name, bm, mat, None)
-        mod = obj.modifiers.new("Round", "SUBSURF")
-        mod.levels = mod.render_levels = smooth
-        obj.location = at
-        return obj
+    def beltline(y):
+        return belt + rise*(y/length-.35)
 
-    loft("Car body", body, .24, paint)
-    loft("Car glass", cabin, "belt", glass)
-    # Painted roof skin and pillars over the glass.
-    top = [(t, z+.012, w*.93) for t, z, w in cabin[1:-1]]
-    bm = bmesh.new()
-    rows = [[bm.verts.new((s*width/2*w, (t-.5)*length*facing, z - .025*abs(s)**3)) for s in (-1, -.6, 0, .6, 1)] for t, z, w in top]
-    for a, b in zip(rows, rows[1:]):
-        for i in range(4):
-            bm.faces.new((a[i], a[i+1], b[i+1], b[i]))
-    skin = R.mesh_object("Car roof", bm, paint, None)
-    skin.location = at
-    skin.modifiers.new("Thick", "SOLIDIFY").thickness = .03
-    at = Vector(at)
-    for t in (.185, .80):
-        for s in (-1, 1):
-            c = at + Vector((s*(width/2-.09), (t-.5)*length*facing, .33))
-            out = Vector((s*.115, 0, 0))
-            R.cone(trim, None, c - out*1.2, c + out*.86, .385, .385)      # dark arch
-            R.cone(rubber, None, c - out, c + out, .33, .33)
-            R.cone(alloy, None, c, c + out*1.04, .225, .215)
-            for k in range(5):
-                a = k*tau/5
-                R.cone(trim, None, c + out*1.05 + Vector((0, cos(a)*.13, sin(a)*.13)),
-                       c + out*1.07 + Vector((0, cos(a)*.13, sin(a)*.13)), .045, .045)
+    def half(y):
+        end = min(y, length-y)
+        taper = 1 - .17*max(0, 1-end/.62)**2.4 - .20*max(0, 1-end/.10)**2.2
+        return width/2*taper
+
+    def section(y):
+        top, line = curve(roofline, y), beltline(y)
+        edge = min(top-.03, max(line-.02, top-.06))
+        shoulder = min(line, edge)
+        zs = [sill + (shoulder-sill)*i/LOW for i in range(LOW+1)]
+        zs += [shoulder + (edge-shoulder)*(i+1)/HIGH for i in range(HIGH)]
+        w, points = half(y), []
+        calm = max(0, min(1, min(y, length-y)/.5))         # sculpting fades towards the bumpers
+        for z in zs:
+            body = 1 - .060*((z-.66)/.45)**2
+            body -= calm*.020*exp(-((z-.52)/.085)**2)      # scooped lower doors
+            body += calm*.010*exp(-((z-(line-.13))/.022)**2)   # shoulder crease
+            points.append((w*body - max(0, z-line)*.44, z))
+        x0, z0 = points[-1]
+        points += [(x0*(1-s), z0 + (top-z0)*(1-(1-s)**3.2)) for s in (.03, .07, .13, .22, .35, .5, .7, .85, 1)]
+        return points
+
+    slots = [paint, glass, trim, lights[0], lights[1]]
+    at, bm = Vector(at), bmesh.new()
+    wheels = (front, rear)
+    sides = []
     for s in (-1, 1):
-        for t, mat in ((.012, lights[0]), (.985, lights[1])):
-            y = (t-.5)*length*facing
-            box("Lamp", at + Vector((s*.66-.14, y-.05, .66)), at + Vector((s*.66+.14, y+.05, .78)), mat, .02)
+        rows = []
+        for y in stations:
+            row = []
+            for x, z in section(y):
+                yy, zz = y, z
+                for c in wheels:                         # pull nearby points onto the arch
+                    d = Vector((y-c, z-radius))
+                    if 0 < abs(d.length-arch) < .0075 and z < belt-.03:
+                        d = d.normalized()*arch
+                        yy, zz = c+d.x, radius+d.y
+                row.append((s*x, yy, zz))
+            rows.append(row)
+        sides.append(rows)
+    for s, rows in zip((-1, 1), sides):
+        verts = [[bm.verts.new((x, (y-length/2)*facing, z)) for x, y, z in row] for row in rows]
+        for i in range(len(rows)-1):
+            for j in range(len(rows[0])-1):
+                pts = [Vector(rows[i][j]), Vector(rows[i+1][j]), Vector(rows[i+1][j+1]), Vector(rows[i][j+1])]
+                m = sum(pts, Vector())/4
+                if any((m.y-c)**2 + (m.z-radius)**2 < (arch-.004)**2 for c in wheels) and m.z < belt:
+                    continue
+                line, a, b = beltline(m.y), glazing[0][0], glazing[-1][0]
+                clad = suv and (m.z < sill+.15 or any((m.y-c)**2 + (m.z-radius)**2 < (arch+.055)**2 for c in wheels))
+                nose, tail = m.y, length-m.y
+                slot = 0
+                if j < LOW+HIGH:
+                    if a < m.y < b and line+.030 < m.z < curve(glazing, m.y):
+                        slot = 2 if any(abs(m.y-p-(m.z-line)*.08) < .035 for p in pillars) else 1
+                    elif a-.03 < m.y < b+.03 and line+.010 < m.z < curve(glazing, m.y)+.014:
+                        slot = 2
+                    elif any(abs(m.y-d) < .0045 for d in doors) and sill+.12 < m.z < line+.01:
+                        slot = 2
+                    elif clad or m.z < sill+.05:
+                        slot = 2
+                    elif nose < .62 and abs(m.x) > width*.24 and .735+.13*nose-(0 if suv else .12) < m.z < .815+.055*nose-(0 if suv else .12):
+                        slot = 3                                   # slim wrap-round headlamp
+                    elif nose < .07 and .36 < m.z < (.72 if suv else .58) and abs(m.x) < width*.36:
+                        slot = 2                                   # grille
+                    elif tail < .52 and abs(m.x) > width*.20 and line-.155+.08*tail < m.z < line-.055-.05*tail:
+                        slot = 4
+                    elif tail < .06 and m.z < .46:
+                        slot = 2
+                elif any(p < m.y < q for p, q in screens) and j > LOW+HIGH+1:
+                    slot = 1
+                f = bm.faces.new([verts[i][j], verts[i+1][j], verts[i+1][j+1], verts[i][j+1]])
+                f.material_index, f.smooth = slot, True
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=.0008)
+    ends = [e for e in bm.edges if e.is_boundary and all(abs(abs(v.co.y)-length/2) < .002 for v in e.verts)]
+    for sign in (-1, 1):
+        loop = [e for e in ends if e.verts[0].co.y*sign > 0]
+        if loop:
+            bmesh.ops.contextual_create(bm, geom=loop)
+    shell = R.mesh_object("Car body", bm, paint, None)
+    for mat in slots[1:]:
+        shell.data.materials.append(mat)
+    shell.location = at
+
+    def put(x, y, z):
+        return at + Vector((x, (y-length/2)*facing, z))
+
+    # Dark floor and arch liners stop light leaking under the shell.
+    box("Car floor", *sorted_corners(put(-width/2+.16, .3, .2), put(width/2-.16, length-.3, .55)), trim)
+    for c in wheels:
+        for s in (-1, 1):
+            hub = put(s*(width/2-.12), c, radius)
+            out = Vector((s*.105, 0, 0))
+            R.cone(trim, None, hub-out*2.2, hub-out*.3, arch+.03, arch+.03)      # wheel-arch liner
+            R.cone(rubber, None, hub-out, hub+out*.9, radius, radius)
+            R.cone(rubber, None, hub+out*.9, hub+out, radius, radius-.02)
+            R.cone(trim, None, hub+out*.9, hub+out*1.01, radius*.70, radius*.70)
+            R.cone(alloy, None, hub+out*.95, hub+out*1.06, .055, .05)
+            for k in range(10):
+                a = k*tau/10 + .2
+                rim = Vector((0, cos(a), sin(a)))*radius*.69
+                R.cone(alloy, None, hub+out*1.03, hub+out*1.03+rim, .021, .013)
+            ring = [hub+out*1.03 + Vector((0, cos(k*tau/24), sin(k*tau/24)))*radius*.70 for k in range(27)]
+            R.sweep("Rim", ring, .012, alloy, None)
+    for s in (-1, 1):
+        x = s*(width/2-.012)
+        for d in doors[1:]:
+            box("Door handle", *sorted_corners(put(x-s*.03, d-.27, belt-.13), put(x+s*.016, d-.09, belt-.10)), paint, .008)
+        if suv:
+            rail = [put(s*(width/2-.335+.01*k), 2.05+k*.38, curve(roofline, 2.05+k*.38)+(-.03 if k in (0, 5) else .018)) for k in range(6)]
+            R.sweep("Roof rail", rail, .016, trim, None)
+        low, high = sorted_corners(put(x-s*.02, doors[0]+.12, belt+.03), put(x+s*.17, doors[0]+.27, belt+.17))
+        box("Mirror", low, high, paint, .055)
+
+
+def sorted_corners(a, b):
+    return Vector(map(min, a, b)), Vector(map(max, a, b))
 
 
 def sky(x, colour, strength):

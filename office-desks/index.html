@@ -2260,7 +2260,7 @@ function createRoomView(canvas,zoomLabel,cameraChanged) {
   renderer.shadowMap.autoUpdate=false
   renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1))
   const scene=new T.Scene(), camera=new T.OrthographicCamera(-1,1,1,-1,1,5000)
-  const eyes=new T.PerspectiveCamera(64,1,1,6000)
+  const eyes=new T.PerspectiveCamera(64,1,1,9000)
   const sky=new T.HemisphereLight(0xfff8f1,0xe8dfdc,1.69)
   const sun=new T.DirectionalLight(0xfff3dd,1.83)
   sun.position.set(480,970,635)
@@ -3595,59 +3595,42 @@ function createRoomView(canvas,zoomLabel,cameraChanged) {
     }
   }
   // Everything beyond the facade. Only the enclosed views and exports see it.
+  // One mesh per material, so a whole street costs only a few draw calls.
+  function bake(group){
+    group.updateWorldMatrix(true,true)
+    const back=group.matrixWorld.clone().invert(),parts=new Map()
+    group.traverse(o=>{
+      if(!o.isMesh)return
+      const shape=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()
+      shape.applyMatrix4(back.clone().multiply(o.matrixWorld))
+      if(!parts.has(o.material))parts.set(o.material,[])
+      parts.get(o.material).push(shape)
+    })
+    group.clear()
+    const Shape=Object.getPrototypeOf(T.BoxGeometry)
+    for(const [surface,shapes] of parts){
+      const merged=new Shape()
+      for(const [key,size] of [['position',3],['normal',3],['uv',2]]){
+        const data=new Float32Array(shapes.reduce((n,s)=>n+s.attributes[key].array.length,0))
+        let at=0
+        for(const s of shapes){data.set(s.attributes[key].array,at);at+=s.attributes[key].array.length}
+        merged.setAttribute(key,new shapes[0].attributes[key].constructor(data,size))
+      }
+      for(const s of shapes)s.dispose()
+      mesh(group,merged,surface,0,0,0,false).name=surface.name
+      if(surface.transparent)group.children.at(-1).renderOrder=1
+    }
+  }
+  // Main Street through the glass: our neighbours under one awning, then the
+  // road and the far side. Positions follow street.py; x counts from the glass.
   function outside(parent,d,top){
     const e=extents(d),ex=e.ex
     const g=node(parent)
     g.name='Outside'
-    const walk=named('Sidewalk','#a9a59d'),road=named('Road','#55575a',{roughness:.94})
-    const build=named('Street building','#b88c74',{roughness:.9})
-    const z0=-900,z1=1300
-    span(g,ex+14,ex+314,-20,-6,z0,z1,walk)
-    for(let z=z0+90;z<z1;z+=150)span(g,ex+14,ex+314,-6,-5.85,z,z+1.2,'#8f8b84')
-    span(g,ex+314,ex+326,-20,-4,z0,z1,'#d0ccc2')
-    span(g,ex+326,ex+1100,-32,-20,z0,z1,road)
-    span(g,ex+700,ex+708,-20,-19.8,z0,z1,'#d9b64b')
-    span(g,ex+1100,ex+1500,-20,-6,z0,z1,walk)
-    const fronts=['#b88c74','#d8cdb8','#8d9aa0','#c9a778','#a7604c','#e1d9cd']
-    let z=z0
-    ;[330,280,390,300,360,270,270].forEach((width,i)=>{
-      const x=ex+1500,h=390+(i*137)%230
-      span(g,x,x+120,-20,h,z,z+width,i?mat(fronts[i%fronts.length],{roughness:.9}):build)
-      for(let y=60;y<h-90;y+=140)for(let k=30;k<width-70;k+=100){
-        span(g,x-3,x,y,y+92,z+k,z+k+62,'#384750')
-        span(g,x-6,x-3,y-6,y,z+k-5,z+k+67,linen)
-      }
-      z+=width
-    })
-    // The building's own frontage beyond and above these rooms, under an awning.
-    const south=e.md+120, soffit=named('Soffit','#d9d8d3',{roughness:.6}),awning=named('Awning','#777b80',{roughness:.82})
-    span(g,ex,ex+14,-20,430,z0,-e.hallD-6,build)
-    span(g,ex,ex+14,-20,430,south,z1,build)
-    span(g,ex,ex+14,top+6,430,-e.hallD-6,south,build)
-    const n0=-e.hallD-30,n1=south-60
-    span(g,ex+14,ex+124,268,272,n0,n1,soffit)
-    for(let x=ex+22;x<ex+120;x+=9)span(g,x,x+.5,267.7,268,n0,n1,'#a9a8a3')
-    const slope=block(g,ex+69,300,(n0+n1)/2,123,3,n1-n0,awning)
-    slope.rotation.z=-Math.atan2(54,110)
-    span(g,ex+122,ex+126,256,274,n0,n1,awning)
-    const car=node(g,ex+425,-20,40)
-    car.name='Parked car'
-    const paint=named('Car paint','#28527e',{roughness:.3,metalness:.45})
-    const pane=named('Car glass','#1d2b34',{roughness:.08,metalness:.4})
-    block(car,0,66,0,182,64,460,paint,22)
-    block(car,0,122,38,170,58,285,paint,24)
-    for(const s of [-1,1]){
-      for(const [z,len] of [[-52,82],[40,86],[132,80]])block(car,s*85.4,125,z,1,35,len,pane)
-      block(car,s*91.3,76,40,.6,2,250,charcoal)
-      for(const z of [-148,148]){
-        cylinder(car,s*82,34,z,36,36,24,'#1b1d1e',28).rotation.z=Math.PI/2
-        cylinder(car,s*94.4,34,z,20,20,2,'#b9bcbe',20).rotation.z=Math.PI/2
-      }
-      rod(car,[s*66,153,-70],[s*66,153,150],2.4,charcoal)
-    }
-    block(car,0,123,-104.8,146,38,1,pane)
-    block(car,0,123,180.8,146,38,1,pane)
-    for(const s of [-1,1])block(car,s*66,78,-230,28,14,2,'#f4efd8',1)
+    const walk=named('Sidewalk','#a9a59d')
+    const z0=-3300,z1=2700,far=ex+2300
+    span(g,ex+14,ex+430,-20,-6,z0,z1,walk)
+    for(let z=-900;z<1300;z+=150)span(g,ex+14,ex+430,-6,-5.85,z,z+1.2,'#8f8b84')
     const tree=node(g,ex+292,-6,e.md+230)
     tree.name='Street tree'
     span(tree,-32,22,0,.5,-32,32,'#54432f')
@@ -3657,13 +3640,187 @@ function createRoomView(canvas,zoomLabel,cameraChanged) {
       const a=i*2.39996,r=22+(i*29)%88
       oval(tree,r*Math.cos(a)*.8,285+(i*47)%135,r*Math.sin(a),31+(i%4)*5,25+(i%3)*5,32,['#55763c','#6d8f48','#486934','#7e9c52'][i%4])
     }
+    ourFrontage(g,d,top)
+    streetAcross(g,far,ex,z0,z1)
     const sky=node(g)
     sky.name='Sky backdrop'
     const backdrop=mesh(sky,geo('plane',()=>new T.PlaneGeometry()),
-      named('Sky backdrop','#dbeaf5',{},T.MeshBasicMaterial),ex+1900,900,200,false)
-    backdrop.scale.set(9000,3600,1)
+      named('Sky backdrop','#dbeaf5',{},T.MeshBasicMaterial),ex+4600,1500,-300,false)
+    backdrop.scale.set(13000,6000,1)
     backdrop.rotation.y=-Math.PI/2
     backdrop.name='Sky backdrop'
+  }
+  // Seen from the street: the 4645 door left of our window, the hair salon
+  // right of our door, orange siding over one dark awning.
+  function ourFrontage(parent,d,top){
+    const e=extents(d),{ex,hallD,md}=e
+    const g=node(parent)
+    g.name='Our frontage'
+    const frame=named('Shopfront frame','#2b211e',{roughness:.45,metalness:.2})
+    const white=named('Shop white','#e9e7e0',{roughness:.75})
+    const glass=named('Shop glass','#31434c',{transparent:true,opacity:.28,roughness:.05,depthWrite:false})
+    const blind=named('Venetian blind','#e6e4dc',{roughness:.6})
+    const dark=named('Dark brick','#ffffff',{roughness:.9,map:courses(384,256,(c,w,h)=>{
+      c.fillStyle='#211d1c';c.fillRect(0,0,w,h)
+      for(let j=0;j<8;j++)for(let i=-1;i<3;i++){
+        c.fillStyle=['#47393a','#3f3334','#4d3d3b'][(i+j*2+6)%3]
+        c.fillRect(i*128+(j%2)*64+1.5,j*32+1.5,125,29)
+      }
+    })})
+    const siding=named('Orange siding','#ffffff',{roughness:.8,map:courses(64,64,(c,w,h)=>{
+      c.fillStyle='#bd7549';c.fillRect(0,0,w,h)
+      c.fillStyle='#cd885a';c.fillRect(0,0,w,8)
+      c.fillStyle='#8a5134';c.fillRect(0,h-9,w,9)
+    })})
+    const blue=named('Neighbour blue','#5d6c7c',{roughness:.85})
+    const north=-hallD-6,salon=north-430,south=md+185
+    const x=ex,z0=-1800,z1=2000
+    const pane=(y0,y1,a,b)=>{
+      span(g,x+9.2,x+9.8,y0,y1,a,b,glass)
+      span(g,x+9,x+15,y0-6,y0,a-6,b+6,frame);span(g,x+9,x+15,y1,y1+6,a-6,b+6,frame)
+      span(g,x+9,x+15,y0,y1,a-6,a,frame);span(g,x+9,x+15,y0,y1,b,b+6,frame)
+    }
+    // Hair salon: white pillar and base, one big window with white blinds.
+    span(g,x,x+14,-20,276,north-30,north,white)
+    span(g,x,x+14,-20,60,north-400,north-30,white)
+    span(g,x,x+14,250,276,north-400,north-30,frame)
+    span(g,x,x+3,60,250,north-400,north-30,frame)
+    for(let y=64;y<244;y+=7)span(g,x+4,x+6,y,y+4.6,north-394,north-36,blind)
+    pane(66,244,north-394,north-36)
+    for(const z of [-277,-156])span(g,x+9,x+15,66,244,north+z,north+z+6,frame)
+    tiled(g,x,x+14,-20,276,salon,north-400,dark)
+    // The brick shops further north.
+    tiled(g,x,x+14,-20,330,z0,salon,dark)
+    tiled(g,x,x+14,330,780,z0,salon,dark)
+    for(let z=salon-200;z>z0+80;z-=240){
+      pane(50,240,z,z+180);span(g,x+3,x+9,50,240,z,z+180,frame)
+      for(const y of [400,590]){pane(y,y+120,z+25,z+155);span(g,x+14,x+14.5,y,y+120,z+25,z+155,frame)}
+    }
+    // Door 4645 beside the white pier south of our window.
+    const a=md+45,b=md+150
+    span(g,x,x+4,-20,250,a,b,frame)
+    span(g,x+4,x+4.5,6,238,a+14,b-14,glass)
+    for(const z of [a,b-9])span(g,x+4,x+15,-6,250,z,z+9,frame)
+    for(const y of [-6,66,128,190,241])span(g,x+4,x+15,y,y+9,a+9,b-9,frame)
+    rod(g,[x+16,92,a+20],[x+16,118,a+20],1.4,metal)
+    decal(g,'Door number',44,17,x+15.4,262,(a+b)/2,Math.PI/2,(c,w,h)=>{
+      c.fillStyle='#f4f2ea';c.font=`600 ${h*.9}px ${decalFont}`;c.textAlign='center';c.textBaseline='middle'
+      c.fillText('4645',w/2,h/2)
+    })
+    span(g,x,x+14,250,276,a,b,frame)
+    tiled(g,x,x+14,-20,276,b,south,dark)
+    // The blue neighbour to the south.
+    span(g,x,x+14,-20,760,south,z1,blue)
+    for(let z=south+60;z<z1-260;z+=290)for(const [y0,y1] of [[40,240],[390,490],[570,670]]){
+      span(g,x+14,x+14.8,y0,y1,z,z+240,frame);pane(y0+6,y1-6,z+6,z+234)
+    }
+    // Upper storey, its two windows and the cornice.
+    span(g,x,x+14,276,330,salon,south,frame)
+    tiled(g,x,x+14,330,560,salon,south,siding,64,16)
+    for(const z of [north-215,md*.5]){
+      span(g,x+14,x+14.6,392,492,z-75,z+75,frame)
+      pane(396,488,z-72,z+72)
+      span(g,x+9,x+15,396,488,z-2,z+2,frame)
+    }
+    span(g,x,x+30,560,590,salon,south,frame)
+    // One sloped awning over all of it, with a slatted soffit beneath.
+    const awning=named('Awning','#303236',{roughness:.82}),soffit=named('Soffit','#d9d8d3',{roughness:.6})
+    span(g,x+14,x+124,268,272,salon,south,soffit)
+    for(let at=x+22;at<x+120;at+=9)span(g,at,at+.5,267.7,268,salon,south,'#a9a8a3')
+    const slope=block(g,x+69,300,(salon+south)/2,123,3,south-salon,awning)
+    slope.rotation.z=-Math.atan2(54,110)
+    span(g,x+122,x+126,256,274,salon,south,awning)
+    bake(g)
+  }
+  function streetAcross(parent,far,ex,z0,z1){
+    const g=node(parent)
+    g.name='Street across'
+    const paint=(name,color,roughness=.9)=>named(name,color,{roughness})
+    const road=paint('Road','#55575a'),paving=paint('Far pavement','#a19e97'),yellow=paint('Road yellow','#d3ab3a'),line=paint('Road white','#c9c8c0')
+    const glass=paint('Far glass','#34444f',.15),dark=paint('Far dark','#2a2a2d',.5),white=paint('Far white','#dedcd4',.6)
+    const box=(x0,x1,y0,y1,a,b,c)=>span(g,x0,x1,y0,y1,a,b,c)
+    box(ex+430,ex+442,-20,-4,z0,z1,paint('Kerb','#d0ccc2'))
+    box(ex+442,ex+1950,-32,-20,z0,z1,road)
+    box(ex+1950,far,-20,-6,z0,z1,paving)
+    box(far,far+1500,-30,-10,z0,z1,paving)
+    const middle=ex+1196
+    for(const dx of [-9,9])box(middle+dx-5,middle+dx+5,-20,-19.6,z0,z1,yellow)
+    for(const dx of [-340,340])for(let z=-3000;z<z1-300;z+=600)box(middle+dx-5,middle+dx+5,-20,-19.6,z,z+300,line)
+    // A framed window on a front facing the office.
+    const windows=(x,a,b,y0,y1,count)=>{
+      const each=(b-a)/count
+      for(let i=0;i<count;i++){
+        const p=a+i*each+6,q=a+(i+1)*each-6
+        box(x-7,x,y0-5,y1+5,p-5,q+5,white)
+        box(x-8,x-7,y0,y1,p,q,glass)
+      }
+    }
+    const words=(name,x,y,z,w,h,text,color,back)=>decal(g,name,w,h,x,y,z,-Math.PI/2,(c,cw,ch)=>{
+      if(back){c.fillStyle=back;c.fillRect(0,0,cw,ch)}
+      c.fillStyle=color;c.textAlign='center';c.textBaseline='middle'
+      c.font=`800 ${ch*.7}px ${decalFont}`
+      const rows=text.split('\n')
+      if(rows.length>1)c.font=`700 ${ch*.36}px ${decalFont}`
+      rows.forEach((row,i)=>c.fillText(row,cw/2,ch*(i+.5)/rows.length,cw*.94))
+    })
+    // Straight across: the green ink shop and its pale neighbour.
+    box(far,far+900,-10,430,-440,160,paint('Far green','#2c6444'))
+    box(far-8,far,295,420,-430,150,white)
+    words('Ink sign',far-9,357,-300,230,105,'INK&','#161618')
+    words('Toner sign',far-9,357,-60,200,100,'Toner\nCartridge','#161618')
+    windows(far,-360,-130,90,250,1)
+    box(far-4,far,-6,230,-10,90,dark)
+    box(far,far+900,-10,410,160,620,paint('Far pale','#c6c8c3'))
+    windows(far,290,540,90,250,1)
+    words('Luxe sign',far-1,305,410,180,56,'LUXE','#3f7d18')
+    // North: four storeys of grey-brown brick over dark shopfronts.
+    const brick=paint('Far brick','#766961')
+    box(far,far+1400,-10,1240,z0+100,-440,brick)
+    box(far+30,far+1397,300,1260,-442,-434,paint('Far yellow','#cda968'))
+    box(far-70,far+1403,1220,1262,z0+97,-437,dark)
+    box(far-12,far,310,400,z0+100,-450,dark)
+    box(far-20,far-12,320,390,-1400,-950,paint('Far red','#96221d'))
+    box(far-70,far,410,1130,-1260,-940,dark)
+    for(const y of [470,730,990]){
+      windows(far,-820,-530,y,y+160,2)
+      windows(far-70,-1240,-960,y,y+170,3)
+      windows(far,-3000,-1400,y,y+160,6)
+    }
+    windows(far,-3100,-510,40,290,9)
+    // South: cream boards, a rust window band and the vacuum store.
+    box(far,far+1200,-10,760,620,2400,paint('Far cream','#d8cfb6'))
+    box(far-6,far,470,610,620,2400,paint('Far rust','#7a3b2c'))
+    windows(far-6,740,2340,484,598,8)
+    box(far-12,far,335,432,740,1420,white)
+    words('Vacuum sign',far-13,383,1080,620,90,'The All Vacuum Store','#a1201c')
+    windows(far,700,2340,40,290,6)
+    // Street trees, the black lamp post and parked cars along the far kerb.
+    const bark=paint('Far bark','#5a4a3c')
+    const leaves=['#587a35','#71893c','#8a7a3a'].map((c,i)=>paint('Far leaves '+i,c))
+    for(const [i,[z,h]] of [[300,720],[-660,600],[-1350,560],[1450,460]].entries()){
+      const x=ex+2020
+      cylinder(g,x,h*.4,z,6,11,h*.8,bark)
+      for(let k=0;k<20;k++){
+        const a=k*2.39996,t=k/19,r=(1-Math.abs(t-.4))*h*.17
+        const clump=oval(g,x+r*Math.cos(a),h*(.36+t*.6),z+r*Math.sin(a),h*.09,h*.075,h*.09,'#000000')
+        clump.material=leaves[(i+k)%3]
+      }
+    }
+    rod(g,[ex+2010,-6,-140],[ex+2010,870,-140],9,dark)
+    rod(g,[ex+2010,870,-140],[ex+1900,915,-140],6,dark)
+    block(g,ex+1880,912,-140,48,16,26,dark,4)
+    const tyre=paint('Tyre','#1b1d1e'),pane=paint('Car glass','#1d2b34',.1)
+    for(const [z,color,tall] of [[-260,'#28527e',0],[-900,'#1d1f22',22],[-1520,'#26344f',0],[950,'#a5a8aa',22]]){
+      const car=node(g,ex+1835,-20,z),body=paint('Far car '+color,color,.35)
+      block(car,0,62,0,180,62,450,body,22)
+      block(car,0,113+tall/2,25,168,48+tall,250,body,22)
+      block(car,0,112+tall/2,25,170,30+tall*.6,224,pane,6)
+      for(const s of [-1,1])for(const w of [-145,145]){
+        cylinder(car,s*80,34,w,34,34,24,tyre,16).rotation.z=Math.PI/2
+        cylinder(car,s*93,34,w,19,19,2,linen,12).rotation.z=Math.PI/2
+      }
+    }
+    bake(g)
   }
   // The hall runs east from the main room to the glass street front, which
   // also closes the meeting area south of it.
@@ -3720,7 +3877,7 @@ function createRoomView(canvas,zoomLabel,cameraChanged) {
     tiled(g,ex+7,ex+14,-20,sill,z0,z1,brick)
     tiled(g,ex+7,ex+14,head,top+6,z0,z1,brick)
     tiled(g,ex+7,ex+14,-20,top+6,z1,md,brick)
-    tiled(g,ex,ex+14,-20,top+6,md,md+120,brick)
+    tiled(g,ex,ex+14,-20,top+6,md,md+45,brick)
     span(g,ex-3,ex+7,sill-3,sill,z0,z1,white)
     span(g,ex+3,ex+13,sill,sill+9,z0,z1,frame)
     span(g,ex+3,ex+13,head-9,head,z0,z1,frame)
@@ -3936,9 +4093,12 @@ function createRoomView(canvas,zoomLabel,cameraChanged) {
       block(rail,px,2,3,.75,8,.75,metal).rotation.x=.52
       oval(rail,px,5.5,5,1,1,1,metal)
     }
-    for(const [px,c,tilt] of [[13,'#9d3926',-.08],[-6,'#303338',.06]]){
-      const coat=node(rail,px,-5,6)
-      coat.rotation.z=tilt
+    for(const [n,[px,c,tilt]] of [[13,'#9d3926',-.08],[-6,'#303338',.06]].entries()){
+      // Hung from the hook, so it can sway about that point.
+      const hook=node(rail,px,5.5,5)
+      hook.name='Coat-'+(n+1)
+      hook.rotation.z=tilt
+      const coat=node(hook,0,-10.5,1)
       block(coat,0,-44,0,20,88,9,c,4)
       for(const sign of [-1,1])block(coat,sign*10,-38,0,8,76,9,c,3).rotation.z=.09*sign
       oval(coat,0,-6,3,10,9,5,c)

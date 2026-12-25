@@ -220,6 +220,11 @@ def cathedral_oak(mat, leaf=.18):
     rings = math("ADD", rings, math("MULTIPLY", math("POWER", u, 1.6), 9))
     rings = math("ADD", rings, math("MULTIPLY", drift, 6))
     rings = math("ADD", rings, math("MULTIPLY", wobble, .7))
+    # Real sheets drift: each leaf is cut a little further into the log.
+    leaf_number = math("FLOOR", math("DIVIDE", math("ADD", across, leaf/2), leaf))
+    along = g.add("CombineXYZ", {0: math("MULTIPLY", across, 1.7), 1: math("MULTIPLY", z, .55)}).outputs[0]
+    rings = math("ADD", rings, math("MULTIPLY", g.noise(along, 1, 3, .5), 3.4))
+    rings = math("ADD", rings, math("MULTIPLY", leaf_number, .37))
     saw = math("FRACT", rings)
     line = g.add("ValToRGB", {0: saw})
     stops = line.color_ramp.elements
@@ -231,7 +236,10 @@ def cathedral_oak(mat, leaf=.18):
     fibre = g.noise(pores, 1, 2, .6)
     shade = g.remap(fibre, .3, .7, .84, 1.07)
     tint = g.add("CombineColor", {0: shade, 1: shade, 2: shade}).outputs[0]
-    g.link(g.mix(1, line.outputs[0], tint, "MULTIPLY"), shader.inputs["Base Color"])
+    tone = g.add("TexWhiteNoise", {"W": leaf_number}, noise_dimensions="1D").outputs["Value"]
+    tone = math("MULTIPLY", g.remap(tone, 0, 1, .90, 1.07), g.remap(g.noise(along, .8, 4), .3, .7, .92, 1.06))
+    veneer = g.mix(1, line.outputs[0], g.add("CombineColor", {0: tone, 1: tone, 2: tone}).outputs[0], "MULTIPLY")
+    g.link(g.mix(1, veneer, tint, "MULTIPLY"), shader.inputs["Base Color"])
     g.link(g.remap(saw, 0, 1, .5, .36), shader.inputs["Roughness"])
     g.link(g.bump(fibre, .0002, .35, g.bevel(.0015)), shader.inputs["Normal"])
 
@@ -468,6 +476,10 @@ def finishes(lanterns):
             artwork(mat, .6, .003, .4)
         elif name == "Plush blue":
             cloth(mat, (.035, .055, .085), 500, .3)
+        elif name == "Orange siding":
+            artwork(mat, .6, .003, .25) if textured else plain(mat, (.50, .19, .07), .6)
+        elif name == "Dark brick":
+            artwork(mat, .7, .005, .2) if textured else plain(mat, (.05, .045, .045), .7)
         elif name == "Porch tile":
             artwork(mat, .55, .004, .4)
         elif name == "Shopfront frame":
@@ -1015,17 +1027,23 @@ def outside(scene, hdri, strength, turn):
     panes = [(o.matrix_world @ Vector(c)).x for o in scene.objects if o.type == "MESH"
              and o.data.materials and o.data.materials[0].name.startswith("Street glass") for c in o.bound_box]
     facade = max(panes, default=8.9)
+    # street.py builds the far side in detail.
+    for root in pick(scene, r"Street across[\w.]*"):
+        for obj in root.children_recursive:
+            obj.hide_render = True
     # The planner's stand-ins for the street are only for the browser.
     for root in pick(scene, r"Outside[\w.]*"):
         for obj in list(root.children_recursive):
-            if obj.type != "MESH":
+            if obj.type != "MESH" or obj.hide_render:
                 continue
             # Keep the pavement, and our own building around the shopfront.
             names = {s.material.name.split(".")[0] for s in obj.material_slots if s.material}
             corners = [(obj.matrix_world @ Vector(c)).x for c in obj.bound_box]
             shell = max(corners) - min(corners) < .16 and min(corners) < facade + .15
             ours = names & {"Awning", "Soffit", "Porch tile", "White brick", "Shopfront frame", "Door decals",
-                            "Window decals", "Street glass", "Black steel"}
+                            "Window decals", "Street glass", "Black steel",
+                            "Orange siding", "Dark brick", "Shop glass", "Venetian blind",
+                            "Shop white", "Neighbour blue", "Door number"}
             keep = "Sidewalk" in names or shell or bool(ours)
             obj.hide_render = not keep
     return facade

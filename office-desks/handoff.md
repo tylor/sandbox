@@ -24,6 +24,8 @@ Finished images: open `renders/gallery.html`; Tylor chose just two views, `board
 | `export-scene.mjs` | Headless Chrome: layout + views to GLB and browser PNG |
 | `render-office.py` | Blender Cycles: camera, Metal GPU, exposure metering, bloom. Several GLBs of one layout share one scene. |
 | `realism.py` | Materials, sofas, plants, books, armchairs, street HDRI, sun, lamps |
+| `street.py` | Main Street across from the office: buildings, trees, wires, parked cars |
+| `lived_in.py` | Throw, coats, papers, cables, glasses and board sketches (`--tidy` skips them) |
 | `sophie.py` | Sophie the Shiba Inu: strand fur, markings, collar, and where she stands in each view (`SPOTS`) |
 | `flintan.py` | IKEA FLINTAN-style chair mesh |
 | `fetch-assets.py` | Downloads CC0 Poly Haven scans and the CC-BY Shiba base mesh to `assets/` (ignored by git) |
@@ -63,10 +65,11 @@ Centimetres; origin is the main room's upper-left inner corner, x right, y down 
 
 - The kitchen and Kenton & Crystal's area (`subletW`-style setting, default 215 wide) have not been measured.
 - The lounge armchairs render as black leather and oak, while the planner shows orange ones.
-- Coats, whiteboard writing and the grocery bag are still simple shapes.
+- The kitchen whiteboard writing and grocery bag are still simple shapes.
+- In the browser, the sky is only drawn behind the far side of the street; above our own building it is plain white.
 - On phones, the 2D plan's room labels are crowded.
 
 ## Ideas next
 
 - Measure the kitchen, hallway, boardroom and ceiling.
-- Model the coats, bags and real desk clutter.
+- Render the shopfront again now that the neighbours are modelled. Their materials need the same care as the interior.

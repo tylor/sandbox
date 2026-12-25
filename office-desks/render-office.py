@@ -24,6 +24,7 @@ from mathutils import Matrix, Quaternion, Vector
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import lived_in
 import realism
 import sophie
 
@@ -194,6 +195,7 @@ def main():
     parser.add_argument("glb", type=Path, nargs="+")
     parser.add_argument("--width", type=int, default=1920)
     parser.add_argument("--samples", type=int, default=256, help="Upper limit; clean areas stop early")
+    parser.add_argument("--tidy", action="store_true", help="skip the throw, coats, papers and cables")
     parser.add_argument("--sophie", action="store_true", help="add the office dog")
     parser.add_argument("--cameras", type=Path, nargs="+", help="render one GLB from these saved cameras (.json or .glb)")
     parser.add_argument("--eye", type=float, help="camera height in metres")
@@ -281,6 +283,8 @@ def main():
     realism.rock(scene)
     realism.greenery(scene)
     realism.dog_bed(scene, args.draft)
+    if not args.tidy:
+        lived_in.build(scene)
     dog = sophie.build(scene, args.draft) if args.sophie else None
     realism.light_room(scene, args.time)
     lens(scene, args.focus)
