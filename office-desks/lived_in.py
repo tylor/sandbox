@@ -46,47 +46,68 @@ def throw(anchor):
         R.cloth(mat, c, 330, .35)
         greys.append(mat)
     width, front, back, step = 58, 34, 60, .5
-    tops, rears, fronts = {}, {}, {}
-    columns = int(width/step)
+    columns, gap, stride = int(width/step), 1.1, 2
     middle = high.y - 3
-    for j in range(0, columns+1, 4):
-        u = -width/2 + j*step
-        inner = max(-19, min(19, u))
-        hits = [cast(anchor, (inner, y, 130), (0, 0, -1)) for y in (middle-2, middle, middle+2)]
-        hits = [h for h in hits if h and h.z > high.z-25]
-        top = max(hits, key=lambda h: h.z) if hits else Vector((inner, middle, high.z))
-        tops[j] = Vector((u, top.y, top.z + .8 - max(0, abs(u)-19)*1.15))
-        for z in range(28, 100, 6):
-            a, b = cast(anchor, (inner, high.y+30, z), (0, -1, 0), 60), cast(anchor, (inner, top.y-24, z), (0, 1, 0), 60)
-            rears[j, z] = a.y if a and a.y > top.y-8 else top.y
-            fronts[j, z] = b.y if b and abs(b.y-top.y) < 14 else top.y
 
-    def table(values, j, z):
-        a, b = (j//4)*4, min(columns, (j//4)*4+4)
-        k = max(28, min(94, 28 + 6*int((z-28)//6)))
-        t, w = (j-a)/4, max(0, min(1, (z-k)/6))
-        up = min(94, k+6)
-        near = values[a, k]*(1-t) + values[b, k]*t
-        far = values[a, up]*(1-t) + values[b, up]*t
-        return near*(1-w) + far*w
+    # Slice the chair back under the cloth, then stretch each strip over the outline.
+    slices = {}
+    for j in range(0, columns+1, stride):
+        u, points = -width/2 + j*step, []
+        for k in range(-18, 19):
+            hit = cast(anchor, (u, middle+k*.5, 130), (0, 0, -1))
+            if hit and hit.z > high.z-25:
+                points.append((hit.y, hit.z))
+        if points:
+            crest = max(points, key=lambda p: p[1])[0]
+            for n in range(60):
+                z = high.z - .4 - n*1.1
+                a, b = cast(anchor, (u, high.y+30, z), (0, -1, 0), 60), cast(anchor, (u, crest-24, z), (0, 1, 0), 60)
+                points += [(h.y, z) for h in (a, b) if h and abs(h.y-crest) < 14]
+            slices[j] = points
+    found = sorted(slices)
 
+    def outline(j):
+        """The taut path over one strip: up the front, across the rim, down the back."""
+        near = min(found, key=lambda k: abs(k-j))
+        sag = max(0, abs(j-near)*step-1)*1.15              # cloth past the shoulders droops
+        # Borrow the neighbours' outlines so the weave bridges narrow dips.
+        points = [p for k in found if abs(k-near) <= 4 for p in slices[k]]
+        points = [(y+cos(a*tau/12)*gap, z+sin(a*tau/12)*gap) for y, z in points for a in range(12)]
+        top = []
+        for p in sorted(set(points)):                      # upper half of the convex hull
+            while len(top) > 1 and (top[-1][0]-top[-2][0])*(p[1]-top[-2][1]) >= (top[-1][1]-top[-2][1])*(p[0]-top[-2][0]):
+                top.pop()
+            top.append(p)
+        path = [(top[0][0], top[0][1]-120)] + top + [(top[-1][0], top[-1][1]-120)]
+        lengths = [0]
+        for (a, b), (c, d) in zip(path, path[1:]):
+            lengths.append(lengths[-1] + ((c-a)**2 + (d-b)**2)**.5)
+        crown = lengths[max(range(len(path)), key=lambda i: path[i][1])]
+
+        def at(s):
+            s += crown
+            for a, b, p, q in zip(lengths, lengths[1:], path, path[1:]):
+                if s <= b:
+                    t = (s-a)/max(1e-6, b-a)
+                    return p[0]+(q[0]-p[0])*t, p[1]+(q[1]-p[1])*t - sag
+            return path[-1]
+        return at
+
+    paths = {j: outline(j) for j in range(0, columns+1, stride)}
     grid = []
     for i in range(int((front+back)/step)+1):
         s, row = -front + i*step, []
         for j in range(columns+1):
-            a, b = (j//4)*4, min(columns, (j//4)*4+4)
-            top = tops[a].lerp(tops[b], (j-a)/4)
-            u, drop = top.x, abs(s)
-            hang = min(1, drop/26)
+            a = j//stride*stride
+            b, t = min(columns, a+stride), (j-a)/stride
+            (ya, za), (yb, zb) = paths[a](s), paths[b](s)
+            u, y, z = -width/2 + j*step, ya+(yb-ya)*t, za+(zb-za)*t
+            hang = min(1, max(0, abs(s)-5)/24)
             fold = sin(u*.42 + s*.018 + 1.1)*1.5 + noise.noise(Vector((u*.09, s*.05, 3)))*2.6
-            fold = (fold + 1.6)*hang
-            z = top.z - max(0, drop-1.6) - (0 if drop > 1.6 else .35*drop*drop)
-            if s >= 0:
-                y = max(table(rears, j, z), top.y-1) + .9*min(1, drop/1.6) + max(.1, fold)
-            else:
-                y = min(table(fronts, j, z), top.y+1) - .9*min(1, drop/1.6) - max(.1, fold*.6)
+            fold = max(0, fold+1.6)*hang                   # folds only ever stand away from the chair
+            y += fold if s >= 0 else -fold*.6
             gather = 1 - .07*hang*(1 + .5*sin(s*.06))
-            row.append(Vector((u*gather + noise.noise(Vector((s*.05, u*.03, 9)))*1.2, y, z + noise.noise(Vector((u*.12, 5, 1)))*1.3*hang)))
+            row.append(Vector((u*gather + noise.noise(Vector((s*.05, u*.03, 9)))*1.2*hang, y, z + noise.noise(Vector((u*.12, 5, 1)))*1.3*hang)))
         grid.append(row)
 
     def patch(i, j):

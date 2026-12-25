@@ -73,3 +73,14 @@ Centimetres; origin is the main room's upper-left inner corner, x right, y down 
 
 - Measure the kitchen, hallway, boardroom and ceiling.
 - Render the shopfront again now that the neighbours are modelled. Their materials need the same care as the interior.
+
+## First-person speed
+
+Walking has to hold 60 fps at 3000 × 1768 (a Retina window). On an M1 Pro each frame takes 10–12 ms, down from 21–35 ms. Always measure at 2× pixel density: at 1× the lighting cost is hidden.
+
+- The bundled Three.js has a small shader change, described above the bundle in `index.html`. It skips lamps that cannot reach a pixel. Reapply it if the bundle is replaced.
+- `batch()` merges solid meshes by material and area on entering first person, which takes about 0.1 s. The originals stay for the overview, editing and exports. Anything that moves during a walk must be left out of it, as the street door is.
+
+## Since the last final renders
+
+The images in `renders/final` predate two fixes: the throw no longer lets the chair's top rim through, and the heater on the wall by the boardroom is gone. The next render will include both.
