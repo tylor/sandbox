@@ -464,7 +464,7 @@ function officePlanner(root, inline) {
     partitionW:130,partitionD:20,partitionH:110,
     pull:90, entry:90, door:90,
     hallD:115, meetW:450, meetD:325, kitchenW:175, kitchenD:440,
-    subletW:215
+    subletW:200
   }
   const sections = [
     ['Main room', ['width','Width',350,800], ['height','Depth',320,700]],
@@ -637,8 +637,8 @@ function officePlanner(root, inline) {
     place('plant',w+(d.rightD-d.plantW)/2,d.rightY+6,0,!studio)
     place('partition',(w-d.partitionW)/2,(nook?rowTop+l:h/2)-d.partitionD/2,0,!nook)
     out.push({id:'rugB',x:half(w*.40),y:half(h*.61),q:0,tilt:-12,off:true})
-    place('kenton',-90,h-250,1)
-    place('crystal',-90,h-130,1)
+    place('kenton',-72,h-250,1)
+    place('crystal',-72,h-130,1)
     if(nook){
       const benchFront=w+d.rightD-d.benchD-5
       place('lamp',benchFront-55,d.rightY+4,0)
@@ -655,9 +655,9 @@ function officePlanner(root, inline) {
       set('seatA',middle-77,-40,-15)
       set('seatB',middle+77,-40,15)
       set('runner',middle,-d.topD+69.5)
-      set('sideboard',d.sideboardD/2,h-141)
-      set('kenton',-37,h-215)
-      set('crystal',-37,h-70)
+      set('sideboard',d.sideboardD/2,h-120)
+      set('kenton',-37,h-180)
+      set('crystal',-37,h-60)
     }
     return out
   }
@@ -676,12 +676,15 @@ function officePlanner(root, inline) {
   // Saves from before the rooms were lengthened still hold the old defaults.
   // A 315 or 130 chosen by hand then looks the same, so it moves too; saves
   // marked with this revision are left alone.
-  const roomRev=7
+  const roomRev=8
   const currentRooms=(dims,rev)=>rev>=roomRev?dims:{...dims,
     meetW:!(rev>=5)&&[315,375,405].includes(dims.meetW)?base.meetW:dims.meetW,
     kitchenD:!(rev>=6)&&dims.kitchenD===410||!(rev>=5)&&[250,340].includes(dims.kitchenD)?base.kitchenD:dims.kitchenD,
     runnerD:!(rev>=6)&&dims.runnerD===140?base.runnerD:dims.runnerD,
-    kitchenW:dims.kitchenW===160||!(rev>=2)&&dims.kitchenW===130?base.kitchenW:dims.kitchenW}
+    subletW:dims.subletW===215?base.subletW:dims.subletW,
+    kitchenW:!(rev>=7)&&dims.kitchenW===160||!(rev>=2)&&dims.kitchenW===130?base.kitchenW:dims.kitchenW}
+  // The sublet has been made shallower, so bring its desks in from the back wall.
+  const keepInSublet=(p,d)=>{if(isSublet(p))p.x=Math.max(p.x,size(p,d)[0]/2-d.subletW)}
   function load(saved) {
     if (!saved || ![3,4,5,6,7,8].includes(saved.version) || !Number.isInteger(saved.index) || !options[saved.index]) return
     const next = {...initial(),index:saved.index,dims:currentRooms({...base,...saved.dims},saved.roomRev),dimensions:saved.dimensions!==false,clearance:!!saved.clearance}
@@ -696,7 +699,7 @@ function officePlanner(root, inline) {
       const extras=extraList(edit,expected)
       if(extras){
         const ordered=expected.concat(extras)
-        if(edit.every((p,j)=>validPiece(p,ordered[j].id)))next.edits[i]=edit
+        if(edit.every((p,j)=>validPiece(p,ordered[j].id))){edit.forEach(p=>keepInSublet(p,next.dims));next.edits[i]=edit}
       }
     })
     s=next
@@ -2032,7 +2035,8 @@ function officePlanner(root, inline) {
       const p=byId.get(id)
       if (!validPiece(p,id)) invalid()
       const item={id,...position(p),off:p.off}
-      if (isSublet(p)&&!within(centred(p.x,p.y,...size(p,dims)),subletArea(dims))) invalid()
+      if(!(data.roomRev>=roomRev))keepInSublet(item,dims)
+      if (isSublet(item)&&!within(centred(item.x,item.y,...size(item,dims)),subletArea(dims))) invalid()
       if (p.tilt!==undefined) item.tilt=p.tilt
       if (p.under!==undefined) {
         if (id!=='rugB'||typeof p.under!=='boolean') invalid()
