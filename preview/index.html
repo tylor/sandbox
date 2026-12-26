@@ -6,8 +6,8 @@
 <title>Private preview</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:20px;font:16px/1.45 system-ui,sans-serif;color:#26302c;background:#faf8f3}
-form{width:100%;max-width:340px;display:grid;gap:12px}
+body{margin:0;padding:max(48px,14vh) 20px 40px;font:16px/1.45 system-ui,sans-serif;color:#26302c;background:#faf8f3}
+form{width:100%;max-width:340px;margin:auto;display:grid;gap:12px}
 h1{font-size:20px;margin:0}
 label{color:#66706a;font-size:14px}
 input,button{font:inherit;width:100%;min-height:46px;border-radius:9px;padding:9px 12px}
@@ -20,7 +20,7 @@ p{margin:0;min-height:1.45em;font-size:14px;color:#b3362b}
 <form id="form">
   <h1>Private preview</h1>
   <label for="pass">Passphrase</label>
-  <input id="pass" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required autofocus>
+  <input id="pass" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required>
   <button id="go">Open</button>
   <p id="say" role="alert"></p>
 </form>
@@ -33,14 +33,20 @@ async function enter(){
   if(w.state!=='activated')await new Promise((yes,no)=>w.addEventListener('statechange',()=>{if(w.state==='activated')yes();else if(w.state==='redundant')no(Error('worker'))}))
   location.replace('app/index.html'+location.hash)
 }
+// A link can carry the passphrase after #key=. Browsers don't send that part to the site. It is cleared from the address straight away.
+const given=/^#key=([\w-]+)$/.exec(location.hash)?.[1]
+if(given)history.replaceState(null,'',location.pathname)
+$('form').onsubmit=send
+addEventListener('hashchange',()=>{if(location.hash.startsWith('#key='))location.reload()})
 const able=isSecureContext&&'serviceWorker' in navigator&&'DecompressionStream' in window
-if(!able){say('This browser can’t open the preview. Try an up-to-date browser, outside private mode.');$('go').disabled=true}
+if(!able){say('This browser can’t open the preview. Try an up-to-date browser, outside private mode.');$('go').disabled=true;$('pass').disabled=true}
 else if(await remembered().then(k=>k&&unlock(k)).catch(()=>null))enter().catch(()=>say('It didn’t open. Reload to try again.'))
-$('form').onsubmit=async e=>{
+else if(given){$('pass').value=given;$('form').requestSubmit()}
+async function send(e){
   e.preventDefault();$('go').disabled=true;$('go').textContent='Opening';say('')
   try{const key=await unlock($('pass').value);if(key){await remember(key);await enter();return}say('That passphrase isn’t right.')}
   catch{say('It didn’t open. Check your connection and try again.')}
-  $('go').disabled=false;$('go').textContent='Open';$('pass').select()
+  $('go').disabled=false;$('go').textContent='Open';
 }
 </script>
 </html>
