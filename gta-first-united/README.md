@@ -14,3 +14,5 @@ Edit only `source/`; the top-level `index.html` and `assets/` are build output. 
 - `source/src/main.js`: player, van, camera, mission logic. `building.js`: model, doors, stairs, collision. `furnish.js`: furniture and signs. `city.js`, `people.js`, `audio.js` (all synthesized), `ui.js`.
 - `home.js` (suite 1111 + June's tour), `roof.js` (walkable roof), `life.js` (people and things in the rooms). `view.js` (the North Shore from the roof, placed from real bearings and distances, heights stretched about 1.9 times). `tools/export_home.py` turns level 11 of the IFC into `home.*` + `grid6.png`. June and the room activities are invented; confirm the suite details with Lu'ma Native Housing Society.
 - `tools/geo_*.py` convert an IFC model (`IFC_PATH`) to cached meshes, `export_level.py` turns those into `source/public/assets/building.*` + collision grids, `make_textures.py` builds the brick weave (from drawing ASK-18-01) and house post cutouts.
+
+Testing shortcuts: add `?go` to the URL for a menu, `?go=finale` (and so on) to start somewhere, `?go=finale&shot=5` for a line of the final scene. They're listed in `source/src/jumps.js`.

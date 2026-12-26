@@ -107,3 +107,8 @@ body:not(.touch) #touch #tBrake{right:calc(var(--r) + 262px);bottom:var(--b);wid
 @media(orientation:portrait){.touch.done #obj{top:calc(var(--t) + 188px)}.touch.done #hint{top:calc(var(--t) + 262px)}}
 @media(orientation:landscape){.touch.focus #place{left:50%;right:auto;top:auto;bottom:calc(7vh + 4px);width:min(720px,88vw);max-width:none}.touch.focus #place h2{font-size:23px}.touch.focus #place p{font-size:14px;margin-top:2px;padding:6px 14px}.touch.focus #place .go{margin-top:4px;font-size:13px}.touch #toast{width:auto;max-width:calc(100vw - 2*(var(--r) + 306px));min-width:170px}}
 body.cine #sub{text-wrap:balance}
+
+/* testing shortcuts (?go) */
+#title #go .how a{color:var(--amber)}#title.jumps,.touch #title.jumps{display:block;overflow:auto;touch-action:pan-y;cursor:default;padding:28px max(20px,6vw);background:#1c0f33f0}#title.jumps :is(#badge,h1,h2,p){display:none}
+#title.jumps #go{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px;margin:0;font-size:17px;text-shadow:none;width:auto;max-width:1100px}.jumps #go h3{grid-column:1/-1;margin:10px 0 2px;font-size:22px}.jumps #go a{display:block;padding:12px 14px;background:#fff2;color:#fff;text-decoration:none;font-weight:700}.jumps #go a:hover{background:#fff3}.jumps #go a small{display:block;font-weight:500;opacity:.7;font-size:14px;margin-top:2px}.jumps #go .ln{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}.jumps #go .ln a{min-width:46px;text-align:center}
+@media(max-width:1180px){body:not(.touch).driving #obj{bottom:92px}}
