@@ -25,28 +25,79 @@ p{margin:0;min-height:1.45em;font-size:14px;color:#b3362b}
   <p id="say" role="alert"></p>
 </form>
 <script type="module">
-import {unlock,remembered,remember} from './crypt.js'
+// Everything in x/ is AES-256-GCM. The key comes from the passphrase and is never sent anywhere.
+const base=new URL('./',location.href),text=new TextEncoder()
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
+const head=async()=>{const r=await fetch(new URL('index.json',base),{cache:'no-cache'});if(!r.ok)throw Error('index '+r.status);return r.json()}
+// Capitals, spaces and dashes don't matter.
+const tidy=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'')
+// A file is a 12-byte nonce, then the sealed bytes. Its name is sealed in too, so files can't be swapped.
+const open=(key,name,data)=>crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12),additionalData:text.encode(name)},key,data.slice(12))
+async function list(key,h){return JSON.parse(new TextDecoder().decode(await open(key,'index',bytes(h.index))))}
+// Takes a passphrase or a remembered key. Gives back the key if it fits, otherwise null.
+async function unlock(by){
+  const h=await head()
+  const key=typeof by!=='string'?by:await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:bytes(h.salt),iterations:h.rounds},
+    await crypto.subtle.importKey('raw',text.encode(tidy(by)),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['decrypt'])
+  try{await list(key,h);return key}catch{return null}
+}
+const files=async key=>list(key,await head())
+// The key is kept on this device, in a form scripts can use but not read out.
+const store=(mode,go)=>new Promise((yes,no)=>{const r=indexedDB.open('private-preview',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onerror=()=>no(r.error)
+  r.onsuccess=()=>{const db=r.result,t=db.transaction('k',mode),q=go(t.objectStore('k'));t.oncomplete=()=>{db.close();yes(q.result)};t.onerror=()=>{db.close();no(t.error)}}})
+const remembered=()=>store('readonly',s=>s.get('key'))
+const remember=key=>store('readwrite',s=>s.put(key,'key'))
+
 const $=id=>document.getElementById(id),say=t=>$('say').textContent=t
-async function enter(){
-  const r=await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'})
-  const w=r.installing||r.waiting||r.active
-  if(w.state!=='activated')await new Promise((yes,no)=>w.addEventListener('statechange',()=>{if(w.state==='activated')yes();else if(w.state==='redundant')no(Error('worker'))}))
-  location.replace('app/index.html'+location.hash)
+// The first version opened the planner through a background worker, which sent some phones round in circles.
+navigator.serviceWorker?.getRegistration().then(r=>r?.unregister()).catch(()=>{})
+// Opens the planner in this same page. Its files are unsealed in memory, and its requests for them are answered from there.
+async function enter(key){
+  const at=await files(key),real=fetch.bind(window),urls={}
+  const get=async path=>{
+    const f=at[path];if(!f)return new Response('',{status:404})
+    const r=await real(new URL('x/'+f.at,base));if(!r.ok)return new Response('',{status:r.status})
+    let data=await open(key,path,new Uint8Array(await r.arrayBuffer()))
+    if(f.gz)data=await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+    return new Response(data,{headers:{'content-type':f.type}})
+  }
+  const again=async(path,n=0)=>{try{const r=await get(path);if(r.ok)return r;throw Error(path+' '+r.status)}catch(e){if(n>3)throw e;await new Promise(f=>setTimeout(f,300*2**n));return again(path,n+1)}}
+  const link=async path=>urls[path]??=URL.createObjectURL(await (await again(path)).blob())
+  const first=Object.keys(at).filter(p=>!p.startsWith('walkthrough/')&&p!=='index.html');let done=0,next=0
+  await Promise.all(Array.from({length:6},async()=>{while(next<first.length){await link(first[next++]);$('go').textContent='Opening '+Math.round(++done/first.length*100)+'%'}}))
+  let page=await (await again('index.html')).text()
+  page=page.replace('url(thumbs.webp)',()=>`url(${urls['thumbs.webp']})`).replace('src="app.js"',()=>`src="${urls['app.js']}"`)
+  const swap=v=>Object.hasOwn(urls,v)?urls[v]:v
+  const on=(proto,name,set)=>{const d=Object.getOwnPropertyDescriptor(proto,name);Object.defineProperty(proto,name,{...d,set(v){set(this,String(v),x=>d.set.call(this,x))}})}
+  on(HTMLImageElement.prototype,'src',(im,v,set)=>set(swap(v)))
+  SVGImageElement.prototype.setAttribute=function(k,v){Element.prototype.setAttribute.call(this,k,k==='href'?swap(v):v)}
+  // The walkthrough is a page of its own inside the planner, unsealed only when it's asked for.
+  const W='walkthrough/',from=new URL(W,base).href
+  window.unsealed=(q,o)=>{let u=typeof q==='string'?q:q.url??String(q);if(/^(blob|data):/.test(u))return real(q,o);u=u.split('?')[0];if(u.startsWith(from))u=u.slice(from.length);return get(W+u)}
+  on(HTMLIFrameElement.prototype,'src',async(f,v,set)=>{
+    if(!v.startsWith(W+'index.html'))return set(v)
+    // The viewer works out addresses from its own, which would be a blob: one here.
+    const [html,code]=await Promise.all(['index.html','viewer.js'].map(n=>again(W+n).then(r=>r.text())))
+    const viewer=URL.createObjectURL(new Blob([code.replaceAll('import.meta.url',()=>JSON.stringify(from+'viewer.js'))],{type:'text/javascript'}))
+    set(URL.createObjectURL(new Blob([html.replace('<head>','').replace('<meta charset="utf-8">',()=>`<meta charset="utf-8"><base href="${from}"><script>window.fetch=(u,o)=>parent.unsealed(u,o)<\/script>`).replace(/src="viewer\.js[^"]*"/,()=>`src="${viewer}"`)],{type:'text/html'})))
+  })
+  document.open();document.write(page);document.close()
 }
 // A link can carry the passphrase after #key=. Browsers don't send that part to the site. It is cleared from the address straight away.
 const given=/^#key=([\w-]+)$/.exec(location.hash)?.[1]
 if(given)history.replaceState(null,'',location.pathname)
 $('form').onsubmit=send
 addEventListener('hashchange',()=>{if(location.hash.startsWith('#key='))location.reload()})
-const able=isSecureContext&&'serviceWorker' in navigator&&'DecompressionStream' in window
-if(!able){say('This browser can’t open the preview. Try an up-to-date browser, outside private mode.');$('go').disabled=true;$('pass').disabled=true}
-else if(await remembered().then(k=>k&&unlock(k)).catch(()=>null))enter().catch(()=>say('It didn’t open. Reload to try again.'))
-else if(given){$('pass').value=given;$('form').requestSubmit()}
-async function send(e){
-  e.preventDefault();$('go').disabled=true;$('go').textContent='Opening';say('')
-  try{const key=await unlock($('pass').value);if(key){await remember(key);await enter();return}say('That passphrase isn’t right.')}
-  catch{say('It didn’t open. Check your connection and try again.')}
-  $('go').disabled=false;$('go').textContent='Open';
+const busy=on=>{$('go').disabled=on;$('go').textContent=on?'Opening':'Open'}
+async function go(by){
+  busy(true);say('')
+  try{const key=await unlock(by);if(key){await remember(key).catch(()=>{});await enter(key);return}say('That passphrase isn’t right.')}
+  catch(e){console.error(e);say('It didn’t open. Check your connection and try again. ('+(e?.message||e)+')')}
+  busy(false)
 }
+function send(e){e.preventDefault();go($('pass').value)}
+if(!isSecureContext||!('DecompressionStream' in window)){say('This browser can’t open the preview. Try an up-to-date one.');$('go').disabled=$('pass').disabled=true}
+else if(given){$('pass').value=given;go(given)}
+else{const key=await remembered().catch(()=>null);if(key&&!$('pass').value&&document.activeElement!==$('pass')&&await unlock(key).catch(()=>null))go(key)}
 </script>
 </html>
