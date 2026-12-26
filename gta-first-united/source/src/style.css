@@ -26,7 +26,7 @@
 
 /* ---------- touch */
 html{height:100%;overscroll-behavior:none}body.touch{position:fixed;inset:0;touch-action:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;--l:max(14px,env(safe-area-inset-left));--r:max(14px,env(safe-area-inset-right));--t:max(12px,env(safe-area-inset-top));--b:max(18px,env(safe-area-inset-bottom))}
-.touch #c{touch-action:none}#title~#touch,.talking #touch{visibility:hidden}
+.touch #c,.touch #ui *{touch-action:none}.touch :is(#sub,#phone,#callbg) *{pointer-events:none}.touch :is(#title,#pause,#lift,#pass),.touch :is(#title,#pause,#lift,#pass) *{touch-action:pan-y}#title~#touch,.talking #touch{visibility:hidden}
 #touch button{position:absolute;pointer-events:auto;touch-action:none;border:2px solid #fff8;background:#0d0a12a8;color:#fff;font:700 17px Davis,sans-serif;border-radius:999px;padding:0 18px;min-height:48px}
 #touch button.dn,#touch button:active{background:var(--amber);color:var(--ink);border-color:#fff}
 #stick{position:absolute;left:calc(var(--l) + 14px);bottom:calc(var(--b) + 26px);width:124px;height:124px;border-radius:50%;border:2px solid #fff6;background:#0d0a1240;opacity:.55}#stick.on{opacity:1}#stick i{position:absolute;left:34px;top:34px;width:52px;height:52px;border-radius:50%;background:#fffc}
