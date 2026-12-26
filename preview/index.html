@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Private preview</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;padding:20px;font:16px/1.45 system-ui,sans-serif;color:#26302c;background:#faf8f3}
+form{width:100%;max-width:340px;display:grid;gap:12px}
+h1{font-size:20px;margin:0}
+label{color:#66706a;font-size:14px}
+input,button{font:inherit;width:100%;min-height:46px;border-radius:9px;padding:9px 12px}
+input{border:1px solid #c9cbc0;background:#fff;color:inherit}
+button{border:0;background:#2f6b57;color:#fff;font-weight:600;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:2px solid #2f6b57;outline-offset:2px}
+p{margin:0;min-height:1.45em;font-size:14px;color:#b3362b}
+</style>
+<form id="form">
+  <h1>Private preview</h1>
+  <label for="pass">Passphrase</label>
+  <input id="pass" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required autofocus>
+  <button id="go">Open</button>
+  <p id="say" role="alert"></p>
+</form>
+<script type="module">
+import {unlock,remembered,remember} from './crypt.js'
+const $=id=>document.getElementById(id),say=t=>$('say').textContent=t
+async function enter(){
+  const r=await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'})
+  const w=r.installing||r.waiting||r.active
+  if(w.state!=='activated')await new Promise((yes,no)=>w.addEventListener('statechange',()=>{if(w.state==='activated')yes();else if(w.state==='redundant')no(Error('worker'))}))
+  location.replace('app/index.html'+location.hash)
+}
+const able=isSecureContext&&'serviceWorker' in navigator&&'DecompressionStream' in window
+if(!able){say('This browser can’t open the preview. Try an up-to-date browser, outside private mode.');$('go').disabled=true}
+else if(await remembered().then(k=>k&&unlock(k)).catch(()=>null))enter().catch(()=>say('It didn’t open. Reload to try again.'))
+$('form').onsubmit=async e=>{
+  e.preventDefault();$('go').disabled=true;$('go').textContent='Opening';say('')
+  try{const key=await unlock($('pass').value);if(key){await remember(key);await enter();return}say('That passphrase isn’t right.')}
+  catch{say('It didn’t open. Check your connection and try again.')}
+  $('go').disabled=false;$('go').textContent='Open';$('pass').select()
+}
+</script>
+</html>
