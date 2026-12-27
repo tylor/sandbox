@@ -2,7 +2,7 @@
 
 blender -b --factory-startup --python render-game.py -- shot.json
 
-The game (src/shoot.js) sends its scene with each material named for what it is: PLAIN, WET (ground the rain shines
+The game (src/shoot.js) sends its scene with each material named for what it is: PLAIN, PLAINF (seen only from the front), WET (ground the rain shines
 up), LEAF (tree crowns and bushes), GLASS, LINER, WATER, UNLIT and UNLITFOG (painted scenery that makes its own light), and SKY (the painted sky).
 An empty called GAME carries the weather, the sun, the fog and the lamps.
 """
@@ -53,9 +53,9 @@ for kind in ("METAL", "OPTIX", "CUDA", "HIP"):
         scene.cycles.device = "GPU"
         break
 c = scene.cycles
-# Flat, clean surfaces settle quickly, so only Best goes all the way.
-c.samples, c.use_adaptive_sampling, c.adaptive_threshold = shot["samples"], True, .03 if shot["samples"] > 300 else .1
-c.adaptive_min_samples = 16
+# Outdoors settles quickly. Rooms lit by lamps need longer, or the shadows come out smudged.
+c.samples, c.use_adaptive_sampling, c.adaptive_threshold = shot["samples"], True, .03 if shot["samples"] > 300 else .04 if inside else .1
+c.adaptive_min_samples = 64 if inside else 16
 c.use_denoising, c.denoiser = True, "OPENIMAGEDENOISE"
 c.max_bounces, c.diffuse_bounces, c.transparent_max_bounces, c.sample_clamp_indirect = 6, 3, 16, 6
 c.caustics_reflective = c.caustics_refractive = False
@@ -158,7 +158,7 @@ for material in list(bpy.data.materials):
         link(grit.outputs[0], bump.inputs["Height"])
         link(bump.outputs[0], shader.inputs["Normal"])
         shader.inputs["Coat Weight"].default_value, shader.inputs["Coat Roughness"].default_value = .35*wet, .12
-    elif kind == "PLAIN":
+    elif kind in ("PLAIN", "PLAINF"):
         image = next((k for k in tree.nodes if k.type == "TEX_IMAGE" and k.image), None)
         if image and min(image.image.size) >= 128 and rough.default_value > .7:
             bump = new(tree, "Bump", Strength=.18, Distance=.01)
@@ -167,7 +167,27 @@ for material in list(bpy.data.materials):
         glow = shader.inputs["Emission Strength"]
         if glow.default_value > 1:
             glow.default_value *= 1.5 + 2*dark
-    link(fogged(tree, shader.outputs[0]), out.inputs[0])
+    finished = fogged(tree, shader.outputs[0])
+    if kind == "PLAINF" and inside:
+        # The game never draws the back of these, and in places the underside of one floor sits just above the next.
+        # So undersides vanish from above, and lamplight goes through them. The tops still keep the sun out.
+        face, split, way, true_up, under, light, hidden, vanish, gone, choose = (tree.nodes.new("ShaderNode" + k) for k in ("NewGeometry", "SeparateXYZ", "Math", "Math", "Math", "LightPath", "Math", "Math", "BsdfTransparent", "MixShader"))
+        way.operation, true_up.operation, under.operation, hidden.operation, vanish.operation = "MULTIPLY_ADD", "MULTIPLY", "LESS_THAN", "MAXIMUM", "MULTIPLY"
+        way.inputs[1].default_value, way.inputs[2].default_value, under.inputs[1].default_value = -2, 1, -.7
+        link(face.outputs["True Normal"], split.inputs[0])
+        link(face.outputs["Backfacing"], way.inputs[0])       # Blender turns the normal to face the ray: turn it back
+        link(split.outputs["Z"], true_up.inputs[0])
+        link(way.outputs[0], true_up.inputs[1])
+        link(true_up.outputs[0], under.inputs[0])
+        link(face.outputs["Backfacing"], hidden.inputs[0])
+        link(light.outputs["Is Shadow Ray"], hidden.inputs[1])
+        link(under.outputs[0], vanish.inputs[0])
+        link(hidden.outputs[0], vanish.inputs[1])
+        link(vanish.outputs[0], choose.inputs[0])
+        link(finished, choose.inputs[1])
+        link(gone.outputs[0], choose.inputs[2])
+        finished = choose.outputs[0]
+    link(finished, out.inputs[0])
 
 
 
@@ -256,7 +276,19 @@ def grow(leaf, small):
     out.operation = "MULTIPLY"
     link(world[2].outputs[0], bough.inputs["Vector"])
     link(bough.outputs[0], reach.inputs["Value"])
-    link(reach.outputs[0], out.inputs[0])
+    if small:
+        link(reach.outputs[0], out.inputs[0])
+    else:
+        # Hedges are kept trim. Only the crowns overhead run wild.
+        high_up, height, trim = add("ShaderNodeSeparateXYZ"), add("ShaderNodeMapRange"), add("ShaderNodeMath")
+        trim.operation = "MULTIPLY"
+        for key, value in (("From Min", 2.4), ("From Max", 4.5), ("To Min", .12), ("To Max", 1)):
+            height.inputs[key].default_value = value
+        link(world[2].outputs[0], high_up.inputs[0])
+        link(high_up.outputs["Z"], height.inputs["Value"])
+        link(height.outputs[0], trim.inputs[0])
+        link(reach.outputs[0], trim.inputs[1])
+        link(trim.outputs[0], out.inputs[0])
     link(next(s for s in jump.outputs if s.type == "VALUE"), out.inputs[1])
     link(scatter.outputs["Normal"], by.inputs[0])
     link(out.outputs[0], by.inputs["Scale"])
@@ -353,7 +385,7 @@ for q in info["lamps"]:
         # Hang it from whatever ceiling is really there: some rooms have a lower one than the fittings expect.
         at = UP @ Vector(q["p"])
         hit, where, *_ = scene.ray_cast(bpy.context.evaluated_depsgraph_get(), at - Vector((0, 0, 1.7)), Vector((0, 0, 1)), distance=1.68)
-        o = lamp("AREA", 48, q["c"], q["p"], (0, -1, 0), shape="DISK", size=.62)
+        o = lamp("AREA", 26 if q["p"][1] > 30 else 48, q["c"], q["p"], (0, -1, 0), shape="DISK", size=.62)
         o.location = (at.x, at.y, (where.z if hit else at.z) - .07)
         o.visible_glossy = False
     elif dark < .15:
