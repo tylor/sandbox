@@ -3,13 +3,13 @@
 import * as THREE from 'three'; import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const Y = -.16, LAYER = 3, U = { mT: { value: null }, mB: { value: null }, mM: { value: new THREE.Matrix4() }, mK: { value: 0 }, mR: { value: 0 }, mt: { value: 0 } };
 // make a ground material reflective
-export function wetSheen(m, s = 1) {
+export function wetSheen(m, s = 1, worn = false) {
   m.onBeforeCompile = o => { Object.assign(o.uniforms, U); o.vertexShader = o.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMw;').replace('#include <project_vertex>', '#include <project_vertex>\nvMw=(modelMatrix*vec4(transformed,1.)).xyz;');
     o.fragmentShader = o.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vMw;uniform sampler2D mT,mB;uniform mat4 mM;uniform float mK,mR,mt;float mh(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}float mn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mh(i),mh(i+vec2(1,0)),f.x),mix(mh(i+vec2(0,1)),mh(i+vec2(1,1)),f.x),f.y);}`).replace('#include <opaque_fragment>', `if(mK>.002){vec4 q=mM*vec4(vMw,1.);vec2 uv=q.xy/q.w,g=vMw.xz;float dv=distance(vMw,cameraPosition),far=1.-smoothstep(8.,30.,dv),pd=1.-smoothstep(.1,.36,roughnessFactor),c=clamp(normalize(cameraPosition-vMw).y,0.,1.);
+varying vec3 vMw;uniform sampler2D mT,mB;uniform mat4 mM;uniform float mK,mR,mt;float mh(vec2 p){return fract(sin(dot(p,vec2(12.9,78.2)))*43758.5);}float mn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mh(i),mh(i+vec2(1,0)),f.x),mix(mh(i+vec2(0,1)),mh(i+vec2(1,1)),f.x),f.y);}`).replace('#include <map_fragment>', '#include <map_fragment>\n' + (worn ? 'diffuseColor.rgb*=mix(.8,1.12,mn(vMw.xz*.23))*mix(.92,1.06,mn(vMw.xz*.9+40.));' : '')) /* so big stretches of the same texture don't look tiled */.replace('#include <opaque_fragment>', `if(mK>.002){vec4 q=mM*vec4(vMw,1.);vec2 uv=q.xy/q.w,g=vMw.xz;float dv=distance(vMw,cameraPosition),far=1.-smoothstep(8.,30.,dv),pd=1.-smoothstep(.1,.36,roughnessFactor),c=clamp(normalize(cameraPosition-vMw).y,0.,1.);
 vec2 rp=vec2(mn(g*5.+mt*2.1),mn(g*5.+vec2(37.,11.)-mt*2.4))-.5;uv+=rp*vec2(.012,.03)*far*(.35+.65*mR);vec3 soft=texture2D(mB,uv).rgb,sharp=min(texture2D(mT,uv).rgb,vec3(1.2));float n1=mn(g*11.),n2=mn(g*31.+7.),nr=1.-smoothstep(3.5,9.,dv),grit=mix(1.,.3+1.4*n1*mix(1.,.35+1.3*n2,nr),.85*(1.-smoothstep(7.,22.,dv)));
 float F=.06+.94*pow(1.-c,4.2);outgoingLight=mix(outgoingLight,mix(soft*grit,max(sharp,soft*.8),pd*.7),clamp(F*mix(.78,1.,pd)*${s.toFixed(2)}*mK,0.,.92));}
-#include <opaque_fragment>`); }; m.customProgramCacheKey = () => 'wet' + s; return m;
+#include <opaque_fragment>`); }; m.customProgramCacheKey = () => 'wet' + s + worn; return m;
 }
 export function buildMirror({ R, scene, city, building, cars, van, lights, sky, lite }) {
   const g = new THREE.Group(); g.matrixAutoUpdate = false; scene.add(g); sky.layers.enable(LAYER); scene.traverse(o => { if (o.isLight) o.layers.enable(LAYER); }); scene.updateMatrixWorld();
