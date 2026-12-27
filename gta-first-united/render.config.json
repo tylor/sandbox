@@ -1,0 +1,1 @@
+{"name":"game","script":"source/tools/render-game.py","lights":["mix","rain","clear","sunset"],"origins":["http://localhost:5200","http://127.0.0.1:5200"]}

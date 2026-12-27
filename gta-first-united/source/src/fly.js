@@ -2,7 +2,7 @@
 import { TOUCH, stick, look } from './touch.js';
 const SPEEDS = [2, 8, 30, 120], r = (v, k) => Math.round(v * k) / k;
 // name: eye, what it looks at. L(n) is the floor height of level n (6 is June's suite)
-const SPOTS = L => ({
+export const SPOTS = L => ({
   'The building': [[-7, 21, -84], [20, 15, -18]], 'From above': [[18, 115, -34], [18, 0, -34.5]], 'House posts': [[9, 2.2, -46], [5.5, 2.6, -38]],
   'Dining hall': [[7.4, 2.5, -21.6], [12, 1, -13]], 'Courtyard': [[23.6, L(2) + 2, -18], [31, L(2) + 1.8, -8]], 'Knitting circle': [[12, L(3) + 1.9, -28.4], [8, L(3) + 1, -27]], 'Chair yoga': [[9.2, L(3) + 2, -17.5], [9.2, L(3) + .9, -11]], 'Roof deck': [[30, L(4) + 2, -17.5], [32, L(4) + 1, -6]], 'June’s home': [[33, L(6) + 1.7, -26.6], [35.6, L(6) + 1, -21]], 'The rooftop view': [[24.6, L(5) + 2, -33.4], [18, L(5) + 1.4, -70]],
   'Carnegie Library': [[-128, 4, -62], [-150, 9, -38]], 'Chinatown': [[-58, 5, 40], [-140, 6, 40]], 'Firehall Arts Centre': [[1, 4, -143], [-20, 5, -122]], 'St. James’ Church': [[-9, 5, -124], [8, 9, -152]], 'Oppenheimer Park': [[96, 13, -146], [150, 0, -200]], 'Chapel Arts': [[108, 5, -136], [92, 4, -112]] });
@@ -20,14 +20,17 @@ export function makeFly(K, LV) {
   panel.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { f[b.dataset.f] = !f[b.dataset.f]; label(); b.blur(); }); panel.querySelectorAll('[data-s]').forEach(i => { i.oninput = () => { const k = i.dataset.s; f[k] = k === 'fov' ? +i.value : i.value / 100; t = 1; }; i.onchange = () => i.blur(); });
   sel.onchange = () => { if (spots[sel.value]) goto(spots[sel.value]); sel.value = ''; sel.blur(); if (TOUCH) open(false); };
   for (const id of ['fUp', 'fDown']) { const b = $(id), set = on => { held[id] = on; b.classList.toggle('dn', on); }; b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch { } set(true); }); for (const e of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(e, () => set(false)); addEventListener('blur', () => set(false)); }
-  addEventListener('wheel', e => { if (panel.contains(e.target)) return; f.speed = Math.max(0, Math.min(SPEEDS.length - 1, f.speed - Math.sign(e.deltaY))); label(); }, { passive: true });
-  addEventListener('keydown', e => { if (e.repeat || e.metaKey || e.ctrlKey) return; if (e.code === 'KeyO') { hide(false); open(panel.hidden); } if (e.code === 'KeyH') hide(!el.classList.contains('off')); });
+  addEventListener('wheel', e => { if (panel.contains(e.target) || f.still || f.away) return; f.speed = Math.max(0, Math.min(SPEEDS.length - 1, f.speed - Math.sign(e.deltaY))); label(); }, { passive: true });
+  addEventListener('keydown', e => { if (e.repeat || e.metaKey || e.ctrlKey || f.still || f.away) return; if (e.code === 'KeyO') { hide(false); open(panel.hidden); } if (e.code === 'KeyH') hide(!el.classList.contains('off')); });
   f.move = dt => {
     f.dt = dt; const zoom = Math.min(1, (f.fov ?? 62) / 62); f.yaw -= look.dx * .005 * zoom; f.pitch = Math.max(-1.55, Math.min(1.55, f.pitch - look.dy * .005 * zoom)); look.dx = look.dy = 0;
     const k = (...c) => c.some(q => K[q]) ? 1 : 0, fw = k('KeyW', 'ArrowUp') - k('KeyS', 'ArrowDown') + stick.y, rt = k('KeyD', 'ArrowRight') - k('KeyA', 'ArrowLeft') + stick.x, up = k('KeyE') - k('KeyQ') + (held.fUp ? 1 : 0) - (held.fDown ? 1 : 0), s = SPEEDS[f.speed] * (k('ShiftLeft', 'ShiftRight') ? 4 : 1), c = Math.cos(f.pitch), sy = Math.sin(f.yaw), cy = Math.cos(f.yaw);
     [-sy * c * fw + cy * rt, Math.sin(f.pitch) * fw + up, -cy * c * fw - sy * rt].forEach((w, i) => { v[i] += (w * s - v[i]) * Math.min(1, dt * 9); }); f.x += v[0] * dt; f.y += v[1] * dt; f.z += v[2] * dt;
     if ((t += dt) > 1) { t = 0; $('fAt').textContent = `${r(f.x, 10)}, ${r(f.y, 10)}, ${r(f.z, 10)}`; const a = `?debug=fly&at=${r(f.x, 10)},${r(f.y, 10)},${r(f.z, 10)},${r(f.yaw, 100)},${r(f.pitch, 100)}&rain=${Math.round(f.rain * 100)}&sun=${Math.round(f.dusk * 100)}` + (f.fov ? '&fov=' + f.fov : '') + (f.cars ? '' : '&cars=0') + (f.people ? '' : '&people=0') + ['doors', 'crows', 'freeze'].map(k => f[k] ? `&${k}=1` : '').join(''); if (a !== was) { was = a; try { history.replaceState(null, '', a); } catch { } } }
   };
+  f.sync = label;
+  // Local only: the planners' camera, for Blender
+  f.studio = (shoot, show) => { const d = $('fHide').parentElement; for (const [t, fn] of [['Take a picture', shoot], ['Pictures', show]]) { const b = document.createElement('button'); b.textContent = t; b.onclick = () => { b.blur(); fn(true); }; d.append(b); } const p = el.querySelector('p'); if (p) p.innerHTML += '<br>C for the Blender camera'; };
   f.apply = cam => { cam.rotation.set(f.pitch, f.yaw, 0, 'YXZ'); cam.position.set(f.x, f.y, f.z); };
   return f;
 }
