@@ -27,7 +27,7 @@ export const wet = { m: [], k: -1, f: [], lit(k) { for (const m of wet.f) m.emis
 export const cars = []; const rnd = (a, b) => a + Math.random() * (b - a);
 let seed = 7; const sr = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 // A Vancouver trolley bus, from a photo: charcoal up top, blue at the nose sweeping back into silver, a yellow line between, and yellow poles. No logos, no ads.
-const ROUTES = { 20: 'DOWNTOWN', 16: 'ARBUTUS' }; // the ones that really run west on Hastings at Dunlevy
+const ROUTES = { 14: 'UBC', 16: 'ARBUTUS' }; // standard-length buses that really run west on Hastings at Dunlevy (the 20 is usually an articulated one)
 function trolley(g, B, M, dark, L, W, no) {
   const CH = '#34363a', BL = '#1f4fc0', SI = '#a3a6a8', YE = '#f0b323', GL = '#1b2a30', H = 256;
   B(W - .02, 1.75, L - .02, M(0x34363a), 0, 2.12, 0); B(W - .02, .95, L * .42, M(0x1f4fc0), 0, .83, L * .285); B(W - .02, .95, L * .58 - .02, M(0xa3a6a8), 0, .83, -L * .205);
@@ -144,7 +144,7 @@ export function buildCity(scene) {
   // parked + moving traffic
   const cols = [0x8c2f2f, 0x2f4f7a, 0xd9d6cf, 0x24262a, 0x6a7f6c, 0xb8bcc2, 0xc78a2c]; for (let x = -250; x < 168; x += 7.5) for (const z of [-42.9, -56.2]) { if (sr() < .5 || AVES.some(c => x > c.x0 - 8 && x < c.x1 + 8) || (z > -45 && x > 0 && x < 46)) continue; const pk = sr() * 7 | 0; if (z < -50 && x > 82 && x < 105 || dug(x, z)) continue; /* room to come round the corner */ const c = carMesh(cols[pk]); c.position.set(x, -.15, z); c.rotation.y = z > -45 ? Math.PI / 2 : -Math.PI / 2; root.add(c); cars.push({ m: c, x, z, hx: 2.2, hz: .9, v: 0 }); }
   for (const [x, z, k] of [[115.9, -118, 1], [115.9, -104, 3], [115.9, -82, 0], [115.9, -74, 6], [106.1, -28, 4], [106.1, -14, 1], [115.9, -20, 5], [115.9, 6, 2], [106.1, 14, 0], [106.1, 62, 6], [115.9, 70, 3], [106.1, 84, 5], [115.9, 96, 0], [115.9, 110, 2]]) { if (dug(x, z)) continue; const c = carMesh(cols[k]); c.position.set(x, -.15, z); c.rotation.y = x > 110 ? Math.PI : 0; root.add(c); cars.push({ m: c, x, z, hx: .9, hz: 2.2, v: 0 }); }
-  const mv = (x, z, d, k, c, v) => { const m = carMesh(c, k); m.position.set(x, -.15, z); m.rotation.y = d * Math.PI / 2; root.add(m); cars.push({ m, x, z, hx: m.L / 2, hz: m.W / 2, v: d * v, vmax: v, d }); }; mv(-100, -47.5, 1, 'car', 0x2f4f7a, 8); mv(-40, -51.6, -1, 'car', 0xd9d6cf, 9); mv(60, -51.6, -1, 'bus', 20, 7); mv(225, -51.6, -1, 'bus', 16, 7.2); mv(-200, -47.5, 1, 'car', 0x8c2f2f, 8.5); mv(170, -51.6, -1, 'car', 0x24262a, 8); mv(40, -47.5, 1, 'car', 0xe0b23c, 8); mv(-260, -51.6, -1, 'car', 0x6a7f6c, 8.5);
+  const mv = (x, z, d, k, c, v) => { const m = carMesh(c, k); m.position.set(x, -.15, z); m.rotation.y = d * Math.PI / 2; root.add(m); cars.push({ m, x, z, hx: m.L / 2, hz: m.W / 2, v: d * v, vmax: v, d }); }; mv(-100, -47.5, 1, 'car', 0x2f4f7a, 8); mv(-40, -51.6, -1, 'car', 0xd9d6cf, 9); mv(60, -51.6, -1, 'bus', 14, 7); mv(225, -51.6, -1, 'bus', 16, 7.2); mv(-200, -47.5, 1, 'car', 0x8c2f2f, 8.5); mv(170, -51.6, -1, 'car', 0x24262a, 8); mv(40, -47.5, 1, 'car', 0xe0b23c, 8); mv(-260, -51.6, -1, 'car', 0x6a7f6c, 8.5);
   cars.forEach((c, i) => { if (!c.d && i % 5 > 1) { c.m.off = true; c.m.hl.emissiveIntensity = c.m.tl.emissiveIntensity = 0; c.m.hl.color.setHex(0xb9b8b0); } }); // most parked cars have their lights off
   sideStreets({ root, S, cols }); for (const [m, l] of paint) { const o = new THREE.Mesh(mergeGeometries(l), m); o.receiveShadow = true; root.add(o); } roadWork(root, S); return root;
 }
