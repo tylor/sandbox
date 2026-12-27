@@ -11,6 +11,7 @@ export const toast = (t, ms = 2200) => flash('toast', t, ms), radioUI = s => fla
 let lastP = null; export const reshow = () => { if (lastP && performance.now() - lastP.t < 9000) { const l = lastP; lastP = null; flash('place', l.h, 7000); } };
 export const placeHide = () => { clearTimeout(timers.place); $('place').classList.remove('on'); lastP = null; };
 export const placeCard = (p, n, wait) => { const h = `<h2>${p.name}</h2><p>${p.fact}<br><small>Discovered ${n}/${PLACES.length}</small></p>`; lastP = { t: performance.now(), h }; flash('place', wait ? h + `<div class="go">${TOUCH ? 'Tap to continue' : 'Click or <kbd>Space</kbd> to continue'}</div>` : h, wait ? 1e8 : 8000); };
+export const sockCard = (s, n, N) => { lastP = null; flash('place', `<h2>${s.name}</h2><p>${s.text}<br><small>Lost sock ${n} of ${N}</small></p><div class="go">${TOUCH ? 'Tap to continue' : 'Click or <kbd>Space</kbd> to continue'}</div>`, 1e8); };
 export const placeName = t => { if (!$('place').classList.contains('on')) flash('place', `<h2>${t}</h2>`, 2600); };
 export const objective = h => $('obj').innerHTML = h; export const hint = (h, ms = 7000) => { const e = $('hint'); e.innerHTML = h; e.style.display = h ? 'block' : 'none'; clearTimeout(timers.h); if (h) timers.h = setTimeout(() => e.style.display = 'none', ms); };
 let actT; export const act = t => { if (actT !== t) { actT = t; setAct(t); } };

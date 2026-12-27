@@ -1,6 +1,7 @@
 // Shortcuts for testing: ?go lists them all, ?go=<name> starts there. main.js jump() does the setting up.
 // name: [label, step, level, x, z, yaw (null = face the route), stars, places already found]
 const E = -Math.PI / 2, W = Math.PI / 2, S = Math.PI, story = ['posts', 'hub', 'dining', 'legal', 'deck', 'court', 'foot'], all = [...story, 'cafe', 'showers', 'women', 'multi', 'home'];
+import { SOCKS } from './socks.js';
 export const JUMPS = {
   finale: ['The final scene', 'free', 5, 24.6, -34.4, 0, 5, all],
   roof: ['On the roof, just before the final scene', 'free', 5, 18.1, -34.8, 0, 5, all],
@@ -24,4 +25,5 @@ export const JUMPS = {
   knitting: ['Knitting Circle', 'free', 3, 16, -28.4, W, 5, story],
   june: ['June, in the caf\u00e9', 'free', 1, 22.6, -30.4, E, 5, story],
   home: ['June\u2019s home tour', 'free', 1, 24.8, -30.4, E, 5, story],
+  ...Object.fromEntries(SOCKS.map((s, i) => { const [x, z, r] = s.at; return ['sock' + (i + 1), ['Lost sock: ' + s.name, 'van', 1, x + Math.sin(r) * 1.7, z + Math.cos(r) * 1.7, r, 0, []]]; })),
 };
