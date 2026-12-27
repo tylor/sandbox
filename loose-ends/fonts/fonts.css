@@ -1,0 +1,9 @@
+/* Anybody and Schibsted Grotesk, latin, under the SIL Open Font Licence (the OFL files beside this). */
+@font-face {
+  font-family: 'Anybody'; font-style: normal; font-weight: 400 800; font-display: swap;
+  src: url(anybody-latin.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Schibsted Grotesk'; font-style: normal; font-weight: 400 700; font-display: swap;
+  src: url(schibsted-grotesk-latin.woff2) format('woff2');
+}
