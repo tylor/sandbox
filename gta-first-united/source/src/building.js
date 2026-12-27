@@ -6,7 +6,7 @@ const grids = {}; let G; const doors = [];
 const img = src => new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = j; i.src = src; });
 
 export async function loadBuilding(scene, onProgress, lite = false) {
-  const [hdr, buf] = await Promise.all([fetch('assets/building.json').then(r => r.json()), fetch('assets/building.bin').then(async r => {
+  const [hdr, buf] = await Promise.all([fetch('assets/building.json').then(r => r.json()), fetch('assets/building.bin?v=2').then(async r => {
     const tot = 12.7e6, rd = r.body.getReader(), parts = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; onProgress?.(Math.min(1, n / tot)); }
     const o = new Uint8Array(n); let p = 0; for (const a of parts) { o.set(a, p); p += a.length; } return o.buffer; })]);
   G = hdr.grid; Object.entries(hdr.levels).forEach(([k, v]) => LV[k] = v);
@@ -14,13 +14,15 @@ export async function loadBuilding(scene, onProgress, lite = false) {
 
   const std = o => new THREE.MeshStandardMaterial({ roughness: .85, ...o });
   const M = {
-    solid: std({ vertexColors: true }), glass: new THREE.MeshStandardMaterial({ color: 0x9fc4cc, transparent: true, opacity: .2, roughness: .05, metalness: .4, side: THREE.DoubleSide, depthWrite: false }),
+    solid: std({ vertexColors: true }), door: std({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -8 }) /* doors sit in the same plane as the walls around them; the door wins */, glass: new THREE.MeshStandardMaterial({ color: 0x9fc4cc, transparent: true, opacity: .2, roughness: .05, metalness: .4, side: THREE.DoubleSide, depthWrite: false }),
     glassT: new THREE.MeshStandardMaterial({ color: 0x5d7f92, roughness: .08, metalness: .75, side: THREE.DoubleSide }),
     wood: std({ map: wood(), roughness: .6 }), slat: std({ map: slats() }), paver: std({ map: paver() }), white: std({ color: 0xf1eee8 }), conc: std({ map: noise(176, 172, 166, 6) }), roof: std({ color: 0x9a958d }) };
   const make = (s, uv) => {
     const q = new Uint16Array(buf, s.p, s.n * 9), pos = new Float32Array(q.length); for (let i = 0; i < q.length; i++) pos[i] = q[i] * hdr.scale + hdr.off[i % 3];
     // The model has a dropped ceiling running straight through the open stair on L1 and L2 (chest height at the landings). Collapse those panels.
     if (s.mat === 'solid' && (s.level === 1 || s.level === 2)) { const y0 = [0, 2.94, 7.04][s.level], y1 = y0 + .1; tri: for (let i = 0; i < pos.length; i += 9) { for (let k = i; k < i + 9; k += 3) if (pos[k] < 15.4 || pos[k] > 21.5 || pos[k + 1] < y0 || pos[k + 1] > y1 || pos[k + 2] < -36.6 || pos[k + 2] > -31.5) continue tri; pos.fill(0, i, i + 9); } }
+    // Walls and fixtures on one storey end at exactly the height of the next floor up, so their tops flicker through it. Tuck those tops just underneath.
+    if (s.mat === 'solid' || s.mat === undefined) for (let i = 0; i < pos.length; i += 9) { const y = pos[i + 1]; if (Math.abs(pos[i + 4] - y) > .003 || Math.abs(pos[i + 7] - y) > .003) continue; for (const k of [1, 2, 3, 4]) if (y > LV[k] - .0125 && y < LV[k] + .004) { pos[i + 1] = pos[i + 4] = pos[i + 7] = LV[k] - .02; break; } }
     if (s.level != null && s.mat !== 'glass') voxelize(pos);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.computeVertexNormals();
     const c = new Uint8Array(buf, s.c, s.n * 3), col = new Uint8Array(s.n * 9); const t = new THREE.Color();
@@ -47,14 +49,16 @@ export async function loadBuilding(scene, onProgress, lite = false) {
   for (const d of hdr.doors) {
     const e = { ...d, parts: [], a: 0 };
     for (const p of d.parts) { const piv = new THREE.Group(); piv.position.set(p.piv[0], 0, p.piv[1]);
-      for (const [k, mat] of [['solid', M.solid], ['glass', M.glass]]) if (p[k].n) { let g = make(p[k]); if (k === 'solid') g = unframe(g, d); g.translate(-p.piv[0], 0, -p.piv[1]); const o = new THREE.Mesh(g, mat); o.castShadow = k === 'solid' && !lite; o.receiveShadow = true; piv.add(o); }
+      for (const [k, mat] of [['solid', M.door], ['glass', M.glass]]) if (p[k].n) { let g = make(p[k]); if (k === 'solid') g = unframe(g, d); g.translate(-p.piv[0], 0, -p.piv[1]); const o = new THREE.Mesh(g, mat); o.castShadow = k === 'solid' && !lite; o.receiveShadow = true; piv.add(o); }
       root.add(piv); { const ux = d.c[0] - p.piv[0], uz = d.c[2] - p.piv[1], l = Math.hypot(ux, uz) || 1; e.parts.push({ piv, sgn: p.sgn, ux: ux / l, uz: uz / l, len: d.parts.length > 1 ? d.w / 2 : d.w }); } }
     // The dining hall door is three glass panels, and the export cut the middle one in half. Two whole leaves instead.
     if (d.level === 1 && Math.abs(d.c[0] - 7.85) < .1) e.parts.forEach(({ piv }, i) => { piv.clear(); const s = Math.sign(d.c[0] - d.parts[i].piv[0]), w = d.w / 2 - .02, fr = std({ color: 0xe9e4da, roughness: .5 }), B = (a, h, t, x, y, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(a, h, t), m); o.position.set(s * x, y, 0); o.castShadow = m === fr && !lite; o.receiveShadow = m === fr; piv.add(o); }; B(w - .1, 2, .012, w / 2, 1.06, M.glass); for (const y of [.04, 2.1]) B(w, .07, .045, w / 2, y, fr); for (const x of [.03, w - .03]) B(.06, 2.13, .045, x, 1.065, fr); B(.03, .4, .11, w - .13, 1.05, std({ color: 0x2a2a2e })); });
+    // Level 3's folding wall comes through as two enormous swinging doors. Fold it open against either side instead, for good.
+    if (d.level === 3 && d.w > 5) { e.parts.forEach(q => root.remove(q.piv)); e.parts = []; e.prop = true; e.a = 1; const fold = std({ color: 0xc27350, roughness: .7 }), h = d.hi[1] - d.lo[1] - .1; for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const o = new THREE.Mesh(new THREE.BoxGeometry(.055, h, .86), fold); o.position.set((s < 0 ? d.lo[0] : d.hi[0]) - s * (.13 + i * .1), d.lo[1] + h / 2 + .02, d.c[2]); o.rotation.y = s * (i % 2 ? .05 : -.05); o.castShadow = !lite; o.receiveShadow = true; root.add(o); } for (const s of [-1, 1]) { const x = s < 0 ? d.lo[0] : d.hi[0] - .4; setBox(3, x, d.c[2] - .43, x + .4, d.c[2] + .43); } }
     const p0 = d.parts[0].piv, p1 = d.parts[1]?.piv || [d.c[0], d.c[2]], sx = d.hi[0] - d.lo[0], sz = d.hi[2] - d.lo[2]; let ux = p1[0] - p0[0], uz = p1[1] - p0[1]; if (sz < sx * .4) { ux = 1; uz = 0; } else if (sx < sz * .4) { ux = 0; uz = 1; } const ul = Math.hypot(ux, uz) || 1; e.ux = ux / ul; e.uz = uz / ul;
     doors.push(e);
   }
-  if (frames.length) put(mergeGeometries(frames), M.solid); if (location.search.includes('manual')) window.STUCK = stuck;
+  if (frames.length) put(mergeGeometries(frames), M.door); if (location.search.includes('manual')) window.STUCK = stuck;
   // The fixed glass beside the inner entrance door. export_level.py leaves it out, so it's rebuilt here from the model's own measurements.
   { const B = (w, h, t, x, y, z, m, rz = 0) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, t), m); o.position.set(x, y, z); o.rotation.set(0, .15, rz); o.castShadow = m !== M.glass; o.receiveShadow = m !== M.glass; root.add(o); }, f = std({ color: 0xe9e4da }); B(.7, 1.31, .02, 3.2, .715, -31.215, M.glass); B(.66, 1.59, .02, 3.23, 2.225, -31.22, M.glass); B(.6, 2.96, .02, 3.91, 1.54, -31.32, M.glass); B(1.44, .06, .13, 3.53, .03, -31.265, f); B(.72, .06, .13, 3.21, 1.4, -31.22, f); for (const [x, z] of [[3.59, -31.285], [4.23, -31.36]]) B(.07, 2.4, .13, x, 1.24, z, f); B(.07, .74, .13, 2.905, 2.09, -31.2, f, -.26); for (let x = 2.8; x < 4.28; x += .1) setBox(1, x, -31.2 - (x - 2.9) * .15, x, -31.2 - (x - 2.9) * .15); }
   await brickBox(root); await housePosts(root); featureWalls(root); return { root, M, hdr };
@@ -126,8 +130,9 @@ export function updateDoors(dt, p, route, cam) {
   for (const d of doors) { const near = Math.abs(p.y - LV[d.level]) < 1.2 ? Math.hypot(p.x - d.c[0], p.z - d.c[2]) : 99; let t = d.prop ? 1 : 0;
     if (near < 4.5) { if (segs.some(s => crosses(d, ...s) >= 0)) t = 1; else if (push && crosses(d, ...push) >= 0) { const q = crosses(d, ...push) * 1.6 + .45; if (!solid(d.level, p.x + p.dx * q, p.z + p.dz * q, .15)) t = 1; } else if (d.a > 0 && (near < 1.25 || crosses(d, p.x, p.z, cam.x, cam.z) >= 0)) t = 1; }
     if (d.a !== t) { if (!d.a) swingFrom(d, p.x, p.z); d.a += Math.sign(t - d.a) * Math.min(Math.abs(t - d.a), dt * 3.8); pose(d); }
-    if (d.a > 0 && near < 7) for (const q of d.parts) { const [ex, ez] = tip(q), px = q.piv.position.x, pz = q.piv.position.z, hit = segD(p.x, p.z, px, pz, ex, ez) < .34 || p.carry && segD(p.x + Math.sin(p.yaw) * .45, p.z + Math.cos(p.yaw) * .45, px, pz, ex, ez) < .42 || cut2(p.x, p.z, cam.x, cam.z, px, pz, ex, ez) || segD(cam.x, cam.z, px, pz, ex, ez) < .3; q.hid = hit ? .25 : (q.hid || 0) - dt; veil(q, q.hid > 0); } else for (const q of d.parts) if (q.veiled) { q.hid = 0; veil(q, false); } /* shut or far away: always solid again */ } }
-const GHOST = new THREE.MeshBasicMaterial({ color: 0xe9e4da, transparent: true, opacity: .16, depthWrite: false }), veil = (q, on) => { if (!!q.veiled === on) return; q.veiled = on; q.piv.children.forEach(o => { o.userData.mat ??= o.material; o.userData.sh ??= o.castShadow; o.material = on ? GHOST : o.userData.mat; o.castShadow = !on && o.userData.sh; }); };
+    if (d.a > 0 && near < 7) for (const q of d.parts) { const [ex, ez] = tip(q), px = q.piv.position.x, pz = q.piv.position.z, you = segD(p.x, p.z, px, pz, ex, ez) < .34 || p.carry && segD(p.x + Math.sin(p.yaw) * .45, p.z + Math.cos(p.yaw) * .45, px, pz, ex, ez) < .42, lens = cut2(p.x, p.z, cam.x, cam.z, px, pz, ex, ez) || segD(cam.x, cam.z, px, pz, ex, ez) < .45; if (you || lens) { q.hid = .25; q.to = lens ? 0 : .3; } else q.hid = (q.hid || 0) - dt; veil(q, q.hid > 0 ? q.to : 1, dt); } else for (const q of d.parts) if (q.veiled) { q.hid = 0; veil(q, 1, 1); } /* shut or far away: always solid again */ } }
+// fade a leaf towards an opacity: partly if it's brushing you, fully if it's right at the lens (a see-through door there fogs the whole screen)
+const veil = (q, to, dt) => { const v = q.v ?? 1; if (v === to) return; q.v = v < to ? Math.min(to, v + dt * 7) : Math.max(to, v - dt * 9); const on = q.v < 1; q.veiled = on; q.piv.children.forEach(o => { const u = o.userData; u.mat ??= o.material; u.sh ??= o.castShadow; if (on) { if (!u.fade) { u.fade = u.mat.clone(); u.fade.transparent = true; } u.fade.opacity = q.v * (u.mat.transparent ? u.mat.opacity : 1); u.fade.depthWrite = false; } o.material = on ? u.fade : u.mat; o.visible = q.v > .02; o.castShadow = !on && u.sh; }); };
 // Doors swing away from whoever opens them. A leaf that would end up in you, your box or the camera turns see-through until you're clear.
 const pose = d => { const e = d.a * d.a * (3 - 2 * d.a); d.parts.forEach(p => p.piv.rotation.y = (p.dir || p.sgn) * e * 1.45); };
 const swingFrom = (d, x, z) => d.parts.forEach(q => { const s = q.uz * (x - d.c[0]) - q.ux * (z - d.c[2]); q.dir = s > 0 ? -1 : 1; });
