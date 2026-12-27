@@ -7,7 +7,7 @@ el.innerHTML = `<div id="game" class="hide"><div id="hud" class="sh"><div id="st
 <div id="pass"></div><div id="pause"><div><h2>Paused</h2>${TOUCH ? 'Tap' : 'Click'} to get back to doing good.${TOUCH ? '' : `<table><tr><td><kbd>W A S D</kbd> or arrows</td><td>Walk and drive</td></tr><tr><td>Drag</td><td>Look around</td></tr><tr><td><kbd>Space</kbd></td><td>Press the yellow button</td></tr><tr><td><kbd>Esc</kbd></td><td>Pause</td></tr></table>`}</div></div>`;
 export const $ = id => document.getElementById(id); const timers = {};
 const flash = (id, html, ms) => { const e = $(id); e.innerHTML = html; e.classList.add('on'); clearTimeout(timers[id]); timers[id] = setTimeout(() => e.classList.remove('on'), ms); };
-export const toast = (t, ms = 2200) => flash('toast', t, ms), radioUI = s => flash('radio', `${s.name}<small>${s.sub}</small>`, 2600);
+export const toast = (t, ms = 2200) => { $('radio').classList.remove('on'); /* they share a spot on phones */ flash('toast', t, ms); }, radioUI = s => flash('radio', `${s.name}<small>${s.sub}</small>`, 2600);
 let lastP = null; export const reshow = () => { if (lastP && performance.now() - lastP.t < 9000) { const l = lastP; lastP = null; flash('place', l.h, 7000); } };
 export const placeHide = () => { clearTimeout(timers.place); $('place').classList.remove('on'); lastP = null; };
 export const placeCard = (p, n, wait) => { const h = `<h2>${p.name}</h2><p>${p.fact}<br><small>Discovered ${n}/${PLACES.length}</small></p>`; lastP = { t: performance.now(), h }; flash('place', wait ? h + `<div class="go">${TOUCH ? 'Tap to continue' : 'Click or <kbd>Space</kbd> to continue'}</div>` : h, wait ? 1e8 : 8000); };
