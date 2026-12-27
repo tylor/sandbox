@@ -25,5 +25,5 @@ export const JUMPS = {
   knitting: ['Knitting Circle', 'free', 3, 16, -28.4, W, 5, story],
   june: ['June, in the caf\u00e9', 'free', 1, 22.6, -30.4, E, 5, story],
   home: ['June\u2019s home tour', 'free', 1, 24.8, -30.4, E, 5, story],
-  ...Object.fromEntries(SOCKS.map((s, i) => { const [x, z, r] = s.at; return ['sock' + (i + 1), ['Lost sock: ' + s.name, 'van', 1, x + Math.sin(r) * 1.7, z + Math.cos(r) * 1.7, r, 0, []]]; })),
+  ...Object.fromEntries(SOCKS.map((s, i) => { const [x, z, r, , o = 1.2] = s.at; return ['sock' + (i + 1), ['Lost sock: ' + s.name, 'van', 1, x + Math.sin(r) * (o + .5), z + Math.cos(r) * (o + .5), r, 0, []]]; })),
 };
