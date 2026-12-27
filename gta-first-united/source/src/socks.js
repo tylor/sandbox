@@ -1,4 +1,4 @@
-// Lost socks: six little scenes on the side streets, each with a reason one sock got away.
+// Lost socks: seven little scenes on the side streets, each with a reason one sock got away.
 // Each scene is built facing its own +z, where you stand and where the camera glides in from.
 import * as THREE from 'three'; import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 const MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .85, side: THREE.DoubleSide }), C = new THREE.Color();
@@ -29,6 +29,11 @@ const S = [
   { id: 'puddle', at: [-129.1, 13, Math.PI / 2], name: 'The Puddle', text: 'Deeper than it looked. Both boots made it home. Mostly.', sock: [0xc8402e, 0xf0ece0], a: [[1.1, 1.2, 2.4], [0, .3, 0]], b: [[.55, .9, 1.7], [0, .28, 0]],
     build(g, s) { const w = new THREE.Mesh(new THREE.CircleGeometry(.62, 28).rotateX(-Math.PI / 2).scale(1.35, 1, .8), new THREE.MeshStandardMaterial({ color: 0x74848c, roughness: .12, metalness: .25 })); w.position.set(-.1, .008, .25); g.add(w); s.ring = new THREE.Mesh(new THREE.RingGeometry(.9, 1, 28).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xc9d6dc, transparent: true })); s.ring.position.set(-.35, .014, .3); g.add(s.ring); const a = kit(), Y = 0xf2c230; for (const [x, z, r, lean] of [[-.02, -.12, .1, 0], [.24, -.08, -.25, 0]]) { a(cyl(.072, .066, .26), Y, x, .17, z, 0, r, lean); a(cyl(.078, .078, .03), 0xffffff, x, .3, z); a(cap(.062, .1), Y, x + Math.sin(r) * .07, .065, z + Math.cos(r) * .07, Math.PI / 2, r); a(box(.14, .025, .28), 0x3a3b3c, x + Math.sin(r) * .05, .012, z + Math.cos(r) * .05, 0, r); } g.add(a.mesh()); s.sock.rotation.set(0, -1.2, .1); s.sock.position.set(.27, .36, .0); s.sock.scale.setScalar(1.1); },
     tick(s, dt, T) { const k = T * .8 % 1; s.ring.scale.setScalar(.04 + k * .3); s.ring.material.opacity = .5 * (1 - k); } },
+  // on the roof of the park's notice board, where the crow from the clothesline was headed
+  { id: 'nest', at: [127.6, -152.4, -Math.PI / 4], name: 'The Nest', text: 'So this is where they all go. The crow is keeping the rest.', sock: [0x7a2f6f, 0xe8a92c], a: [[1.5, 1.9, 3.3], [0, 2.1, 0]], b: [[.75, 2.75, 1.9], [0, 2.3, 0]],
+    build(g, s) { const a = kit(), W = [0x6b4d33, 0x54402f, 0x7d6044, 0x453426]; for (let i = 0; i < 64; i++) { const t = i * 2.399, r = .25 + (i % 5) * .014, y = 2.46 + (i % 8) * .021; a(cyl(.008, .008, .26, 4), W[i % 4], Math.cos(t) * r, y, Math.sin(t) * r, Math.PI / 2 + ((i % 7) - 3) * .09, -t + ((i % 3) - 1) * .3, 0); } a(cyl(.25, .2, .08, 14), 0x453426, 0, 2.47, 0); g.add(a.mesh());
+      [[-.17, .1, .3, 0xc8402e, 0xf0ece0], [.05, -.12, 2.2, 0x3d7a8c, 0xf2c84b], [-.08, -.1, 1.2, 0x5c8a4e, 0xe9e4d4]].forEach(([x, z, r, c, k]) => { const o = sock(c, k, .95); o.rotation.set(-1.2, r, .6, 'YXZ'); o.position.set(x, 2.63, z); g.add(o); }); s.crow = crow(); s.crow.scale.setScalar(1.4); s.crow.position.set(-.52, 2.43, .05); g.add(s.crow); s.sock.position.set(.13, 2.68, .27); s.sock.scale.setScalar(1.15); },
+    tick(s, dt, T) { s.crow.rotation.y = 2 + Math.sin(T * .7) * .4; s.crow.position.y = 2.43 + Math.max(0, Math.sin(T * 2.3)) * .008; } },
 ];
 export const SOCKS = S;
 export function buildSocks(scene) {
