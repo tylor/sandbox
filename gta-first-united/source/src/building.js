@@ -21,8 +21,8 @@ export async function loadBuilding(scene, onProgress, lite = false) {
     const q = new Uint16Array(buf, s.p, s.n * 9), pos = new Float32Array(q.length); for (let i = 0; i < q.length; i++) pos[i] = q[i] * hdr.scale + hdr.off[i % 3];
     // The model has a dropped ceiling running straight through the open stair on L1 and L2 (chest height at the landings). Collapse those panels.
     if (s.mat === 'solid' && (s.level === 1 || s.level === 2)) { const y0 = [0, 2.94, 7.04][s.level], y1 = y0 + .1; tri: for (let i = 0; i < pos.length; i += 9) { for (let k = i; k < i + 9; k += 3) if (pos[k] < 15.4 || pos[k] > 21.5 || pos[k + 1] < y0 || pos[k + 1] > y1 || pos[k + 2] < -36.6 || pos[k + 2] > -31.5) continue tri; pos.fill(0, i, i + 9); } }
-    // Walls and fixtures on one storey end at exactly the height of the next floor up, so their tops flicker through it. Tuck those tops just underneath.
-    if (s.mat === 'solid' || s.mat === undefined) for (let i = 0; i < pos.length; i += 9) { const y = pos[i + 1]; if (Math.abs(pos[i + 4] - y) > .003 || Math.abs(pos[i + 7] - y) > .003) continue; for (const k of [1, 2, 3, 4]) if (y > LV[k] - .0125 && y < LV[k] + .004) { pos[i + 1] = pos[i + 4] = pos[i + 7] = LV[k] - .02; break; } }
+    // Walls and fixtures on one storey end at exactly the height of the next floor up, so their tops flicker through it and their edges show as hairlines. Tuck anything ending there just underneath.
+    if (s.mat === 'solid' || s.mat === undefined) for (let i = 1; i < pos.length; i += 3) { const y = pos[i]; for (const k of [1, 2, 3, 4]) if (y > LV[k] - .0125 && y < LV[k] + .004) { pos[i] = LV[k] - .02; break; } }
     if (s.level != null && s.mat !== 'glass') voxelize(pos);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.computeVertexNormals();
     const c = new Uint8Array(buf, s.c, s.n * 3), col = new Uint8Array(s.n * 9); const t = new THREE.Color();
@@ -150,3 +150,5 @@ function voxelize(p) { for (let i = 0; i < p.length; i += 9) { if (Math.min(p[i 
   const lb = Math.hypot(bx, by, bz), lc = Math.hypot(cx, cy, cz), lm = Math.max(lb, lc, Math.hypot(cx - bx, cy - by, cz - bz)), A = Math.hypot(by * cz - bz * cy, bz * cx - bx * cz, bx * cy - by * cx); if (A < lm * .13) continue; // skip rails, mullions, pipes
   const n = Math.ceil(lm / .1); for (let u = 0; u <= n; u++) for (let v = 0; v <= n - u; v++) { const s = u / n, t = v / n, x = (ax + bx * s + cx * t - G.ox) / V.r | 0, y = (ay + by * s + cy * t - V.y0) / V.r | 0, z = (az + bz * s + cz * t - G.oz) / V.r | 0; if (x < 0 || y < 0 || z < 0 || x >= V.nx || y >= V.ny || z >= V.nz) continue; const k = (y * V.nz + z) * V.nx + x; vox[k >> 3] |= 1 << (k & 7); } } }
 export const voxAt = (x, y, z) => { x = Math.floor((x - G.ox) / V.r); y = Math.floor((y - V.y0) / V.r); z = Math.floor((z - G.oz) / V.r); if (x < 0 || y < 0 || z < 0 || x >= V.nx || y >= V.ny || z >= V.nz) return false; const k = (y * V.nz + z) * V.nx + x; return !!(vox[k >> 3] & 1 << (k & 7)); };
+
+export const openAll = on => doors.forEach(d => { d.was ??= !!d.prop; d.prop = on || d.was; });

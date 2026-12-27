@@ -1,8 +1,9 @@
-// Shortcuts for testing: ?go lists them all, ?go=<name> starts there. main.js jump() does the setting up.
+// Shortcuts for testing: ?debug lists them all, ?debug=<name> starts there. main.js jump() does the setting up.
 // name: [label, step, level, x, z, yaw (null = face the route), stars, places already found]
 const E = -Math.PI / 2, W = Math.PI / 2, S = Math.PI, story = ['posts', 'hub', 'dining', 'legal', 'deck', 'court', 'foot'], all = [...story, 'cafe', 'showers', 'women', 'multi', 'home'];
 import { SOCKS } from './socks.js';
 export const JUMPS = {
+  fly: ['Free-fly camera: go anywhere, through anything', 'free', 1, 24, -48, 0, 0, []],
   finale: ['The final scene', 'free', 5, 24.6, -34.4, 0, 5, all],
   roof: ['On the roof, just before the final scene', 'free', 5, 18.1, -34.8, 0, 5, all],
   last: ['By the elevator, everything found, roof just opened', 'free', 1, 18.1, -28.5, 0, 5, all],
