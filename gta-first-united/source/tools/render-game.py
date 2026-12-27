@@ -3,7 +3,7 @@
 blender -b --factory-startup --python render-game.py -- shot.json
 
 The game (src/shoot.js) sends its scene with each material named for what it is: PLAIN, WET (ground the rain shines
-up), GLASS, LINER, WATER, UNLIT and UNLITFOG (painted scenery that makes its own light), and SKY (the painted sky).
+up), LEAF (tree crowns and bushes), GLASS, LINER, WATER, UNLIT and UNLITFOG (painted scenery that makes its own light), and SKY (the painted sky).
 An empty called GAME carries the weather, the sun, the fog and the lamps.
 """
 import json
@@ -169,6 +169,144 @@ for material in list(bpy.data.materials):
             glow.default_value *= 1.5 + 2*dark
     link(fogged(tree, shader.outputs[0]), out.inputs[0])
 
+
+
+# --- Trees. The game's crowns are plain lumps, so here leaves grow all over them, in the same shape and colours.
+def leaf_material(source, name):
+    """Thin leaves that glow a little with the light behind them. Each takes the crown's colour where it grew."""
+    old = next(k for k in source.node_tree.nodes if k.type == "BSDF_PRINCIPLED").inputs["Base Color"]
+    made = bpy.data.materials.new("leaves")
+    made.use_nodes = True
+    t = made.node_tree
+    link = t.links.new
+    shader, out = (next(k for k in t.nodes if k.type == q) for q in ("BSDF_PRINCIPLED", "OUTPUT_MATERIAL"))
+    vary, chance, spread, turn, through, mix = new(t, "HueSaturation", Saturation=1.12), new(t, "ObjectInfo"), new(t, "MapRange"), new(t, "MapRange"), new(t, "BsdfTranslucent"), new(t, "MixShader", Fac=.38)
+    if name:
+        tint = t.nodes.new("ShaderNodeAttribute")
+        tint.attribute_type, tint.attribute_name = "INSTANCER", name
+        link(tint.outputs["Color"], vary.inputs["Color"])
+    else:
+        vary.inputs["Color"].default_value = old.default_value
+    for node, low, high, socket in ((spread, 1.15, 2.5, "Value"), (turn, .475, .515, "Hue")):
+        node.inputs["To Min"].default_value, node.inputs["To Max"].default_value = low, high
+        link(chance.outputs["Random"], node.inputs["Value"])
+        link(node.outputs[0], vary.inputs[socket])
+    link(vary.outputs[0], shader.inputs["Base Color"])
+    link(vary.outputs[0], through.inputs[0])
+    shader.inputs["Roughness"].default_value = .5 - .22*wet
+    link(shader.outputs[0], mix.inputs[1])
+    link(through.outputs[0], mix.inputs[2])
+    link(fogged(t, mix.outputs[0]), out.inputs[0])
+    return made
+
+
+def sprig(material, seed):
+    """A handful of folded leaves round a point, about 20 cm across."""
+    rnd, points, faces = random.Random(seed), [], []
+    for _ in range(7):
+        turn = Matrix.Rotation(rnd.uniform(0, 6.28), 3, "Z") @ Matrix.Rotation(rnd.uniform(-1.1, 1.1), 3, "X") @ Matrix.Rotation(rnd.uniform(-.7, .9), 3, "Y")
+        at, long, wide = Vector((rnd.uniform(-.06, .06), rnd.uniform(-.06, .06), rnd.uniform(-.05, .05))), rnd.uniform(.1, .15), rnd.uniform(.028, .042)
+        n = len(points)
+        points += [at + turn @ Vector(q) for q in ((0, 0, 0), (long*.45, wide, .014), (long, 0, -.012), (long*.45, -wide, .014))]
+        faces += [(n, n + 1, n + 2), (n, n + 2, n + 3)]
+    mesh = bpy.data.meshes.new("sprig")
+    mesh.from_pydata(points, [], faces)
+    mesh.materials.append(material)
+    o = bpy.data.objects.new("sprig", mesh)
+    scene.collection.objects.link(o)
+    o.location, o.hide_render = (0, 0, -500), True
+    return o
+
+
+def grow(leaf, small):
+    """Leaves over a surface: small and thick close to the camera, bigger and sparser far off, where nobody can tell."""
+    g = bpy.data.node_groups.new("grow", "GeometryNodeTree")
+    g.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
+    g.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
+    add, link = g.nodes.new, g.links.new
+    here, there = add("NodeGroupInput"), add("NodeGroupOutput")
+    where, far, size, square, count = add("GeometryNodeInputPosition"), add("ShaderNodeVectorMath"), add("ShaderNodeMapRange"), add("ShaderNodeMath"), add("ShaderNodeMath")
+    world = add("GeometryNodeSelfObject"), add("GeometryNodeObjectInfo"), add("ShaderNodeVectorMath")
+    link(world[0].outputs[0], world[1].inputs[0])
+    world[2].operation = "ADD"
+    link(where.outputs[0], world[2].inputs[0])
+    link(world[1].outputs["Location"], world[2].inputs[1])
+    far.operation = "DISTANCE"
+    far.inputs[1].default_value = eye
+    link(world[2].outputs[0], far.inputs[0])
+    for key, value in (("From Min", 6), ("From Max", 110), ("To Min", 1), ("To Max", 5.5)):
+        size.inputs[key].default_value = value
+    link(far.outputs["Value"], size.inputs["Value"])
+    square.operation, count.operation = "POWER", "DIVIDE"
+    square.inputs[1].default_value = 2
+    link(size.outputs[0], square.inputs[0])
+    count.inputs[0].default_value = 560 if small else 230
+    link(square.outputs[0], count.inputs[1])
+    scatter, spin, jump, by, shift, place, tall, join = add("GeometryNodeDistributePointsOnFaces"), add("FunctionNodeRandomValue"), add("FunctionNodeRandomValue"), add("ShaderNodeVectorMath"), add("GeometryNodeSetPosition"), add("GeometryNodeInstanceOnPoints"), add("ShaderNodeMath"), add("GeometryNodeJoinGeometry")
+    link(here.outputs[0], scatter.inputs["Mesh"])
+    link(count.outputs[0], scatter.inputs["Density"])
+    jump.data_type, by.operation = "FLOAT", "SCALE"
+    low, high = [s for s in jump.inputs if s.name in ("Min", "Max") and s.type == "VALUE"][:2]
+    low.default_value, high.default_value = -.12, 1
+    # How far the leaves reach out drifts from place to place, so a crown has boughs and gaps instead of a clipped edge.
+    bough, reach, out = add("ShaderNodeTexNoise"), add("ShaderNodeMapRange"), add("ShaderNodeMath")
+    bough.inputs["Scale"].default_value, bough.inputs["Detail"].default_value = (5, 2) if small else (1.15, 3)
+    for key, value in (("From Min", .36), ("From Max", .68), ("To Min", .02 if small else .08), ("To Max", .13 if small else 1.15)):
+        reach.inputs[key].default_value = value
+    out.operation = "MULTIPLY"
+    link(world[2].outputs[0], bough.inputs["Vector"])
+    link(bough.outputs[0], reach.inputs["Value"])
+    link(reach.outputs[0], out.inputs[0])
+    link(next(s for s in jump.outputs if s.type == "VALUE"), out.inputs[1])
+    link(scatter.outputs["Normal"], by.inputs[0])
+    link(out.outputs[0], by.inputs["Scale"])
+    link(scatter.outputs["Points"], shift.inputs[0])
+    link(by.outputs[0], shift.inputs["Offset"])
+    spin.data_type = "FLOAT_VECTOR"
+    next(s for s in spin.inputs if s.name == "Max" and s.type == "VECTOR").default_value = (6.283, 6.283, 6.283)
+    what = add("GeometryNodeObjectInfo")
+    what.inputs[0].default_value = leaf
+    what.inputs["As Instance"].default_value = True
+    link(shift.outputs[0], place.inputs["Points"])
+    link(what.outputs["Geometry"], place.inputs["Instance"])
+    link(next(s for s in spin.outputs if s.type == "VECTOR"), place.inputs["Rotation"])
+    tall.operation = "MULTIPLY"
+    tall.inputs[1].default_value = .5 if small else 1.15
+    link(size.outputs[0], tall.inputs[0])
+    link(tall.outputs[0], place.inputs["Scale"])
+    link(here.outputs[0], join.inputs[0])
+    link(place.outputs[0], join.inputs[0])
+    link(join.outputs[0], there.inputs[0])
+    return g
+
+
+kits = {}
+for o in [q for q in scene.objects if q.type == "MESH" and q.data.materials and q.data.materials[0] and q.data.materials[0].name.startswith("LEAF")]:
+    source, small = o.data.materials[0], max(o.dimensions) < 2.6
+    near = min((o.matrix_world @ Vector(q) - eye).length for q in o.bound_box) - max(o.dimensions)
+    if near > 160:
+        continue
+    # Apply where the bush stands and how big it is, so leaves come out the same size on all of them.
+    if o.data.users > 1:
+        o.data = o.data.copy()
+    o.data.transform(o.matrix_world)
+    o.matrix_world = Matrix()
+    tint = o.data.color_attributes[0].name if len(o.data.color_attributes) else ""
+    if (source.name, small) not in kits:
+        kits[source.name, small] = grow(sprig(leaf_material(source, tint), len(kits)), small)
+    o.modifiers.new("Leaves", "NODES").node_group = kits[source.name, small]
+# What's left of the lumps shows only as shade between the leaves.
+for material in bpy.data.materials:
+    if material.name.startswith("LEAF"):
+        tree = material.node_tree
+        base = next(k for k in tree.nodes if k.type == "BSDF_PRINCIPLED").inputs["Base Color"]
+        if base.links:
+            dim = new(tree, "HueSaturation", Value=.6)
+            tree.links.new(base.links[0].from_socket, dim.inputs["Color"])
+            tree.links.new(dim.outputs[0], base)
+        else:
+            base.default_value = [v*.6 for v in base.default_value[:3]] + [1]
+
 for o in list(scene.objects):
     if o.type == "MESH" and o.data.materials and o.data.materials[0] and o.data.materials[0].name == "SKY":
         bpy.data.objects.remove(o)
@@ -289,7 +427,7 @@ glare.glare_type, glare.quality, glare.mix, glare.threshold, glare.size = "FOG_G
 tree.links.new(layers.outputs["Image"], glare.inputs[0])
 tree.links.new(glare.outputs[0], out.inputs[0])
 
-scene.view_settings.exposure = shot["ev"] + (.45 if inside else .15 + .2*grey)
+scene.view_settings.exposure = shot["ev"] + (.45 if inside else .3 + .25*grey + .55*dusk*dusk)
 # The courtyard and the deck are outdoors but under a roof, so the camera opens up for them.
 x, y, z = m[12], m[13], m[14]
 if not inside and 2 < x < 38.5 and -36.6 < z < 0 and scene.ray_cast(bpy.context.evaluated_depsgraph_get(), eye, Vector((0, 0, 1)), distance=40)[0]:
