@@ -5,6 +5,7 @@ el.innerHTML = `<div id="game" class="hide"><div id="hud" class="sh"><div id="st
 <div id="fade"></div><div id="lift"></div>
 <div id="title"><img id="badge" src="assets/firstu-logo.svg" alt="FIRST UNITED"><h1><span class="by">First United’s</span><span>Grand</span><span class="g">Gift Auto</span></h1><h2>Van City</h2><p>One van. One new building. Two hundred pairs of clean socks. Someone has to do the right thing.</p><div id="go">Loading the neighbourhood…<div class="bar"><i></i></div></div></div>
 <div id="pass"></div><div id="pause"><div><h2>Paused</h2>${TOUCH ? 'Tap' : 'Click'} to get back to doing good.${TOUCH ? '' : `<table><tr><td><kbd>W A S D</kbd> or arrows</td><td>Walk and drive</td></tr><tr><td>Drag</td><td>Look around</td></tr><tr><td><kbd>Space</kbd></td><td>Press the yellow button</td></tr><tr><td><kbd>Esc</kbd></td><td>Pause</td></tr></table>`}</div></div>`;
+if (/[?&](debug|go)\b/.test(location.search)) document.getElementById('title').classList.add('quick');
 export const $ = id => document.getElementById(id); const timers = {};
 const flash = (id, html, ms) => { const e = $(id); e.innerHTML = html; e.classList.add('on'); clearTimeout(timers[id]); timers[id] = setTimeout(() => e.classList.remove('on'), ms); };
 export const toast = (t, ms = 2200) => { $('radio').classList.remove('on'); /* they share a spot on phones */ flash('toast', t, ms); }, radioUI = s => flash('radio', `${s.name}<small>${s.sub}</small>`, 2600);

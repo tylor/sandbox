@@ -1,4 +1,4 @@
-// Shortcuts for testing: ?debug lists them all, ?debug=<name> starts there. main.js jump() does the setting up.
+// Shortcuts for testing. ?debug opens the free-fly camera with all of these in its panel; ?debug=<name> goes straight there, no title screen. main.js jump() does the setting up.
 // name: [label, step, level, x, z, yaw (null = face the route), stars, places already found]
 const E = -Math.PI / 2, W = Math.PI / 2, S = Math.PI, story = ['posts', 'hub', 'dining', 'legal', 'deck', 'court', 'foot'], all = [...story, 'cafe', 'showers', 'women', 'multi', 'home'];
 import { SOCKS } from './socks.js';
@@ -28,3 +28,10 @@ export const JUMPS = {
   home: ['June\u2019s home tour', 'free', 1, 24.8, -30.4, E, 5, story],
   ...Object.fromEntries(SOCKS.map((s, i) => { const [x, z, r, , o = 1.2] = s.at; return ['sock' + (i + 1), ['Lost sock: ' + s.name, 'van', 1, x + Math.sin(r) * (o + .5), z + Math.cos(r) * (o + .5), r, 0, []]]; })),
 };
+
+// the same list as a drop-down: on the free-fly panel, and as a small Debug button everywhere else
+export function jumpSelect(title, lines, here) {
+  const s = document.createElement('select'), opt = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; return o; }, group = (t, l) => { const g = document.createElement('optgroup'); g.label = t; g.append(...l); return g; }, names = Object.keys(JUMPS).filter(k => k !== 'fly'); s.setAttribute('aria-label', title);
+  s.append(opt('', title)); if (here !== 'fly') s.append(opt('fly', JUMPS.fly[0])); s.append(group('Start from', names.filter(k => !k.startsWith('sock')).map(k => opt(k, JUMPS[k][0]))), group('Lost socks', names.filter(k => k.startsWith('sock')).map(k => opt(k, JUMPS[k][0].replace('Lost sock: ', '')))), group('Final scene, line by line', lines.map((l, i) => opt('finale&shot=' + (i + 1), `${i + 1}. ${l.length > 44 ? l.slice(0, 42).trim() + '…' : l}`))));
+  s.onchange = () => { if (s.value) location.href = '?debug=' + s.value; }; return s;
+}
