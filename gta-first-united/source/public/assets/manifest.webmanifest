@@ -1,0 +1,16 @@
+{
+  "id": "../",
+  "name": "Grand Gift Auto: Van City",
+  "short_name": "Gift Auto",
+  "description": "One van. One new building. Two hundred pairs of clean socks.",
+  "start_url": "../",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#1c0f33",
+  "theme_color": "#1c0f33",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

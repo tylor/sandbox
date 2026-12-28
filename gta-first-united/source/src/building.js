@@ -6,8 +6,8 @@ const grids = {}; let G; const doors = [];
 const img = src => new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = j; i.src = src; });
 
 export async function loadBuilding(scene, onProgress, lite = false) {
-  const [hdr, buf] = await Promise.all([fetch('assets/building.json').then(r => r.json()), fetch('assets/building.bin?v=3').then(async r => {
-    const tot = 12.7e6, rd = r.body.getReader(), parts = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; onProgress?.(Math.min(1, n / tot)); }
+  const [hdr, buf] = await Promise.all([fetch('assets/building.json').then(r => r.json()), fetch('assets/building.bin').then(async r => {
+    const tot = 13.56e6, rd = r.body.getReader(), parts = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); n += value.length; onProgress?.(Math.min(1, n / tot)); }
     const o = new Uint8Array(n); let p = 0; for (const a of parts) { o.set(a, p); p += a.length; } return o.buffer; })]);
   G = hdr.grid; Object.entries(hdr.levels).forEach(([k, v]) => LV[k] = v);
   await Promise.all([1, 2, 3, 4].map(async L => { const im = await img(`assets/grid${L}.png`); const c = document.createElement('canvas'); c.width = G.w; c.height = G.h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); const d = g.getImageData(0, 0, G.w, G.h).data; const a = grids[L] = new Uint8Array(G.w * G.h); for (let i = 0; i < a.length; i++) a[i] = d[i * 4] > 127 ? 1 : 0; }));

@@ -1,8 +1,7 @@
 // On-screen buttons for everyone. Touch adds a left thumb stick and pedals; desktop drags to look.
 const Q = new URLSearchParams(location.search);
-export const TOUCH = Q.has('touch') || (!Q.has('notouch') && matchMedia('(pointer: coarse)').matches);
+export const TOUCH = document.body.classList.contains('touch'); // decided in index.html, before the title is drawn
 export const stick = { x: 0, y: 0, on: false }, pedal = { go: false, brake: false }, look = { dx: 0, dy: 0, t: -9 };
-if (TOUCH) document.body.classList.add('touch');
 export function initTouch(canvas, { press, talking, results }) {
   const el = document.createElement('div'); el.id = 'touch';
   el.innerHTML = `<div id="stick"><i></i></div><button id="tAct"></button><button id="tDone">Mission results</button><div id="tVan"><button id="tOut">Hop out</button><button id="tRadio">Radio</button><button id="tHorn">Horn</button></div><button id="tBrake">Back up</button><button id="tGo">Go</button>`;

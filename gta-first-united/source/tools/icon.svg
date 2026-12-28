@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512">
+<defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#3a1a5c"/><stop offset=".45" stop-color="#a83a80"/><stop offset=".8" stop-color="#ff7f5c"/><stop offset="1" stop-color="#ffb95e"/></linearGradient>
+<path id="sock" d="M196 176H304V296C304 312 312 320 326 328L372 354C402 372 404 420 366 426H262C222 426 196 402 196 362Z"/><clipPath id="k"><use xlink:href="#sock"/></clipPath>
+<path id="st" d="M0-30 8.8-9.6 31-7.6 14.2 7 19.2 28.6 0 17-19.2 28.6-14.2 7-31-7.6-8.8-9.6Z"/></defs>
+<rect width="512" height="512" fill="url(#s)"/>
+<g fill="#ffd36b" stroke="#1c0f33" stroke-width="7" stroke-linejoin="round" paint-order="stroke"><use xlink:href="#st" x="120" y="112"/><use xlink:href="#st" x="188" y="112"/><use xlink:href="#st" x="256" y="112"/><use xlink:href="#st" x="324" y="112"/><use xlink:href="#st" x="392" y="112"/></g>
+<g transform="translate(-34 0)"><use xlink:href="#sock" transform="translate(12 12)" fill="#1c0f33" stroke="#1c0f33" stroke-width="16" stroke-linejoin="round"/>
+<g clip-path="url(#k)"><rect x="180" y="160" width="240" height="280" fill="#fff"/><g fill="#ff5fa2"><rect x="180" y="216" width="140" height="22"/><rect x="180" y="256" width="140" height="22"/></g><circle cx="394" cy="396" r="56" fill="#ff5fa2"/><circle cx="196" cy="420" r="52" fill="#ff5fa2"/></g>
+<use xlink:href="#sock" fill="none" stroke="#1c0f33" stroke-width="12" stroke-linejoin="round"/></g></svg>

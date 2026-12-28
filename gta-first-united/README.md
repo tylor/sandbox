@@ -23,3 +23,5 @@ Local only. With the dev server (`npx vite --port 5200`) and the render server (
 running, open http://localhost:5200/?debug=fly and press C. The panel, lenses, looks and gallery are the office and home
 planners' own (`../render-server/studio.js`). `source/src/shoot.js` packs up what's on screen, and
 `source/tools/render-game.py` lights and renders it. Pictures land in `renders/`, which stays out of git.
+
+Offline: the build writes `sw.js`, which saves the whole game on the device and checks for a new version each time it opens (only changed files are downloaded). `source/src/pwa.js` has the Home Screen steps and the "New version ready" button. The icon is `source/tools/icon.svg`; the launch screens come from `source/tools/launch.py`. None of it runs on the local dev server.
