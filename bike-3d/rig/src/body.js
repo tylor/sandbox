@@ -7,6 +7,8 @@ const mul = (...m) => m.reduce((a, b) => a.multiply(b), new Matrix4());
 const on = (m, v) => v.clone().applyMatrix4(m);
 const inv = (m) => m.clone().transpose();
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t;
+// The torso as sewn, clothes and all: slices from hips to shoulders. [bone, forward and up from it, half its depth, half its width]
+const TRUNK = [["root", .115, .0, .11, .155], ["spine04", .09, .03, .115, .15], ["spine03", .075, .10, .125, .155], ["spine02", .09, .15, .14, .15], ["spine01", .06, .10, .125, .14]];
 const PALM = [.103, .038], REACH = .985;
 // Axes from a direction and a rough normal.
 function frame(d, n) { const a = d.clone().normalize(), b = n.clone().addScaledVector(a, -n.dot(a)).normalize(); return new Matrix4().makeBasis(a, b, a.clone().cross(b)); }
@@ -83,6 +85,39 @@ export class Body {
     /* Hands and feet stay where they belong, and nothing goes through the bike. Where a limb would have to stretch or fold too far, or is inside
        the frame, move the hips, back, shoulders and knees by the least that fixes it: damped least squares on how far over each limit is. */
     const over = (l, near, far) => (l > far ? l - far : l < near ? l - near : 0), solid = o.solid;
+    const swing = [0, 0];                                       // how far each elbow has swung round the line from shoulder to wrist
+    const armAt = (k, lim, rounds) => {
+      const y = k ? -1 : 1, sh = this.spot("upperarm01" + sides[k]), [l1, l2] = this.size[sides[k]].arm, pole = L.clone().multiplyScalar(y * elbowOut).addScaledVector(U, elbowUp).addScaledVector(F, -.25).applyAxisAngle(grips[k].clone().sub(sh).normalize(), swing[k] * y);
+      let fwd = grips[k].clone().sub(sh).normalize(), got, elbow, stop;
+      for (let r = 0; r < rounds; r++) {
+        got = wristFrom(k, fwd, lim); [elbow, stop] = twoBone(sh, got.wrist, l1, l2, pole);
+        fwd = stop.clone().sub(elbow).normalize().multiplyScalar(.75).add(F.clone().multiplyScalar(.9).addScaledVector(U, -.45).normalize().multiplyScalar(.25)).normalize();
+      }
+      return { ...got, sh, elbow, stop };
+    };
+    // How deep the arms are in the rider's own chest, helmet and legs.
+    const own = (pair) => {
+      const cut = TRUNK.map(([b, x, z, deep, wide]) => ({ at: on(set[b], V(x, 0, z)).add(this.spot(b)), back: inv(set[b]), deep, wide })), face = on(set.head, V(.04, 0, .04)).add(this.spot("head")), q = V(0, 0, 0), d = V(0, 0, 0), out = [];
+      const along = (a, b) => { d.copy(b).sub(a); return clamp(((q.x - a.x) * d.x + (q.y - a.y) * d.y + (q.z - a.z) * d.z) / d.lengthSq(), 0, 1); };
+      // An arm gets clear of the trunk round the front or out to its own side, never behind the back. (y is 0 for a hand on the saddle, which may.)
+      const trunk = (r, y) => {
+        let worst = 0;
+        for (let i = 1; i < cut.length; i++) {
+          const a = cut[i - 1], b = cut[i], t = along(a.at, b.at); d.multiplyScalar(-t).add(q).sub(a.at); const far = d.length(); d.applyMatrix4((t < .5 ? a : b).back);
+          const deep = mix(a.deep, b.deep, t), wide = mix(a.wide, b.wide, t), flat = Math.hypot(d.x, d.y) || 1e-6;
+          worst = Math.max(worst, d.x < 0 && y ? Math.min(wide + r - d.y * y, deep + r - d.x, t > 0 && t < 1 ? 9 : .1 + r - Math.abs(d.z)) : flat / Math.hypot(d.x / deep, d.y / wide) + r - far);
+        }
+        return worst;
+      };
+      for (const k of [0, 1]) {
+        const { sh, elbow, stop } = armAt(k, ROLL, 3), side = open[k] ? 0 : k ? -1 : 1;
+        for (const [a, b, t, r] of [[sh, elbow, .75, .045], [sh, elbow, 1, .045], [elbow, stop, .3, .045], [elbow, stop, .65, .04], [elbow, stop, 1, .035], [stop, grips[k], 1, .05]]) {
+          q.copy(a).lerp(b, t); let legs = 0; for (const { hip, knee, end } of pair) { const u = along(hip, knee); legs = Math.max(legs, mix(.082, .06, u) + r - d.multiplyScalar(-u).add(q).sub(hip).length()); const w = along(knee, end); legs = Math.max(legs, .055 + r - d.multiplyScalar(-w).add(q).sub(knee).length()); }
+          out.push(trunk(r, side), Math.max(0, .135 + r - q.distanceTo(face)), legs);
+        }
+      }
+      return out;
+    };
     const errors = () => {
       const e = reach(phi).map((l, k) => 1.6 * (main < 0 || k === main ? over(l, least, most) : over(l, .15, most))), pair = legs();
       pair.forEach(({ hip }, i) => { const [a, b] = this.size[sides[i]].leg; e.push(1.6 * over(hip.distanceTo(ankles[i]), Math.abs(a - b) + .17, (a + b) * (REACH - bend[i]))); });
@@ -91,21 +126,22 @@ export class Body {
       pair.forEach(({ hip, knee, end }, i) => { for (const [from, to, t, r] of [[hip, knee, .3, .082], [hip, knee, .55, .074], [hip, knee, .8, .064], [hip, knee, 1, .058], [knee, end, .3, .056], [knee, end, .6, .05]]) e.push(solid.leg(from.clone().lerp(to, t), i ? -1 : 1, r)); });
       pair.forEach(({ knee }) => e.push(.6 * over(knee.distanceTo(this.spot("spine02")), .30, 9)));                 // room between knees and chest
       e.push(solid.body(root, .10, true), solid.body(this.spot("spine03"), .12), solid.body(this.spot("spine01").clone().lerp(this.spot("neck01"), .5), .10), solid.body(this.spot("head").clone().add(on(set.head, V(.04, 0, .06))), .15));
+      e.push(...own(pair)); for (const v of swing) e.push(.3 * over(v, -1.3, 1.3));
       return e;
     };
-    const free = [[(d) => { phi += d; }, 28], [(d) => { tw += d; }, 22], [(d) => { ti += d; }, 18], [(d) => { pr += d; }, 26], [(d) => { root.x += d; }, .16], [(d) => { root.y += d; }, .16], [(d) => { root.z += d; }, .16], [(d) => { knees[0] += d; }, .5], [(d) => { knees[1] += d; }, .5]].slice(lean === null ? 0 : 4), n = free.length;
-    const state = () => [phi, tw, ti, pr, root.x, root.y, root.z, ...knees], put = (v) => { [phi, tw, ti, pr] = v; root.set(v[4], v[5], v[6]); knees[0] = v[7]; knees[1] = v[8]; }, asked = state(), size2 = (v) => v.reduce((t, x) => t + x * x, 0);
+    const free = [[(d) => { phi += d; }, 28], [(d) => { tw += d; }, 22], [(d) => { ti += d; }, 18], [(d) => { pr += d; }, 26], [(d) => { root.x += d; }, .16], [(d) => { root.y += d; }, .16], [(d) => { root.z += d; }, .16], [(d) => { knees[0] += d; }, .5], [(d) => { knees[1] += d; }, .5], [(d) => { swing[0] += d; }, .6], [(d) => { swing[1] += d; }, .6]].slice(lean === null ? 0 : 4), n = free.length;
+    const state = () => [phi, tw, ti, pr, root.x, root.y, root.z, ...knees, ...swing], put = (v) => { [phi, tw, ti, pr] = v; root.set(v[4], v[5], v[6]); knees[0] = v[7]; knees[1] = v[8]; swing[0] = v[9]; swing[1] = v[10]; }, asked = state(), size2 = (v) => v.reduce((t, x) => t + x * x, 0);
     const settle = () => {
       let e = errors(), cost = size2(e), damp = 2e-3, dull = 0;
-      for (let round = 0; round < 22 && Math.max(...e.map(Math.abs)) > 1.5e-3; round++) {
+      for (let round = 0; round < 14 && Math.max(...e.map(Math.abs)) > 1.5e-3; round++) {
         const Jt = free.map(([move, size]) => { move(size * .02); const q = errors(); move(-size * .02); return q.map((v, i) => (v - e[i]) / .02); });
         const A = Jt.map((a, i) => [...Jt.map((b, j) => a.reduce((t, v, k) => t + v * b[k], 0) + (i === j ? damp : 0)), -a.reduce((t, v, k) => t + v * e[k], 0)]);
         for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (j !== i) { const f = A[j][i] / A[i][i]; for (let k = i; k <= n; k++) A[j][k] -= f * A[i][k]; }
         const was = state(); free.forEach(([move, size], i) => move(size * clamp(A[i][n] / A[i][i], -.6, .6)));
         const next = errors(), c = size2(next);
-        if (c < cost) { const slow = c > cost * .985; e = next; cost = c; damp = Math.max(damp * .4, 4e-4); if (slow && ++dull > 2) break; } else { put(was); damp *= 6; if (damp > 2) break; }
+        if (c < cost) { const slow = c > cost * .985; e = next; cost = c; damp = Math.max(damp * .4, 4e-4); if (slow && ++dull > 1) break; } else { put(was); damp *= 6; if (damp > 2) break; }
       }
-      const off = state().map((v, i) => (v - asked[i]) / [28, 22, 18, 26, .16, .16, .16, .5, .5][i]); return { cost: cost + 2.5e-5 * size2(off), v: state(), stuck: cost > 5e-5 || size2(off) > 9 };
+      const off = state().map((v, i) => (v - asked[i]) / [28, 22, 18, 26, .16, .16, .16, .5, .5, .6, .6][i]); return { cost: cost + 2.5e-5 * size2(off), v: state(), stuck: cost > 5e-5 || size2(off) > 9 };
     };
     let best = settle();
     if (best.stuck && o.safe) for (const [t, bend] of [[.6, 45], [1, 45], [1, 25]]) { // a bad place to start from: try with the hips over the seat, where they'd really be
@@ -114,7 +150,7 @@ export class Body {
     put(best.v);
     this.left = errors();
     // Two nearly equal ways out can swap from one frame to the next, so what was changed eases over instead of jumping. The hands and feet still hold.
-    const want = state().map((v, i) => v - asked[i]), had = o.ease && this.shown; this.shown = had ? had.map((v, i) => v + (want[i] - v) * o.ease) : want;
+    const want = this.want = state().map((v, i) => v - asked[i]), had = o.ease && this.shown; this.shown = had ? had.map((v, i) => v + (want[i] - v) * o.ease) : want;
     this.settled = !had || want.every((v, i) => Math.abs(v - this.shown[i]) < (i > 3 ? .0004 : .06));
     if (had) put(asked.map((a, i) => a + this.shown[i]));
     this.pr = pr;
@@ -129,16 +165,8 @@ export class Body {
       set["foot" + s] = feet[k];
       miss.push(end.distanceTo(ankle));
       const sh = this.spot("upperarm01" + s), w0 = J["wrist" + s], e0 = this.head("lowerarm01" + s), [a1l, a2l] = this.size[s].arm, a0 = J["finger3-1" + s].clone().sub(w0), k0 = J["finger5-1" + s].clone().sub(J["finger2-1" + s]);
-      const from = grips[k].clone().sub(sh).normalize(), pole = L.clone().multiplyScalar(y * elbowOut).addScaledVector(U, elbowUp).addScaledVector(F, -.25); let a1, k1, elbow, stop, wrist;
-      for (const lim of [ROLL, 1.1, 1.6, 2.4, 3.2]) {               // roll the wrist further only if the arm can't reach otherwise
-        let fwd = from.clone();
-        for (let r = 0; r < 12; r++) {
-          ({ a1, k1, wrist } = wristFrom(k, fwd, lim));
-          [elbow, stop] = twoBone(sh, wrist, a1l, a2l, pole);
-          fwd = stop.clone().sub(elbow).normalize().multiplyScalar(.75).add(F.clone().multiplyScalar(.9).addScaledVector(U, -.45).normalize().multiplyScalar(.25)).normalize();
-        }
-        if (stop.distanceTo(wrist) < .004) break;
-      }
+      let a1, k1, elbow, stop, wrist;
+      for (const lim of [ROLL, 1.1, 1.6, 2.4, 3.2]) { ({ a1, k1, wrist, elbow, stop } = armAt(k, lim, 12)); if (stop.distanceTo(wrist) < .004) break; }   // roll the wrist further only if the arm can't reach otherwise
       const u1 = e0.clone().sub(this.head("upperarm01" + s)), u2 = w0.clone().sub(e0), m = elbow.clone().sub(sh).cross(stop.clone().sub(elbow));
       this.wring(set, "upperarm", s, "spine01", frame(elbow.clone().sub(sh), m).multiply(inv(frame(u1, u1.clone().cross(X)))), .3, .75);
       const fore = frame(stop.clone().sub(elbow), m).multiply(inv(frame(u2, u2.clone().cross(X)))), hand = frame(a1, k1).multiply(inv(frame(a0, k0)));

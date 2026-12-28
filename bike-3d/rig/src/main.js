@@ -172,5 +172,6 @@ api.start(from, true);
 for (const k in REST) if (query.has(k)) goal[k] = now[k] = +query.get(k);
 build(now); if (query.has("view")) aimCamera(query.get("view").split(",").map(Number), true); else aimCamera(POSES[from].view, true);
 ui = panel(api, POSES, from); ui.show(now, spots);
+{ const same = POSES.findIndex((q) => Object.keys(REST).every((k) => Math.abs(q[k] - goal[k]) < 1e-3)); document.querySelectorAll("#poses button").forEach((b, i) => b.setAttribute("aria-pressed", i === same)); }   // a shared link may not be any of the starting positions
 Object.assign(window, { rig: api, body, renderer });
 requestAnimationFrame(frame);
