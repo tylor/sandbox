@@ -1,9 +1,24 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<title>Private preview</title>
+<title>Home planner</title>
+<meta name="theme-color" content="#ffffff"><link rel="manifest" href="app/manifest.webmanifest"><link rel="icon" href="app/icon-192.png"><link rel="apple-touch-icon" href="app/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Home planner"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-startup-image" media="(device-width:320px) and (device-height:568px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="app/launch/640x1136.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="app/launch/750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:736px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="app/launch/1242x2208.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="app/launch/1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="app/launch/1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="app/launch/1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="app/launch/1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="app/launch/828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="app/launch/1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width:420px) and (device-height:912px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="app/launch/1260x2736.png">
+<link rel="apple-touch-startup-image" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="app/launch/1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="app/launch/1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="app/launch/1320x2868.png">
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:max(48px,14vh) 20px 40px;font:16px/1.45 system-ui,sans-serif;color:#26302c;background:#faf8f3}
@@ -15,20 +30,42 @@ input{border:1px solid #c9cbc0;background:#fff;color:inherit}
 button{border:0;background:#2f6b57;color:#fff;font-weight:600;cursor:pointer}
 button:disabled{opacity:.6;cursor:default}
 :focus-visible{outline:2px solid #2f6b57;outline-offset:2px}
+.logo{width:84px;height:84px;display:block}#splash{position:fixed;inset:0;display:grid;place-items:center;background:#faf8f3}#splash[hidden],form[hidden]{display:none}#splash i{position:absolute;left:50%;top:calc(50% + 70px);width:120px;height:3px;margin-left:-60px;border-radius:2px;background:#26302c1f;overflow:hidden}#splash i::after{content:"";display:block;height:100%;background:#2f6b57;transform:scaleX(var(--done,0));transform-origin:left;transition:transform .2s}
 p{margin:0;min-height:1.45em;font-size:14px;color:#b3362b}
 </style>
 <form id="form">
-  <h1>Private preview</h1>
+  <h1>Home planner</h1>
   <label for="pass">Passphrase</label>
   <input id="pass" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" required>
   <button id="go">Open</button>
   <p id="say" role="alert"></p>
 </form>
+<div id="splash" role="status" aria-label="Opening" hidden><svg class="logo" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#2f6b57"/><path d="M8 17 18 8l10 9v11H8z" fill="#f8fcf7"/><path d="M15 28v-7h6v7z" fill="#d98f6b"/></svg><i></i></div>
 <script type="module">
 // Everything in x/ is AES-256-GCM. The key comes from the passphrase and is never sent anywhere.
 const base=new URL('./',location.href),text=new TextEncoder()
 const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
-const head=async()=>{const r=await fetch(new URL('index.json',base),{cache:'no-cache'});if(!r.ok)throw Error('index '+r.status);return r.json()}
+// What has been opened stays on the device, still sealed, so it opens again without a connection.
+const LIST=new URL('index.json',base).href,shelf=()=>caches.open('home-planner:sealed').catch(()=>null)
+let top
+const fresh=async()=>{
+  const c=await shelf(),kept=await c?.match(LIST).catch(()=>null)
+  const live=fetch(LIST,{cache:'no-cache'}).then(r=>{if(r.ok)return r.text();if(r.status>=500&&kept)return kept.clone().text();throw Object.assign(Error('index '+r.status),{gone:true})})
+  const t=await(kept?Promise.race([live.catch(e=>{if(e.gone)throw e;return kept.clone().text()}),new Promise(r=>setTimeout(r,5000)).then(()=>kept.clone().text())]):live)
+  return{...JSON.parse(t),t}
+}
+const head=()=>top??=fresh().catch(e=>{top=null;throw e})
+// One sealed file. Each has a new name whenever it changes, so a kept one is never out of date.
+async function sealed(at){
+  const u=new URL('x/'+at,base).href,c=await shelf(),kept=await c?.match(u).catch(()=>null);if(kept)return kept
+  const r=await fetch(u);if(r.ok)await c?.put(u,r.clone()).catch(()=>{});return r
+}
+// Called once everything has arrived: from here on this is the version that opens offline. Files only older ones used go.
+async function settle(at){
+  const c=await shelf();if(!c)return;await c.put(LIST,new Response((await head()).t))
+  const now=new Set([LIST,...Object.values(at).map(f=>new URL('x/'+f.at,base).href)]);for(const q of await c.keys())if(!now.has(q.url))await c.delete(q)
+}
+const newer=async()=>{const r=await fetch(LIST,{cache:'no-cache'});return r.ok&&await r.text()!==(await head()).t}
 // Capitals, spaces and dashes don't matter.
 const tidy=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'')
 // A file is a 12-byte nonce, then the sealed bytes. Its name is sealed in too, so files can't be swapped.
@@ -49,27 +86,31 @@ const remembered=()=>store('readonly',s=>s.get('key'))
 const remember=key=>store('readwrite',s=>s.put(key,'key'))
 
 const $=id=>document.getElementById(id),say=t=>$('say').textContent=t
-// The first version opened the planner through a background worker, which sent some phones round in circles.
-navigator.serviceWorker?.getRegistration().then(r=>r?.unregister()).catch(()=>{})
+// Keeps this page for when there is no connection. The very first version unsealed everything in a worker, which sent some phones round in circles; this one only holds the page.
+navigator.serviceWorker?.register('sw.js',{updateViaCache:'none'}).catch(()=>{})
+const why=e=>e?.gone?'This copy isn’t online any more.':'It didn’t open. Check your connection and try again. ('+(e?.message||e)+')'
+const splash=on=>{$('splash').hidden=!on;$('form').hidden=on}
 // Opens the planner in this same page. Its files are unsealed in memory, and its requests for them are answered from there.
 async function enter(key){
   const at=await files(key),real=fetch.bind(window),urls={}
   const get=async path=>{
     const f=at[path];if(!f)return new Response('',{status:404})
-    const r=await real(new URL('x/'+f.at,base));if(!r.ok)return new Response('',{status:r.status})
+    const r=await sealed(f.at);if(!r.ok)return new Response('',{status:r.status})
     let data=await open(key,path,new Uint8Array(await r.arrayBuffer()))
     if(f.gz)data=await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
     return new Response(data,{headers:{'content-type':f.type}})
   }
   const again=async(path,n=0)=>{try{const r=await get(path);if(r.ok)return r;throw Error(path+' '+r.status)}catch(e){if(n>3)throw e;await new Promise(f=>setTimeout(f,300*2**n));return again(path,n+1)}}
   const link=async path=>urls[path]??=URL.createObjectURL(await (await again(path)).blob())
-  const first=Object.keys(at).filter(p=>!p.startsWith('walkthrough/')&&p!=='index.html');let done=0,next=0
-  await Promise.all(Array.from({length:6},async()=>{while(next<first.length){await link(first[next++]);$('go').textContent='Opening '+Math.round(++done/first.length*100)+'%'}}))
+  const first=Object.keys(at).filter(p=>!/^(walkthrough|renders)\//.test(p)&&p!=='index.html');let done=0,next=0
+  await Promise.all(Array.from({length:6},async()=>{while(next<first.length){await link(first[next++]);done++;$('go').textContent='Opening '+Math.round(done/first.length*100)+'%';$('splash').style.setProperty('--done',done/first.length)}}))
   let page=await (await again('index.html')).text()
   page=page.replace('url(thumbs.webp)',()=>`url(${urls['thumbs.webp']})`).replace('src="app.js"',()=>`src="${urls['app.js']}"`)
   const swap=v=>Object.hasOwn(urls,v)?urls[v]:v
   const on=(proto,name,set)=>{const d=Object.getOwnPropertyDescriptor(proto,name);Object.defineProperty(proto,name,{...d,set(v){set(this,String(v),x=>d.set.call(this,x))}})}
-  on(HTMLImageElement.prototype,'src',(im,v,set)=>set(swap(v)))
+  // The gallery's pictures are unsealed as they are asked for.
+  on(HTMLImageElement.prototype,'src',(im,v,set)=>v.startsWith('renders/')&&at[v]&&!urls[v]?link(v).then(set,()=>im.onerror?.()):set(swap(v)))
+  window.fetch=(q,o)=>at[q]?get(q):real(q,o)
   SVGImageElement.prototype.setAttribute=function(k,v){Element.prototype.setAttribute.call(this,k,k==='href'?swap(v):v)}
   // The walkthrough is a page of its own inside the planner, unsealed only when it's asked for.
   const W='walkthrough/',from=new URL(W,base).href
@@ -81,7 +122,10 @@ async function enter(key){
     const viewer=URL.createObjectURL(new Blob([code.replaceAll('import.meta.url',()=>JSON.stringify(from+'viewer.js'))],{type:'text/javascript'}))
     set(URL.createObjectURL(new Blob([html.replace('<head>','').replace('<meta charset="utf-8">',()=>`<meta charset="utf-8"><base href="${from}"><script>window.fetch=(u,o)=>parent.unsealed(u,o)<\/script>`).replace(/src="viewer\.js[^"]*"/,()=>`src="${viewer}"`)],{type:'text/html'})))
   })
+  settle(at).catch(()=>{});navigator.storage?.persist?.().catch(()=>{})
   document.open();document.write(page);document.close()
+  // An app on the Home Screen can sit open for days. Coming back after a while, it picks up a newer version by itself.
+  let left=Date.now();document.addEventListener('visibilitychange',async()=>{if(document.hidden)left=Date.now();else if(Date.now()-left>18e5&&await newer().catch(()=>false))location.reload()})
 }
 // A link can carry the passphrase after #key=. Browsers don't send that part to the site. It is cleared from the address straight away.
 const given=/^#key=([\w-]+)$/.exec(location.hash)?.[1]
@@ -92,12 +136,16 @@ const busy=on=>{$('go').disabled=on;$('go').textContent=on?'Opening':'Open'}
 async function go(by){
   busy(true);say('')
   try{const key=await unlock(by);if(key){await remember(key).catch(()=>{});await enter(key);return}say('That passphrase isn’t right.')}
-  catch(e){console.error(e);say('It didn’t open. Check your connection and try again. ('+(e?.message||e)+')')}
+  catch(e){console.error(e);say(why(e))}
   busy(false)
 }
 function send(e){e.preventDefault();go($('pass').value)}
 if(!isSecureContext||!('DecompressionStream' in window)){say('This browser can’t open the preview. Try an up-to-date one.');$('go').disabled=$('pass').disabled=true}
 else if(given){$('pass').value=given;go(given)}
-else{const key=await remembered().catch(()=>null);if(key&&!$('pass').value&&document.activeElement!==$('pass')&&await unlock(key).catch(()=>null))go(key)}
+else{
+  // Someone who has been here before sees the launch screen, not the passphrase box.
+  const key=await remembered().catch(()=>null)
+  if(key){splash(true);let fits=null;try{fits=await unlock(key)}catch(e){say(why(e))}if(fits)await go(key);if($('splash'))splash(false)}
+}
 </script>
 </html>
