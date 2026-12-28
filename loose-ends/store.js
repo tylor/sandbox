@@ -10,7 +10,7 @@ export const SCARF_KEY = `${KEY}.scarf`; // the scarf in hand
 export const levelKey = (which) => `${KEY}.g${GEN}.${which}`;
 const count = (v) => (Number.isInteger(v) && v >= 1 ? v : 1);
 
-export const fresh = () => ({ v: 2, gen: GEN, mode: 'main', level: 1, highest: 1, sound: true, marks: false, seen: {}, games: {}, heat: 0, rated: 0, fixed: false, look: 'auto', plain: false, scarf: { day: 0, today: 0, ever: 0 }, rec: null, easier: null });
+export const fresh = () => ({ v: 2, gen: GEN, mode: 'main', level: 1, highest: 1, sound: true, marks: false, seen: {}, games: {}, heat: 0, rated: 0, fixed: false, look: 'auto', plain: false, scarf: { day: 0, today: 0, ever: 0 }, rec: null, easier: null, photoColours: 'photo' });
 
 /** `storage` is localStorage or anything like it; it may throw. */
 export function load(storage) {
@@ -36,6 +36,7 @@ export function load(storage) {
   out.level = count(out.level);
   if (!['auto', 'light', 'dark'].includes(out.look)) out.look = 'auto';
   out.plain = out.plain === true;
+  if (out.photoColours !== 'paint') out.photoColours = 'photo';
   out.scarf = { day: 0, today: 0, ever: 0, ...out.scarf };
   out.rated = Number.isInteger(out.rated) && out.rated > 0 ? out.rated : 0;
   out.heat = Number.isFinite(out.heat) ? Math.min(3, Math.max(-3, out.heat)) : 0;
@@ -43,7 +44,7 @@ export function load(storage) {
     // made by an older generator: drop the levels and half-played boards, keep everything else
     out.gen = GEN;
     out.games = {};
-    for (const which of ['main', 'today', 'next']) {
+    for (const which of ['main', 'today', 'next', 'photo']) {
       for (const k of [`${KEY}.${which}`, ...Array.from({ length: GEN - 3 }, (_, i) => `${KEY}.g${i + 3}.${which}`)]) {
         try { storage.removeItem(k); } catch { /* it stays, unread */ }
       }

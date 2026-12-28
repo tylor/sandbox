@@ -4,24 +4,13 @@ import { reachable } from './engine.js';
 import { createSim, createScarfSim, snap, arrive, aim, step, winding, release, turned } from './sim.js';
 import { ROWS, W, TRAY } from './scarf.js';
 import { NIGHT_RIM, NIGHT_DARK } from './theme.js';
+import { MARKS, edge, shade, inkOn, light, toward } from './paint.js';
+import { paintBody, paintTop, meet } from './spool.js';
 
-/* ---------- marks, for telling paints apart without colour (10 x 10 paths) ---------- */
+/* ---------- marks and colour (paint.js) ---------- */
 
-export const MARKS = [
-  'M3.4 5a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0', 'M2 3.5h6M2 6.5h6', 'M5 2v6M2 5h6', 'M5 2.2 8 7.6H2z', 'M1.5 6c1.2-3 2.4-3 3.5-1s2.3 2 3.5-1',
-  'M2.2 5a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0-5.6 0', 'M2 3.5 5 7l3-3.5', 'M2.7 2.7h4.6v4.6H2.7z', 'M2.5 7.5l5-5',
-];
-
-/* ---------- colour ---------- */
-
-const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-const toward = (h, t, k) => '#' + rgb(h).map((v, i) => Math.round(v + (rgb(t)[i] - v) * k).toString(16).padStart(2, '0')).join('');
-const light = (h) => { const [r, g, b] = rgb(h); return 0.3 * r + 0.59 * g + 0.11 * b; };
-// a bobbin's own edge: a darker shade of it, warmer for the pale ones, lighter for black
-export const edge = (h) => (light(h) > 190 ? toward(h, '#3a2c14', 0.45) : light(h) < 50 ? toward(h, '#ffffff', 0.3) : toward(h, '#000000', 0.32));
+export { MARKS, edge, shade, inkOn };
 const dim = (h) => (light(h) < 50 ? toward(h, '#ffffff', 0.12) : toward(h, '#000000', 0.2));
-export const shade = (h) => (light(h) < 45 ? toward(h, '#ffffff', 0.16) : toward(h, '#000000', 0.22));
-export const inkOn = (h) => (light(h) > 140 ? '#141414' : '#ffffff');
 
 /* ---------- stitches ---------- */
 
@@ -95,69 +84,7 @@ export function scarfPicture(yarn, palette, rows, { s, flat = false, marks = fal
   return side;
 }
 
-/* ---------- bobbins on the rack ---------- */
-
-const TURNS = 8; // turns in a layer; two layers fill a spool
-
-/**
- * A racked bobbin, centre (x, y), size u, `done` of `n` stitches on it. Yarn goes on turn by turn:
- * a layer up the core, then a fatter one back down. Returns where the thread meets the spool.
- */
-export function paintBobbin(g, x, y, u, hex, done, n, mark, ghost = false, night = false) {
-  const d = dim(hex), line = night && light(hex) < NIGHT_DARK ? NIGHT_RIM : edge(hex), flange = u * 0.45, h = u * 0.29;
-  const disc = (cy, colour, rx = flange, stroke = true) => {
-    g.fillStyle = colour;
-    g.beginPath();
-    g.ellipse(x, cy, rx, rx * 0.42, 0, 0, 7);
-    g.fill();
-    if (stroke) { g.strokeStyle = line; g.lineWidth = 1.1; g.stroke(); }
-  };
-  disc(y + h + u * 0.07, d);
-  disc(y + h, hex, flange, false);
-  g.fillStyle = '#E7E3DA';
-  g.fillRect(x - u * 0.1, y - h, u * 0.2, h * 2);
-  g.fillStyle = 'rgba(60,44,20,.18)';
-  g.fillRect(x + u * 0.03, y - h, u * 0.07, h * 2);
-  const turns = (done / n) * TURNS * 2;
-  const th = (h * 1.8) / TURNS;
-  // where turn k sits: up the core for the first layer, back down for the second
-  const at = (k) => {
-    const layer = k < TURNS ? 0 : 1, j = layer ? TURNS * 2 - 1 - k : k;
-    return { r: u * (layer ? 0.37 : 0.24), top: y + h * 0.9 - (j + 1) * th };
-  };
-  let end = [x + u * 0.1, y + h * 0.7];
-  for (let k = 0; k < Math.min(TURNS * 2, Math.ceil(turns)); k++) {
-    const { r, top } = at(k), part = Math.min(1, turns - k);
-    const width = 2 * r * part;
-    g.fillStyle = hex;
-    g.fillRect(x - r, top, width, th + 0.6);
-    g.fillStyle = d;
-    g.fillRect(x - r, top + th * 0.68, width, th * 0.32 + 0.4);
-    if (width > r * 1.45) g.fillRect(x + r * 0.55, top, width - r * 1.55, th);
-    if (width > r * 0.6) { g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x - r * 0.72, top, r * 0.2, th); }
-    end = [x - r + width, top + th * 0.4];
-  }
-  disc(y - h + u * 0.06, d);
-  disc(y - h, hex);
-  disc(y - h, d, u * 0.13, false);
-  // one soft highlight, lit from above
-  g.strokeStyle = night ? 'rgba(255,255,255,.4)' : 'rgba(255,255,255,.75)';
-  g.lineWidth = Math.max(1.2, u * 0.045);
-  g.lineCap = 'round';
-  g.beginPath();
-  g.ellipse(x, y - h, flange * 0.72, flange * 0.27, 0, Math.PI * 1.08, Math.PI * 1.45);
-  g.stroke();
-  if (mark != null) {
-    g.save();
-    g.translate(x - u * 0.2, y - h - u * 0.2);
-    g.scale(u * 0.04, u * 0.04);
-    g.lineWidth = 1.5;
-    g.strokeStyle = inkOn(hex);
-    g.stroke(new Path2D(MARKS[mark]));
-    g.restore();
-  }
-  return end;
-}
+const TURNS = 16; // ticks of sound to a bobbin
 
 /* ---------- the board ---------- */
 
@@ -529,7 +456,7 @@ export function createStage({ pic, picWrap, tray, fx, rack }, hooks = {}) {
   function seat(id, from) {
     const i = places.indexOf(null);
     if (i >= 0) places[i] = id;
-    extra.set(id, { from, born: performance.now(), tip: null, turns: 0, full: 0, active: 0, col: -1 });
+    extra.set(id, { from, born: performance.now(), tip: null, side: null, turns: 0, full: 0, active: 0, col: -1 });
   }
 
   function frame(now) {
@@ -630,29 +557,47 @@ export function createStage({ pic, picWrap, tray, fx, rack }, hooks = {}) {
       const out = e.full ? Math.min(1, (now - e.full) / LEAVE) : 0;
       spools.push({ b, e, x, y, u, out });
     });
+    // in layers: every thread, then every body (so a thread on its way elsewhere passes behind),
+    // then each thread's last reach onto its own spool, then the top discs: a thread goes behind a
+    // disc, never across its face
+    const scale = f.getTransform().a, bodies = [], tops = [];
     for (const { b, e, x, y, u, out } of spools) {
-      const hex = palette[b.c].hex;
-      f.save();
-      if (out && !reduced) {
-        // a brief squash, then a pop
-        const squash = Math.sin(Math.min(1, out / 0.45) * Math.PI), pop = Math.max(0, (out - 0.45) / 0.55);
-        f.translate(x, y - pop * 10);
-        f.scale(1 + squash * 0.2 + pop * 0.25, 1 - squash * 0.22 + pop * 0.25);
-        f.translate(-x, -y);
-        f.globalAlpha = 1 - pop;
-        alive = true;
-      }
-      const end = paintBobbin(f, x, y, u, hex, b.n - b.left, b.n, marks ? b.c : null, false, night);
-      f.restore();
-      // the thread: from the very stitch to the very turn, its far end gliding along the lip
-      if (e.col >= 0 && b.left > b.want && now - e.active < 400) {
+      const hex = palette[b.c].hex, done_ = b.n - b.left;
+      // the side the yarn comes from, turned to gradually
+      const threaded = e.col >= 0 && b.left > b.want && now - e.active < 400;
+      if (threaded) {
         const tx = view.left + (e.col + 0.5) * step_;
         e.tip = e.tip === null || reduced ? tx : e.tip + (tx - e.tip) * (1 - Math.exp(-dt * 16));
-        threads.push({ hex, from: [e.tip, lip], to: end });
+        const to = Math.max(-1, Math.min(1, (e.tip - x) / (u * 1.5)));
+        e.side = e.side === null || reduced ? to : e.side + (to - e.side) * (1 - Math.exp(-dt * 7));
       }
+      const art = { x, y, u, hex, done: done_, n: b.n, mark: marks ? b.c : null, night, still: reduced, side: e.side ?? (x < view.left + view.width / 2 ? 1 : -1), scale };
+      let pose = null;
+      if (out && !reduced) {
+        // settles, then a brief squash, then a pop
+        const settle = Math.sin(Math.min(1, out / 0.2) * Math.PI), squash = Math.sin(Math.min(1, out / 0.45) * Math.PI), pop = Math.max(0, (out - 0.45) / 0.55);
+        pose = { sx: 1 + squash * 0.2 + pop * 0.25, sy: 1 - squash * 0.22 + pop * 0.25, drop: settle * 1.5 - pop * 10, alpha: 1 - pop };
+        alive = true;
+      }
+      const posed = (draw) => {
+        if (!pose) return draw();
+        f.save();
+        f.translate(x, y + pose.drop);
+        f.scale(pose.sx, pose.sy);
+        f.translate(-x, -y);
+        f.globalAlpha = pose.alpha;
+        draw();
+        f.restore();
+      };
+      bodies.push(() => posed(() => paintBody(f, art)));
+      tops.push(() => posed(() => paintTop(f, art)));
+      // the thread: from the very stitch to the very turn, its far end gliding along the lip
+      if (threaded) threads.push({ hex, from: [e.tip, lip], to: meet(x, y, u, done_, b.n, art.side), side: art.side, u, x, y });
     }
-    for (const t of threads) {
+    const lay = (t) => {
       const [x0, y0] = t.from, [x1, y1] = t.to;
+      // it comes in from its own side, dipping and trembling a little as it runs
+      const dip = reduced ? 0 : 7 + Math.sin(now / 45 + x1) * 1.2;
       // at night a dark thread gets a pale edge
       for (const [width, colour] of [[3.2, night && light(t.hex) < NIGHT_DARK ? NIGHT_RIM : shade(t.hex)], [1.8, t.hex]]) {
         f.strokeStyle = colour;
@@ -660,10 +605,21 @@ export function createStage({ pic, picWrap, tray, fx, rack }, hooks = {}) {
         f.lineCap = 'round';
         f.beginPath();
         f.moveTo(x0, y0);
-        f.quadraticCurveTo((x0 + x1) / 2, (y0 + y1) / 2 + (reduced ? 0 : 7), x1, y1);
+        f.bezierCurveTo(x0 + (x1 - x0) * 0.2, y0 + (y1 - y0) * 0.4 + dip, x1 + t.side * t.u * 0.45, y1 - t.u * 0.3 + dip, x1, y1);
         f.stroke();
       }
+    };
+    threads.forEach(lay);
+    for (const body of bodies) body();
+    for (const t of threads) {
+      f.save();
+      f.beginPath();
+      f.rect(t.x - t.u / 2, t.y - t.u / 2, t.u, t.u);
+      f.clip();
+      lay(t);
+      f.restore();
     }
+    for (const top of tops) top();
     // shattered ice
     shards = shards.filter((s) => now - s.start < 340);
     for (const s of shards) {

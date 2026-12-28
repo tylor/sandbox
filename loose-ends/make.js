@@ -4,8 +4,9 @@
 import { config, makeLevel } from './levels.js';
 import { makeSection } from './scarf.js';
 import { composeGrid, knitScored } from './picture.js';
+import { stitch, makePhotoLevel } from './photo-stitch.js';
 
-const local = { level: (input) => makeLevel(input), knit: (args) => knitScored(...args), section: (a) => makeSection(a.seed, a.k, a.check) };
+const local = { level: (input) => makeLevel(input), knit: (args) => knitScored(...args), section: (a) => makeSection(a.seed, a.k, a.check), stitch: (a) => stitch(a.px, a.gw, a.gh, a), photo: (a) => makePhotoLevel(a) };
 let worker = null, noWorker = false, asked = 0;
 const waiting = new Map(); // request number -> its fallback, so a later request cannot take an earlier answer
 
@@ -18,7 +19,7 @@ function giveUpOnWorker() {
   for (const w of left) w.here();
 }
 
-function ask(type, input) {
+function ask(type, input, patience = 15000) {
   return new Promise((resolve, reject) => {
     const here = () => setTimeout(() => { try { resolve(local[type](input)); } catch (err) { reject(err); } }, 0);
     if (noWorker) return void here();
@@ -36,7 +37,7 @@ function ask(type, input) {
         worker.onerror = worker.onmessageerror = (e) => { e.preventDefault?.(); giveUpOnWorker(); };
       }
       const id = ++asked;
-      waiting.set(id, { resolve, here, timer: setTimeout(() => { if (waiting.has(id)) giveUpOnWorker(); }, 15000) });
+      waiting.set(id, { resolve, here, timer: setTimeout(() => { if (waiting.has(id)) giveUpOnWorker(); }, patience) });
       worker.postMessage({ id, type, input });
     } catch {
       noWorker = true;
@@ -63,6 +64,11 @@ export async function produce(level, { today = false, seed = level, heat = 0 } =
   }
   throw problem;
 }
+
+/** A cropped photo's pixels to stitches, and a stitch grid of it to a level. */
+export const produceStitches = (input) => ask('stitch', input, 90000);
+// a slow phone may take a while over a busy photo: the worker is given time before it is given up on
+export const producePhotoLevel = (input) => ask('photo', input, 90000);
 
 /** For storage and files: the grid as one character a stitch. */
 export const pack = (data) => ({ ...data, grid: data.grid.map((c) => c.toString(36)).join('') });

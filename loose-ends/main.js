@@ -9,6 +9,7 @@ import * as H from './heat.js';
 import { themeFor, vars, surfaces, isNight, LOOKS } from './theme.js';
 import { config } from './levels.js';
 import { saveFile } from './js/save.js';
+import { photoMode } from './photo.js';
 
 const $ = (id) => document.getElementById(id);
 const NOTES = {
@@ -39,7 +40,12 @@ function persist() {
   Store.save(disk, store);
 }
 function keepLevel(which, data, meta = {}) {
-  try { disk.setItem(Store.levelKey(which), JSON.stringify({ ...pack(data), ...meta })); } catch { /* full: it will be made again */ }
+  try {
+    disk.setItem(Store.levelKey(which), JSON.stringify({ ...pack(data), ...meta }));
+    return true;
+  } catch {
+    return false; // full: a numbered level will be made again
+  }
 }
 function readLevel(which) {
   try {
@@ -175,7 +181,7 @@ function hud() {
   if (!game || loading) return;
   const s = game.state;
   const scarf = game.mode === 'scarf';
-  $('name').textContent = scarf ? (game.daily ? 'Today\u2019s scarf' : 'Scarf') : game.mode === 'today' ? 'Today' : `Level ${game.data.level}`;
+  $('name').textContent = scarf ? (game.daily ? 'Today\u2019s scarf' : 'Scarf') : game.mode === 'today' ? 'Today' : game.mode === 'photo' ? 'Your photo' : `Level ${game.data.level}`;
   $('progress').textContent = scarf ? length(stage.sim?.wound ?? s.wound) : `${stage.done} of ${s.total} bobbins`;
   $('undo').querySelector('.badge').textContent = s.helpers.undo;
   $('slot').querySelector('.badge').textContent = s.helpers.slot;
@@ -512,6 +518,7 @@ function open(animate) {
 }
 
 const start = (mode, level = store.level) => {
+  if (mode === 'photo') return resume('photo') || start('main');
   if (mode === 'scarf') return resumeScarf() || newScarf({ daily: true, seed: dayNumber() });
   return resume(mode) || freshGame(mode, level);
 };
@@ -622,7 +629,7 @@ let announced = '';
 function settled() {
   if (!game || loading || stage.busy) return;
   hud();
-  if (!$('turning').hidden || !$('sure').hidden) return;
+  if (!$('turning').hidden || !$('sure').hidden || photo.open) return;
   const end = E.status(game.state);
   const key = `${end}:${game.state.taken}:${game.state.rack.length}`;
   if (end === 'playing') { announced = ''; $('jam').hidden = true; return; }
@@ -742,7 +749,7 @@ function askRestart() {
   if (!game || loading) return;
   $('menu').hidden = true;
   if (!E.started(game.state, game.data)) return restart();
-  const what = game.mode === 'today' ? 'picture' : 'level';
+  const what = game.mode === 'main' ? 'level' : 'picture';
   ask(game.mode === 'scarf' ? atLength(game.state.wound) : `This ${what} goes back to the beginning.`, restart);
 }
 $('sure').addEventListener('click', (e) => { if (e.target === $('sure')) answer(false); });
@@ -765,6 +772,7 @@ $('jam').addEventListener('click', (e) => {
 
 function closeSheets() {
   openTools(false, false);
+  photo.close();
   for (const id of ['jam', 'turning', 'win', 'menu', 'levels', 'scarves', 'sure']) $(id).hidden = true;
   cancelAnimationFrame(winFrame);
 }
@@ -787,7 +795,8 @@ function win() {
   persist();
   // made again if the guess it was made with was well out
   setTimeout(premake, 0);
-  $('next').textContent = game.mode === 'main' ? 'Next level' : 'Back to the levels';
+  $('next').textContent = game.mode === 'main' ? 'Next level' : game.mode === 'photo' ? 'Another photo' : 'Back to the levels';
+  $('wallpaper').textContent = game.mode === 'photo' ? 'Save picture' : 'Save as wallpaper';
   $('saved').textContent = '';
   $('win').hidden = false;
   $('live').textContent = 'All unravelled. You win.';
@@ -813,6 +822,7 @@ function win() {
 
 $('next').addEventListener('click', () => {
   const mode = game.mode;
+  if (mode === 'photo') return photo.choose(); // the picker opens from this very tap
   store.games[mode] = null;
   game = null;
   if (mode === 'today') start('main');
@@ -821,6 +831,7 @@ $('next').addEventListener('click', () => {
 
 /** The whole won picture, once, flat and sharp, on a plain ground of its own band colour. */
 async function wallpaper() {
+  if (game.mode === 'photo') return savePicture();
   const dpr = window.devicePixelRatio || 1;
   const W = Math.round(screen.width * dpr), H = Math.round(screen.height * dpr);
   const { piece } = game.data;
@@ -852,6 +863,78 @@ async function wallpaper() {
 }
 $('wallpaper').addEventListener('click', wallpaper);
 
+/** A photo's picture, as stitched. */
+async function savePicture() {
+  const { w, h, grid, palette } = game.data;
+  const s = 16;
+  const canvas = document.createElement('canvas');
+  canvas.width = w * s;
+  canvas.height = h * s;
+  drawGrid(canvas.getContext('2d'), { w, h, cells: grid }, palette.map((p, i) => stitchSprite(p.hex, s, store.marks ? i : null, s, store.plain)), s, 0, 0);
+  try {
+    const blob = await new Promise((r) => canvas.toBlob(r, 'image/png'));
+    if (!blob) throw new Error('no image');
+    const name = `loose-ends-photo-${canvas.width}x${canvas.height}.png`;
+    const saved = await saveFile(name, blob, 'image/png');
+    $('saved').textContent = saved === 'cancelled' ? '' : saved ? `Saved ${name}.` : 'The download did not happen. Try again.';
+  } catch (err) {
+    console.warn(err);
+    $('saved').textContent = 'This browser could not make the picture.';
+  }
+}
+
+/* ---------- your photo ---------- */
+
+const savedPhoto = () => {
+  const saved = store.games.photo, data = saved && readLevel('photo');
+  return data ? { data, state: E.restore(data, saved.state) } : null;
+};
+const photo = photoMode({
+  timings,
+  heat: () => H.half(heatNow()), // leans as the levels do; winning it moves nothing
+  look: () => ({ plain: store.plain, marks: store.marks }),
+  colours: () => store.photoColours,
+  keepColours: (which) => { store.photoColours = which; Store.save(disk, store); },
+  ask: (text, yes) => ask(text, yes, () => $('photo-go').focus()),
+  inPlay() {
+    if (game?.mode === 'photo') persist();
+    const saved = savedPhoto();
+    return !!saved && !E.isWon(saved.state) && E.started(saved.state, saved.data);
+  },
+  // a photo sheet is up: nothing else stays over or under it
+  covered() {
+    for (const id of ['jam', 'turning', 'win', 'menu', 'levels', 'scarves']) $(id).hidden = true;
+    openTools(false, false);
+  },
+  back() {
+    if (game && !loading && E.isWon(game.state)) { $('win').hidden = false; return $('next').focus(); }
+    announced = '';
+    $('menu-open').focus();
+    settled();
+  },
+  play(data) {
+    persist();
+    if (game?.mode === 'scarf') Store.scarfBest(store, game.state.wound, game.daily ? game.day : 0);
+    token++;
+    closeSheets();
+    note(null);
+    game = null;
+    store.games.photo = null;
+    let kept = keepLevel('photo', data);
+    if (!kept) {
+      try { disk.removeItem(Store.levelKey('next')); } catch { /* it stays */ }
+      kept = keepLevel('photo', data);
+    }
+    game = { mode: 'photo', level: data.level, data, state: E.createState(data) };
+    open(true);
+    if (!kept) {
+      $('note-text').textContent = 'No room to keep this one: it will be gone when the game closes.';
+      $('note').hidden = false;
+    }
+  },
+});
+$('photo-on').addEventListener('click', () => { if (game?.mode === 'photo') return photo.leave(); switchTo('photo'); });
+
 /* ---------- menu ---------- */
 
 function toggles() {
@@ -881,6 +964,7 @@ addEventListener('keydown', (e) => {
   if (!$('helpers').hidden) openTools(false);
   else if (!$('turning').hidden) closeTurn();
   else if (!$('sure').hidden) answer(false);
+  else if (photo.open) photo.leave();
   else if (!$('scarves').hidden) $('scarves').hidden = true;
   else if (!$('levels').hidden) $('levels').hidden = true;
   else if (!$('menu').hidden) menu(false);
@@ -935,6 +1019,7 @@ $('menu').querySelector('.modes').addEventListener('click', (e) => {
   const mode = e.target.closest('[data-mode]')?.dataset.mode;
   if (!mode) return;
   if (mode === 'scarf') return scarves();
+  if (mode === 'photo') { menu(false); return photo.offer(!!savedPhoto()); }
   if (mode === game?.mode) return menu(false);
   switchTo(mode);
 });
@@ -1002,4 +1087,4 @@ toggles();
 wear();
 stage.setPlain(store.plain);
 stage.setMarks(store.marks);
-start(['today', 'scarf'].includes(store.mode) ? store.mode : 'main');
+start(['today', 'scarf', 'photo'].includes(store.mode) ? store.mode : 'main');

@@ -24,7 +24,7 @@ const SHRINK = { bold: 6, mixed: 2, fine: 0 };
 const PAINTS_MOST = { bold: 10, mixed: 10, fine: 9 };
 
 /** The curve. Everything about a level that does not depend on its picture. */
-export function config(level, { today = false, heat = 0 } = {}) {
+export function config(level, { today = false, heat = 0, aim: asked = null } = {}) {
   const L = today ? 8 : Math.max(1, Math.floor(level));
   const breather = !today && L % 5 === 0;
   const at = (list) => list[Math.min(list.length, L) - 1];
@@ -35,7 +35,7 @@ export function config(level, { today = false, heat = 0 } = {}) {
   const vary = (list, spread) => at(list) + (L > 8 ? ((L * 7) % (spread * 2 + 1)) - spread : 0);
   const ease = (n) => (breather ? Math.round(n * 0.7) : n);
   const warm = today ? 0 : half(heat);
-  const aim = aimFor(breather ? 0.5 : at(EARLY.aim), warm);
+  const aim = aimFor(asked ?? (breather ? 0.5 : at(EARLY.aim)), warm);
   return {
     level: L, breather, density,
     turns: L >= TURN_FROM ? 1 : 0,
@@ -68,21 +68,21 @@ function shuffled(list, rnd) {
 /* ---------- 1. the bobbins, and a winning order for them ---------- */
 
 /** Each colour's stitches split into bobbins of 65 to 98, `most` bobbins at most where that allows. */
-export function split(grid, rnd, most = Infinity) {
+export function split(grid, rnd, most = Infinity, size = CAP) {
   const totals = [];
   for (const c of grid) totals[c] = (totals[c] || 0) + 1;
   const list = [];
   totals.forEach((total, c) => {
     if (!total) return;
-    let k = Math.max(1, Math.round(total / CAP.typical));
-    while (total / k > CAP.hi) k++;
-    while (k > 1 && total / k < CAP.lo) k--;
+    let k = Math.max(1, Math.round(total / size.typical));
+    while (total / k > size.hi) k++;
+    while (k > 1 && total / k < size.lo) k--;
     list.push({ c, total, k });
   });
   // too many for the board: fatter bobbins
   let n = list.reduce((a, x) => a + x.k, 0);
   while (n > most) {
-    const fit = list.filter((x) => x.k > 1 && x.total / (x.k - 1) <= CAP.hi).sort((a, b) => a.total / a.k - b.total / b.k)[0];
+    const fit = list.filter((x) => x.k > 1 && x.total / (x.k - 1) <= size.hi).sort((a, b) => a.total / a.k - b.total / b.k)[0];
     if (!fit) break;
     fit.k--;
     n--;
@@ -93,7 +93,7 @@ export function split(grid, rnd, most = Infinity) {
     const caps = Array.from({ length: x.k }, (_, i) => Math.floor(x.total / x.k) + (i < x.total % x.k ? 1 : 0));
     // shuffle some stitches between pairs so counts are not all alike
     for (let i = 0; i + 1 < caps.length; i += 2) {
-      const room = Math.max(0, Math.min(CAP.hi - caps[i], caps[i + 1] - CAP.lo, 10));
+      const room = Math.max(0, Math.min(size.hi - caps[i], caps[i + 1] - size.lo, 10));
       const move = int(rnd, 0, room);
       caps[i] += move;
       caps[i + 1] -= move;
@@ -245,7 +245,7 @@ export function dress(base, lay, cfg, rnd, turn, wins = (level, moves) => replay
   const { cols, rows, cells, picks, targets } = lay;
   const N = picks.length;
   const paired = new Set(); // indices into picks that are tapped by their partner
-  const level = { ...base, cols, rows, cells, slots: SLOTS };
+  const level = { ...base, cols, rows, cells, slots: cfg.slots || SLOTS };
   // the stored way through: the taps, with the turn among them where it was planned
   const taps = () => picks.flatMap((p, i) => {
     const tap = paired.has(i) ? [] : [p.cell];
@@ -444,12 +444,12 @@ function heated(cfg, x, loosen, ease = 0) {
 function build(base, cfg, seed) {
   const rnd = mulberry32(seed);
   // no more bobbins than the board and its boxes can hold
-  const caps = split(base.grid, rnd, MAX_ROWS * cfg.cols + Math.max(0, cfg.boxes) * 3);
+  const caps = split(base.grid, rnd, MAX_ROWS * cfg.cols + Math.max(0, cfg.boxes) * 3, cfg.cap);
   const bobbins = caps.reduce((a, l) => a + l.length, 0);
   const turnAt = cfg.turnLevel ? Math.round(bobbins * (0.55 + rnd() * 0.15)) : -1;
   let order = null;
   for (let relax = 0; relax < 3 && !order; relax++) {
-    order = findOrder(base, caps, { limit: Math.min(SLOTS - 1, cfg.limit + relax), want: cfg.want }, rnd, 3 + relax * 3, turnAt);
+    order = findOrder(base, caps, { limit: Math.min((cfg.slots || SLOTS) - 1, cfg.limit + relax), want: cfg.want }, rnd, 3 + relax * 3, turnAt);
   }
   const lay = order && layOut(order, cfg, rnd);
   return lay && dress(base, lay, cfg, rnd, order.turn);
@@ -461,8 +461,8 @@ function build(base, cfg, seed) {
  * win about as often as the curve asks. Never below the floor: it turns the heat down, then drops
  * obstacles, until the level is fair. The same arguments always give the same level.
  */
-export function makeLevel({ grid, palette, level = 1, seed = 1, today = false, heat = 0 }) {
-  const cfg = config(level, { today, heat });
+export function makeLevel({ grid, palette, level = 1, seed = 1, today = false, heat = 0, aim, tune }) {
+  const cfg = { ...config(level, { today, heat, aim }), ...tune };
   const base = { w: grid.w, h: grid.h, grid: Array.from(grid.cells), palette, level: cfg.level, seed, turns: cfg.turns, heat: cfg.warm };
   let lo = 0, hi = 1, x = cfg.heat;
   let best = null, gap = Infinity;

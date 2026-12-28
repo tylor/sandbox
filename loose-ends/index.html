@@ -180,6 +180,7 @@
         <button type="button" data-mode="main">Levels</button>
         <button type="button" data-mode="today">Today's picture</button>
         <button type="button" data-mode="scarf">The scarf</button>
+        <button type="button" data-mode="photo">Your photo<small>Experimental</small></button>
       </div>
       <button type="button" id="menu-restart">Restart this one</button>
       <button type="button" id="choose">Choose a level</button>
@@ -206,6 +207,38 @@
     </div>
   </div>
 </div>
+<div class="sheet" id="photos" hidden role="dialog" aria-labelledby="photos-title">
+  <div class="card">
+    <h2 id="photos-title">Your photo</h2>
+    <p>Unravel a picture of your own. Experimental.</p>
+    <p class="small">Your photo stays on this device.</p>
+    <p class="small" id="photos-say" role="status"></p>
+    <div class="choices">
+      <button type="button" id="photo-on">Carry on</button>
+      <button type="button" id="photo-choose" class="primary">Choose a photo</button>
+      <button type="button" id="photo-cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+<div class="sheet full" id="preview" hidden role="dialog" aria-labelledby="preview-title">
+  <div class="card">
+    <h2 id="preview-title">In stitches</h2>
+    <p class="small">Drag to move, pinch or slide to zoom. Your photo stays on this device.</p>
+    <canvas id="crop" tabindex="0" role="img" aria-label="Your photo in stitches. Arrow keys move it, plus and minus zoom."></canvas>
+    <div class="switch" role="group" aria-label="Colours">
+      <button type="button" data-colours="photo" aria-pressed="true">Photo colours</button>
+      <button type="button" data-colours="paint" aria-pressed="false">Paint colours</button>
+    </div>
+    <label class="zoom">Zoom <input type="range" id="zoom" min="1" max="8" step="0.05" value="1"></label>
+    <p class="small" id="photo-say" role="status"></p>
+    <button type="button" id="photo-go" class="primary">Unravel it</button>
+    <div class="quiet">
+      <button type="button" id="photo-again">Choose another</button>
+      <button type="button" id="photo-close">Cancel</button>
+    </div>
+  </div>
+</div>
+<input type="file" id="photo-file" accept="image/*" hidden>
 <div class="sheet" id="sure" hidden role="alertdialog" aria-labelledby="sure-title" aria-describedby="sure-text">
   <div class="card">
     <h2 id="sure-title">Start again?</h2>
