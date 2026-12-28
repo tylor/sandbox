@@ -51,7 +51,7 @@ vec3 bumped(vec3 n, vec3 p, float h){ vec3 a=dFdx(p), b=dFdy(p), r1=cross(b,n), 
   normal=bumped(normal,-vViewPosition,h);
 }`)
       .replace("#include <clearcoat_normal_fragment_begin>", "#ifdef USE_CLEARCOAT\nvec3 clearcoatNormal=normal;\n#endif")
-      .replace("#include <aomap_fragment>", "reflectedLight.indirectDiffuse*=vAo; reflectedLight.indirectSpecular*=mix(.25,1.,vAo); reflectedLight.directDiffuse*=mix(.45,1.,vAo); reflectedLight.directSpecular*=mix(.3,1.,vAo);\n#ifdef USE_CLEARCOAT\nclearcoatSpecularIndirect*=mix(.2,1.,vAo);\n#endif");
+      .replace("#include <aomap_fragment>", (cloth ? "if(!gl_FrontFacing){ reflectedLight.indirectDiffuse*=.25; reflectedLight.indirectSpecular*=.08; reflectedLight.directDiffuse*=.2; reflectedLight.directSpecular*=.05; }\n" : "") + "reflectedLight.indirectDiffuse*=vAo; reflectedLight.indirectSpecular*=mix(.25,1.,vAo); reflectedLight.directDiffuse*=mix(.45,1.,vAo); reflectedLight.directSpecular*=mix(.3,1.,vAo);\n#ifdef USE_CLEARCOAT\nclearcoatSpecularIndirect*=mix(.2,1.,vAo);\n#endif");
   };
   mat.customProgramCacheKey = () => `${key}|${beads > 0}|${cloth}|${!!squash}|${extra.length}`;
   return mat;

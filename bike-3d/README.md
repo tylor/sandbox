@@ -53,6 +53,6 @@ The full pictures (240 MB, `viewer/scene`) stay on the computer that made them. 
 - `rig/export.py` packs the bike, rider and plants into `rig/*.bin` (Blender; the three can run at once). `rig/pictures.py` makes the textures, `rig/icon.py` the icon and launch pictures.
 - `rig/build.sh` bundles `rig/src` with Three.js into `rig/app.js` and lists every file in `sw.js` for offline. **Run it after any change**, even to CSS, or people keep the old version.
 - `src/linkage.js` solves the real pivots (the same sums as `Rig.pose` in `bike/bike.py`; 170 mm of travel is 66 mm at the shock). `src/body.js` is the rider: hands and feet are fixed
-  first, then hips, back and shoulders move by the least that lets the limbs reach. `src/poses.js` holds the starting positions. `src/look.js` is paint, cloth, mud and rain beads; `src/world.js` the forest.
+  first, then hips, back, shoulders and knees move by the least that lets the limbs reach and keeps them out of the bike (`src/solid.js`: legs stay on their own side and can only cross over the top tube or seat). `src/poses.js` holds the starting positions. `src/look.js` is paint, cloth, mud and rain beads; `src/world.js` the forest.
 - Any number can go in the address: `?pose=8`, `?steer=20&lean=-30`, `&view=90,10,1` (degrees round, degrees up, closeness), `&bare` for no controls.
 - `node rig/check.mjs outdir 1512 860 '?pose=3' name drag:hips:-60:30 offline` opens it in headless Chrome, takes pictures, drags spots and tries it offline.

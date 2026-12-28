@@ -3,6 +3,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { geometry, open } from "./model.js";
 import { about, chainLoop, FORK, Linkage, REAR } from "./linkage.js";
 import { Body } from "./body.js";
+import { solidBike } from "./solid.js";
 import { materials, noiseBlock, useNoise } from "./look.js";
 import { height, terrain, up, World } from "./world.js";
 import { POSES, REST } from "./poses.js";
@@ -82,7 +83,7 @@ function middle(low, hubs) {                                   // the box everyt
   const pts = [...low.map((l) => l.at), ...hubs, body.spot("head").clone().add(V(0, 0, .2)), body.root.clone()], a = V(9, 9, 9), b = V(-9, -9, -9); pts.forEach((q) => { a.min(q); b.max(q); }); a.x = Math.min(a.x, hubs[0].x - .37); b.x = Math.max(b.x, hubs[1].x + .37);
   return { centre: a.clone().add(b).multiplyScalar(.5), box: b.sub(a) };
 }
-function build(s) {
+function build(s, ease = 0) {
   terrain.slope = s.slope; terrain.bank = s.bank; world.reshape();
   const fork = clamp(s.fork / 1000 + hop.fork, 0, FORK), rear = clamp(s.rear / 1000 + hop.rear, 0, REAR), first = linkage.pose({ fork, rear, steer: s.steer, crank: s.crank, post: s.post / 1000 }).m;
   const hubs = [p.REAR.clone().applyMatrix4(first.seatstay), p.FRONT.clone().applyMatrix4(first.lower)], turned = Y.clone().applyMatrix4(M().extractRotation(first.steer)), lay = spin(X, -s.lean);
@@ -112,7 +113,7 @@ function build(s) {
   const bars = [bar, bar], openHand = [0, 0], ahead = aheadAtRest.map((d) => d.clone().applyMatrix4(M().extractRotation(m.steer)).applyMatrix4(rot));
   if (s.hand) { const k = s.hand > 0 ? 0 : 1, y = k ? -1 : 1; grips[k] = to(SEAT.clone().add(V(0, y * .058, 0)), "post"); bars[k] = V(-1, 0, .1).applyMatrix4(rot); openHand[k] = .30; ahead[k] = null; }
   const pedals = ["PL", "PR"].map((n, k) => p[n].clone().applyMatrix4(m.crank).add(V(0, k ? -.052 : .052, 0)).applyMatrix4(place)), hips = bb.clone().add(V(s.fore, s.side, s.high + hop.body).applyMatrix4(frameUp));
-  body.pose({ world: frameUp, hips, grips, bars, pedals, feet, up: [upFoot, upFoot], chest: s.chest, curl: s.curl, twist: s.twist + Math.atan2(-bar.x, bar.y) / RAD * (s.hand ? .35 : .45), tilt: s.tilt + Math.atan2(bar.z, bar.y) / RAD * (Math.abs(s.lean) > 60 ? .12 : .28), look: s.look, turnHead: s.turn, elbowOut: s.elbows, kneeOut: [s.kneeL, s.kneeR], open: openHand, hold: s.hand ? (s.hand > 0 ? "R" : "L") : null, ahead });
+  body.pose({ ease, bend: [1, -1].map((y) => .17 * clamp((y * s.lean - 12) / 36, 0, 1)), safe: V(p.BB.x - .16, 0, p.BB.z + .66).applyMatrix4(place), solid: solidBike(p, m, place), hipRoll: -s.lean * .58 * .45, world: frameUp, hips, grips, bars, pedals, feet, up: [upFoot, upFoot], chest: s.chest, curl: s.curl, twist: s.twist + Math.atan2(-bar.x, bar.y) / RAD * (s.hand ? .35 : .45), tilt: s.tilt + Math.atan2(bar.z, bar.y) / RAD * (Math.abs(s.lean) > 60 ? .12 : .28), look: s.look, turnHead: s.turn, elbowOut: s.elbows, kneeOut: [s.kneeL, s.kneeR], open: openHand, hold: s.hand ? (s.hand > 0 ? "R" : "L") : null, ahead });
   body.skin(skins); skins.forEach((k, i) => bones[i].matrixWorld.copy(k)); skeleton.update();
 
   Object.assign(spots, { hips: body.root.clone(), chest: body.spot("spine01").clone(), head: body.spot("head").clone().add(V(.03, 0, .08)), bar: grips[s.hand > 0 ? 1 : 0].clone(), fork: to(p.FRONT.clone().add(V(0, .09, 0)), "lower"), rear: to(p.REAR.clone().add(V(0, .10, 0)), "seatstay"), frame: to(p.BB.clone().add(V(.27, .05, .32)), "frame"), saddle: to(SEAT.clone().add(V(-.02, 0, .03)), "post") });
@@ -149,7 +150,7 @@ let ui; const before = V(0, 0, 0);
 function frame(ms) {
   requestAnimationFrame(frame); const dt = clamp((ms - last) / 1000, .001, .05); slow = last && ms - last > 30 && dirty > 1 ? slow + 1 : Math.max(0, slow - 1); last = ms; resize();
   if (slow > 40 && ratio > 1) { ratio = Math.max(1, ratio * .8); slow = 0; renderer.setPixelRatio(ratio); renderer.setSize(W, H, false); wake(); }
-  if (advance(dt) || again) { again = false; before.copy(spots.centre); build(now); if (seen.t === null || seen.t >= 1) { const d = spots.centre.clone().sub(before); if (d.length() < .3 && !ui?.dragging) { orbit.target.add(d); camera.position.add(d); } } ui?.show(now, spots); wake(); }
+  if (advance(dt) || again) { before.copy(spots.centre); build(now, calm ? 0 : 1 - Math.exp(-9 * dt)); again = !body.settled; if (seen.t === null || seen.t >= 1) { const d = spots.centre.clone().sub(before); if (d.length() < .3 && !ui?.dragging) { orbit.target.add(d); camera.position.add(d); } } ui?.show(now, spots); wake(); }
   if (seen.t !== null && seen.t < 1) { seen.t = Math.min(1, seen.t + dt / .9); glide(seen.t); wake(); }
   if (orbit.update()) wake();
   const floor = height(camera.position.x, camera.position.y) + .1; if (camera.position.z < floor) { camera.position.z = floor; camera.lookAt(orbit.target); }
@@ -159,9 +160,9 @@ orbit.addEventListener("change", wake); orbit.addEventListener("start", () => { 
 
 const api = { goal, now, spots, camera, wake, canvas,
   set(o) { Object.assign(goal, o); wake(); },
-  start(i, quick) { const q = POSES[i]; for (const k in REST) goal[k] = q[k]; if (quick) { Object.assign(now, goal); build(now); } const keep = { ...now }; if (!quick) { Object.assign(now, goal); const c = [{ ...hop }]; Object.assign(hop, { fork: 0, rear: 0, body: 0 }); build(now); const end = { centre: spots.centre, box: spots.box }; Object.assign(now, keep); Object.assign(hop, c[0]); build(now); Object.assign(spots, end); } aimCamera(q.view, quick); wake(); },
+  start(i, quick) { const q = POSES[i]; for (const k in REST) goal[k] = q[k]; if (quick) { Object.assign(now, goal); build(now); } const keep = { ...now }; if (!quick) { const shown = body.shown; Object.assign(now, goal); const c = [{ ...hop }]; Object.assign(hop, { fork: 0, rear: 0, body: 0 }); build(now); const end = { centre: spots.centre, box: spots.box }; Object.assign(now, keep); Object.assign(hop, c[0]); body.shown = shown; build(now, 1e-9); Object.assign(spots, end); } aimCamera(q.view, quick); wake(); },
   // where a spot would be if one number were a little different
-  probe(k, by, spot) { const t = { ...now }; if (k) t[k] += by; const keep = { ...spots }; build(t); const q = spots[spot].clone(); Object.assign(spots, keep); wake(); again = true; return q; },
+  probe(k, by, spot) { const t = { ...now }; if (k) t[k] += by; const keep = { ...spots }, shown = body.shown; build(t); const q = spots[spot].clone(); Object.assign(spots, keep); body.shown = shown; wake(); again = true; return q; },
   bounce() { hop.vf += 1.5; hop.vr += 1.45; hop.vb -= 1.9; bouncing = true; wake(); },
   rain(v) { world.rain.visible = v; wake(); }, person(v) { rider.visible = v; wake(); }, stroke: linkage.stroke };
 if (query.has("bare")) document.body.classList.add("bare");
