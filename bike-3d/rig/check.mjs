@@ -1,7 +1,7 @@
 // Opens the rig in headless Chrome. node rig/check.mjs outdir width height [step ...]
 // A step is "name" (take a picture), "name=javascript" (run it, let things settle, take a picture) or "?query" (load the page again with that query),
 // "drag:spot:dx:dy", or "offline".
-// SCALE=2 for Retina, TOUCH=1 for a phone, FPS=1 to time a bounce.
+// SITE=https://… to try the published one, SCALE=2 for Retina, TOUCH=1 for a phone, FPS=1 to time a bounce.
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -13,7 +13,7 @@ const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/cs
 const server = createServer((q, r) => {
   try { let f = join(root, normalize(new URL(q.url, "http://x").pathname)); if (f.endsWith("/")) f += "index.html"; const b = readFileSync(f); r.writeHead(200, { "content-type": types[extname(f)] ?? "application/octet-stream", "content-length": b.length }).end(b); } catch { r.writeHead(404).end(); }
 }).listen(0);
-const base = `http://localhost:${server.address().port}/`, dir = mkdtempSync(join(tmpdir(), "rig-")), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const base = process.env.SITE ?? `http://localhost:${server.address().port}/`, dir = mkdtempSync(join(tmpdir(), "rig-")), wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const chrome = spawn("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", ["--headless=new", "--remote-debugging-port=0", "--use-angle=metal", "--enable-gpu", "--no-first-run", `--user-data-dir=${dir}`, "about:blank"]);
 let bad = 0; const told = new Set(), tell = (k, t) => { bad++; const n = t.replace(/\d+/g, ""); if (!told.has(n)) { told.add(n); console.log(k, t.slice(0, 1200)); } };
 try {
@@ -38,7 +38,7 @@ try {
   for (const step of steps) {
     if (step.startsWith("?")) { await load(step); continue; }
     if (step === "offline") { // switch the website off and open the page again from the saved copy
-      for (let i = 0; i < 60 && !(await run("!document.querySelector('#saved').hidden")); i++) await wait(250); server.close(); server.closeAllConnections(); await load(""); continue;
+      for (let i = 0; i < 60 && !(await run("!document.querySelector('#saved').hidden")); i++) await wait(250); server.close(); server.closeAllConnections(); if (process.env.SITE) await call("Network.emulateNetworkConditions", { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 }); await load(""); continue;
     }
     if (step.startsWith("drag:")) { // drag:hips:40:-30 pulls that spot across the screen and prints how far it went
       const [, spot, dx, dy] = step.split(":"), at = () => run(`(()=>{const r=document.querySelector('[data-spot=${spot}]').getBoundingClientRect();return [r.x+22,r.y+22]})()`), [x, y] = await at();

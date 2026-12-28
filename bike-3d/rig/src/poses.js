@@ -10,7 +10,7 @@ export const POSES = [
   P("Rock roll", [8, 3, 1], { fork: 85, rear: 80, steer: 2, slope: 25, crank: 155, fore: .017, high: .84, chest: 72, look: 34, turn: 5, heelL: -28, heelR: -10 }),
   P("Attack", [24, 5, 1], { }),
   P("Full compression", [16, 2, 1], { fork: 168, rear: 170, fore: -.36, high: .56, chest: 56, look: 10, heelL: 14, heelR: 10, elbows: 1.5, kneeL: .5, kneeR: .5 }),
-  P("Mid corner", [52, 8, 1], { fork: 105, rear: 110, steer: 9, lean: 40, bank: 24, fore: -.18, side: -.10, high: .68, chest: 62, twist: 10, tilt: -6, look: 18, turn: 34, elbows: 1.5, kneeL: .75, kneeR: .15, crank: 0, heelL: 10, heelR: 6 }),
+  P("Mid corner", [52, 8, 1], { fork: 105, rear: 110, steer: 9, lean: 40, bank: 24, fore: -.24, side: -.08, high: .76, chest: 46, twist: 10, tilt: -4, look: 18, turn: 34, elbows: 1.5, kneeL: .75, kneeR: .15, crank: 0, heelL: 10, heelR: 6 }),
   P("Manual", [6, 3, 1], { fork: 0, rear: 70, nose: 20, fore: -.74, high: .42, chest: 16, look: 10, heelL: 20, heelR: 16 }),
   P("Nose press", [14, 4, 1], { fork: 150, rear: 10, nose: -30, fore: -.10, high: .76, chest: 68, look: 34, heelL: -14, heelR: -10 }),
   P("Drop", [30, -2, 1], { fork: 0, rear: 0, air: .75, nose: -9, fore: -.30, high: .70, chest: 56, look: 24, heelL: 10, heelR: 6 }),
