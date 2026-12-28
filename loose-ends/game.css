@@ -35,7 +35,9 @@ button.primary { background: var(--ink); color: var(--on-ink); box-shadow: inset
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
 svg.icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
-header { display: flex; align-items: center; gap: 8px; height: 46px; margin-top: env(safe-area-inset-top); padding: 0 10px; flex: none; }
+/* Keep it stuck to the top with a solid ground: opened from the iPhone Home Screen, iOS blurs whatever sits under the
+   clock unless it is a pinned, opaque bar. The clock's space is padding, inside the height, so the ground reaches the edge. */
+header { position: sticky; top: 0; background: var(--ground); display: flex; align-items: center; gap: 8px; height: calc(46px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 10px 0; flex: none; }
 h1 { font-size: 19px; white-space: nowrap; }
 .where { flex: 1; font-size: 13px; white-space: nowrap; overflow: hidden; min-width: 0; }
 .where b { font-weight: 700; font-size: 14px; margin-right: 5px; }
@@ -168,7 +170,7 @@ dialog.ready::backdrop { background: rgb(0 0 0 / .45); }
   .where b { font-size: 13px; margin-right: 3px; }
 }
 @media (max-height: 700px) and (max-width: 819px) {
-  header { height: 40px; }
+  header { height: calc(40px + env(safe-area-inset-top)); }
   header button { width: 32px; height: 32px; }
   header button::after { inset: -6px; }
   header { gap: 12px; }
@@ -181,7 +183,7 @@ dialog.ready::backdrop { background: rgb(0 0 0 / .45); }
   #note { font-size: 12.5px; }
 }
 @media (min-width: 820px) and (min-height: 520px) {
-  header { height: 76px; padding: 14px 28px 0; gap: 24px; }
+  header { height: calc(76px + env(safe-area-inset-top)); padding: calc(14px + env(safe-area-inset-top)) 28px 0; gap: 24px; }
   h1 { font-size: 40px; }
   .where b { font-size: 20px; margin-right: 10px; }
   .where { font-size: 16px; }
