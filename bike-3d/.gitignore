@@ -1,0 +1,12 @@
+references/
+assets/
+work/
+rider/cache/
+__pycache__/
+.DS_Store
+rider/helmet-*.jpg
+# big, and made again by the scripts (or kept only on this computer)
+viewer/scene/
+bike/knolly.blend
+bike/knolly.glb
+rider/helmet.npz

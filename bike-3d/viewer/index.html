@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<link rel="icon" href="../rig/icons/icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rainy day, rock roll</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b100f; overflow: hidden; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; opacity: 0; transition: opacity 1.2s; }
+  canvas.on { opacity: 1; }
+  p { pointer-events: none; }
+  canvas:active { cursor: grabbing; }
+  nav { position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; flex-wrap: wrap; justify-content: center; gap: 4px;
+    width: max-content; max-width: calc(100vw - 20px); padding: 5px; box-sizing: border-box; border-radius: 14px; background: #0c1312c9; font: 14px/1 -apple-system, system-ui, sans-serif; }
+  nav a { display: flex; align-items: center; padding: 0 12px; color: #dfe8e4; text-underline-offset: 3px; }
+  [hidden] { display: none !important; }
+  button, label { min-height: 38px; padding: 0 12px; border: 0; border-radius: 9px; background: none; color: #dfe8e4; font: inherit; cursor: pointer; }
+  button:hover, label:hover { background: #ffffff1c; }
+  button:focus-visible, label:focus-within { outline: 2px solid #d2f000; outline-offset: -2px; }
+  .zoom { min-width: 38px; font-size: 20px; }
+  label { display: flex; align-items: center; gap: 6px; }
+  input { width: 16px; height: 16px; margin: 0; accent-color: #d2f000; }
+  p { position: fixed; inset: 0; margin: auto; height: 1.5em; text-align: center; font: 15px/1.5 -apple-system, system-ui, sans-serif; color: #a9bab4; transition: opacity .5s; }
+</style>
+<canvas aria-label="A mountain biker rolling down wet granite in a foggy forest. Drag to look around, scroll to zoom, right-drag to slide."></canvas>
+<nav aria-label="View">
+  <button class="zoom" data-zoom=".67" aria-label="Zoom out">−</button>
+  <button class="zoom" data-zoom="1.5" aria-label="Zoom in">+</button>
+  <button data-go="all">Whole scene</button>
+  <button data-go="rider">Rider</button>
+  <button data-go="helmet">Helmet</button>
+  <button data-go="bike">Bike</button>
+  <button data-go="front">Front wheel</button>
+  <button data-go="back">Back wheel</button>
+  <label><input id="rain" type="checkbox" checked>Rain</label>
+  <a id="rig" href="../" hidden>Move the rider</a>
+</nav>
+<p role="status">Loading</p>
+<script type="module" src="viewer.js"></script>
+</html>
