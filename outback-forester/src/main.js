@@ -1,7 +1,7 @@
 import * as THREE from "three"; import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js"; 
-import { CARS } from "./cars.js"; import { shell } from "./shell.js"; import { bodyGeometry, blend, details, fill, gaps, load, outline, shared } from "./model.js"; import { carUniforms, inked, painted, studio } from "./look.js";
+import { CARS } from "./cars.js"; import { gaps, load, outline, shared } from "./model.js"; import { inked, masks, painted, studio, uniforms } from "./look.js";
 const $ = (q) => document.querySelector(q), V = (x, y, z) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), query = new URLSearchParams(location.search);
-const INK = { o26: "#0094a3", f26: "#ff4a36" }, PAINT = { o26: "#16606a", f26: "#b8341f" }, PAPER = "#eef0ec";
+const INK = { o26: "#0094a3", f26: "#ff4a36" }, PAINT = { o26: "#0f525c", f26: "#a32313" }, PAPER = "#eef0ec";
 const canvas = $("canvas"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true }); renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.autoClear = false; renderer.localClippingEnabled = true; renderer.setClearColor(PAPER);
 const scene = new THREE.Scene(); scene.environment = studio(renderer); scene.environmentIntensity = .85;
@@ -9,36 +9,32 @@ const sun = new THREE.DirectionalLight("#fff", 1.6); sun.position.set(2, 4, 8); 
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: .32 })); ground.receiveShadow = true; scene.add(ground);
 
 // ---- the cars
-const knife = new THREE.Plane(V(0, 1, 0), 0), files = Object.fromEntries(await Promise.all(["o26", "f26"].map(async (id) => [id, await load(id)])));
+const files = Object.fromEntries(await Promise.all(["o26", "f26"].map(async (id) => [id, await load(id)])));
 class Car {
   constructor(id) {
-    this.id = id; this.u = carUniforms(); this.geo = bodyGeometry(); this.group = new THREE.Group(); this.clip = knife.clone(); scene.add(this.group);
-    const flat = (color, o = {}) => new THREE.MeshPhysicalMaterial({ color, roughness: .6, side: THREE.DoubleSide, clippingPlanes: [], ...o }), iu = { cut: this.u.cut, cutOn: this.u.cutOn, shift: this.u.shift };
-    this.paint = { body: painted(this.u, PAINT[id]), rubber: flat("#333436", { roughness: .8 }), rim: flat("#b9bdbf", { metalness: .9, roughness: .28 }), disc: flat("#5b5e60", { metalness: .8, roughness: .45 }), plate: flat("#d9dbd6", { roughness: .5 }), dark: flat("#0a0a0b", { roughness: .9 }), well: flat("#070708", { roughness: 1 }), plastic: flat("#3a3c3e", { roughness: .5 }), gloss: flat("#0b0c0d", { roughness: .15, clearcoat: 1 }), paint: flat(PAINT[id], { metalness: .35, roughness: .42, clearcoat: 1, clearcoatRoughness: .04 }), badge: flat("#c4c9cc", { metalness: 1, roughness: .2 }) };
-    this.body = new THREE.Mesh(this.geo, this.paint.body); this.body.castShadow = true; this.group.add(this.body); this.bits = details(this.paint); this.group.add(this.bits.group);
-    this.ink = { body: inked(this.u, INK[id]), bits: inked(iu, INK[id], false) }; this.kind = new Map(); this.group.traverse((o) => { if (o.isMesh) this.kind.set(o, o.material); });
+    const f = files[id]; this.id = id; this.geo = f.geo; this.u = uniforms(id, CARS[id], masks(CARS[id]), f.look); this.group = new THREE.Group(); scene.add(this.group);
+    this.paint = painted(this.u, PAINT[id], f.bumps); this.ink = inked(this.u, INK[id]); this.body = new THREE.Mesh(f.geo, this.paint); this.body.castShadow = true; this.group.add(this.body);
   }
-  set(a, b = null, t = 0) { const A = files[a], B = files[b ?? a]; A.pts ??= shell(CARS[a]); B.pts ??= shell(CARS[b ?? a]); this.car = b ? blend(CARS[a], CARS[b], t) : CARS[a]; fill(this.geo, A.pts, b ? B.pts : null, t); const u = this.u; u.mapA.value = A.map; u.mapB.value = B.map; u.mixAB.value = t; u.arch.value = this.car.tyre * 1.15; u.hubZ.value = this.car.tyre + .015; u.base.value = this.car.wb; this.bits.place(this.car, this.geo); }
-  dress(ink) { for (const [o, m] of this.kind) o.material = ink ? (o === this.body ? this.ink.body : this.ink.bits) : m; }
-  cut(plane) { const u = this.u; u.cutOn.value = plane ? 1 : 0; if (plane) { this.clip.copy(plane); u.cut.value.set(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant); } for (const m of Object.values(this.paint)) if (m !== this.paint.body) m.clippingPlanes = plane ? [this.clip] : []; }
+  dress(ink) { this.body.material = ink ? this.ink : this.paint; }
+  cut(p) { this.u.cutOn.value = p ? 1 : 0; if (p) this.u.cut.value.set(p.normal.x, p.normal.y, p.normal.z, p.constant); }
 }
-const O = new Car("o26"), F = new Car("f26"); O.set("o26"); F.set("f26");
+const O = new Car("o26"), F = new Car("f26");
 
 // ---- where they stand and what's on
 const state = { mode: query.get("mode") ?? "over", view: query.get("view") ?? "corner", align: query.get("align") ?? "wheels", split: query.get("split") ?? "middle", at: .5, blend: .5 };
 const MODES = { over: ["Overlay", ""], split: ["Split", ""], gap: ["Gaps", ""], blend: ["Blend", ""], side: ["Apart", ""] }, ALIGN = { wheels: "Wheels", nose: "Nose", middle: "Middle", tail: "Tail" };
-const nose = (c) => c.ahead, tail = (c) => -c.wb - c.behind, shiftFor = (k) => { const a = CARS.o26, b = CARS.f26; return k === "nose" ? nose(a) - nose(b) : k === "tail" ? tail(a) - tail(b) : k === "middle" ? (nose(a) + tail(a) - nose(b) - tail(b)) / 2 : 0; };
+const nose = (c) => c.ahead, tail = (c) => c.ahead - c.length, shiftFor = (k) => { const a = CARS.o26, b = CARS.f26; return k === "nose" ? nose(a) - nose(b) : k === "tail" ? tail(a) - tail(b) : k === "middle" ? (nose(a) + tail(a) - nose(b) - tail(b)) / 2 : 0; };
 let dirty = 3; const wake = () => { dirty = Math.max(dirty, 3); };
-let blended = false, gapFor = null;
+let gapFor = null;
 function arrange() {
-  const m = state.mode, dx = shiftFor(state.align), ink = m === "over" || m === "gap", apart = m === "side"; if (blended && m !== "blend") { O.set("o26"); O.paint.body.color.set(PAINT.o26); O.paint.paint.color.set(PAINT.o26); blended = false; }
-  O.group.position.set(0, apart ? 1.25 : 0, 0); F.group.position.set(apart ? 0 : dx, apart ? -1.25 : 0, 0); O.u.shift.value = 0; F.u.shift.value = F.group.position.x; O.dress(ink); F.dress(ink); O.group.visible = true; F.group.visible = m !== "blend"; O.cut(null); F.cut(null);
+  const m = state.mode, dx = shiftFor(state.align), ink = m === "over" || m === "gap", apart = m === "side";
+  O.group.position.set(0, apart ? 1.25 : 0, 0); F.group.position.set(apart || m === "blend" ? 0 : dx, apart ? -1.25 : 0, 0); O.dress(ink); F.dress(ink); O.group.visible = true; F.group.visible = true; O.u.bend.value = m === "blend" ? state.blend : 0; F.u.bend.value = m === "blend" ? 1 - state.blend : 0; O.cut(null); F.cut(null);
   if (m === "split") { const L = [Math.max(nose(CARS.o26), nose(CARS.f26) + dx), Math.min(tail(CARS.o26), tail(CARS.f26) + dx)], x = L[1] + (L[0] - L[1]) * (1 - state.at); const n = state.split === "middle" ? V(0, 1, 0) : V(1, 0, 0), k = state.split === "middle" ? 0 : -x; O.cut(new THREE.Plane(n.clone(), k)); F.cut(new THREE.Plane(n.clone().negate(), -k)); }
-  if (m === "gap") { if (gapFor !== state.align) { gaps(O.geo, F.geo, dx); gaps(F.geo, O.geo, -dx); gapFor = state.align; } for (const [c, a, b] of [[O, INK.o26, INK.f26], [F, INK.f26, INK.o26]]) for (const q of Object.values(c.ink)) { q.uniforms.mode.value = 1; q.uniforms.plus.value.set(a); q.uniforms.minus.value.set(b); } O.group.visible = false; if (state.on === "o") { O.group.visible = true; F.group.visible = false; } } else for (const c of [O, F]) for (const q of Object.values(c.ink)) q.uniforms.mode.value = 0;
-  if (m === "blend") { O.set("o26", "f26", state.blend); const c = new THREE.Color(PAINT.o26).lerp(new THREE.Color(PAINT.f26), state.blend); O.paint.body.color.copy(c); O.paint.paint.color.copy(c); blended = true; }
+  if (m === "gap") { if (gapFor !== state.align) { gaps(O.geo, F.geo, dx); gaps(F.geo, O.geo, -dx); gapFor = state.align; } for (const [c, a, b] of [[O, INK.o26, INK.f26], [F, INK.f26, INK.o26]]) { const q = c.ink.uniforms; q.mode.value = 1; q.plus.value.set(a); q.minus.value.set(b); } O.group.visible = false; if (state.on === "o") { O.group.visible = true; F.group.visible = false; } } else for (const c of [O, F]) c.ink.uniforms.mode.value = 0;
+  { const c = new THREE.Color(PAINT.o26).lerp(new THREE.Color(PAINT.f26), state.blend); O.paint.color.set(m === "blend" ? c : PAINT.o26); F.paint.color.set(m === "blend" ? c : PAINT.f26); }
   wake();
 }
-function alike() { if (blended) O.set("o26"); const dx = shiftFor(state.align), f = (axis, up, lo, hi, n) => shared(outline(O.geo, axis, up, lo, hi, n), outline(F.geo, axis, up, lo, hi, n, dx)); return [["from the side", f(0, 2, -4.2, 1.6, 300)], ["from the front", f(1, 2, -1.1, 1.1, 120)], ["from above", f(0, 1, -4.2, 1.6, 300)]]; }
+function alike() { const dx = shiftFor(state.align), f = (axis, up, lo, hi, n) => shared(outline(O.geo, axis, up, lo, hi, n), outline(F.geo, axis, up, lo, hi, n, dx)); return [["from the side", f(0, 2, -4.2, 1.6, 300)], ["from the front", f(1, 2, -1.1, 1.1, 120)], ["from above", f(0, 1, -4.2, 1.6, 300)]]; }
 
 // ---- camera
 const persp = new THREE.PerspectiveCamera(24, 1, .1, 80), flat = new THREE.OrthographicCamera(-1, 1, 1, -1, -20, 60); for (const c of [persp, flat]) c.up.set(0, 0, 1);
@@ -55,9 +51,11 @@ let W = 0, H = 0; function size() { const w = canvas.parentElement.clientWidth, 
 // ---- drawing. Ink prints one car, then the other on top, each hiding its own far side.
 const one = (car, fn) => { const o = O.group.visible, f = F.group.visible; O.group.visible = car === O && o; F.group.visible = car === F && f; fn(); O.group.visible = o; F.group.visible = f; };
 function draw() {
-  renderer.clear(); if (state.mode !== "over") { ground.visible = state.mode !== "gap"; renderer.render(scene, camera); return; }
+  renderer.clear(); const twice = (q, blending) => { q.colorWrite = false; q.blending = THREE.NoBlending; renderer.render(scene, camera); q.colorWrite = true; q.blending = blending; q.premultipliedAlpha = blending === THREE.MultiplyBlending; q.transparent = true; q.depthFunc = THREE.EqualDepth; q.depthWrite = false; renderer.render(scene, camera); q.blending = THREE.NormalBlending; q.premultipliedAlpha = false; q.transparent = false; q.depthFunc = THREE.LessEqualDepth; q.depthWrite = true; };
+  if (state.mode === "blend") { const t = THREE.MathUtils.smoothstep(state.blend, .3, .7); ground.visible = true; one(t < 1 ? O : F, () => renderer.render(scene, camera)); if (t > 0 && t < 1) { ground.visible = false; F.u.fade.value = t; renderer.shadowMap.autoUpdate = false; one(F, () => { renderer.clearDepth(); twice(F.paint, THREE.NormalBlending); }); F.u.fade.value = 1; renderer.shadowMap.autoUpdate = true; } return; }
+  if (state.mode !== "over") { ground.visible = state.mode !== "gap"; renderer.render(scene, camera); return; }
   ground.visible = false; renderer.shadowMap.autoUpdate = false;
-  for (const c of [O, F]) { const m = [c.ink.body, c.ink.bits]; one(c, () => { renderer.clearDepth(); m.forEach((q) => { q.colorWrite = false; q.blending = THREE.NoBlending; q.depthFunc = THREE.LessEqualDepth; q.transparent = false; }); renderer.render(scene, camera); m.forEach((q) => { q.colorWrite = true; q.blending = THREE.MultiplyBlending; q.premultipliedAlpha = true; q.transparent = true; q.depthFunc = THREE.EqualDepth; q.depthWrite = false; }); renderer.render(scene, camera); m.forEach((q) => { q.blending = THREE.NoBlending; q.transparent = false; q.depthFunc = THREE.LessEqualDepth; q.depthWrite = true; }); }); }
+  for (const c of [O, F]) one(c, () => { renderer.clearDepth(); twice(c.ink, THREE.MultiplyBlending); });
   renderer.shadowMap.autoUpdate = true;
 }
 function frame() { orbit.update(); if (dirty > 0) { dirty--; draw(); } requestAnimationFrame(frame); }
@@ -81,4 +79,6 @@ $("#sizes tbody").innerHTML = rows.map(([n, ...r]) => `<tr><th scope="row">${n}<
 new ResizeObserver(size).observe(canvas.parentElement); size(); measure(); arrange(); tools(); frame(); $("#loading").classList.add("done");
 // Stand where a photo was taken: the camera numbers come from the fitting.
 const photo = (cam, w, h, lift = 0) => { const [px, py, pz, y, p, r, lf] = cam, F = V(Math.cos(y) * Math.cos(p), Math.sin(y) * Math.cos(p), Math.sin(p)), R0 = V(F.y, -F.x, 0).normalize(), U0 = R0.clone().cross(F), U = U0.clone().multiplyScalar(Math.cos(r)).addScaledVector(R0, -Math.sin(r)); const c = new THREE.PerspectiveCamera(Math.atan(h / 2 / (Math.exp(lf) * 1280)) * 360 / Math.PI, w / h, .1, 80); c.up.copy(U); c.position.set(px, py, pz - lift); c.lookAt(c.position.clone().add(F)); camera = c; orbit.enabled = false; orbit.object = persp; draw(); };
-Object.assign(window, { state, photo, arrange, aim, O, F, alike, ready: true });
+// For checking: stand somewhere and look at the middle of a car.
+const look = (x, y, z) => { state.view = "corner"; document.body.classList.add("bare"); size(); orbit.enableDamping = false; camera = orbit.object = persp; orbit.target.set(-1.42, 0, .8); persp.position.set(x, y, z); if (x + 1.42 < 5 && Math.abs(y) < 7) persp.position.sub(orbit.target).multiplyScalar(1.45).add(orbit.target); orbit.update(); wake(); };
+Object.assign(window, { look, state, photo, arrange, aim, O, F, alike, ready: true });

@@ -45,3 +45,4 @@ td, thead th:not(:first-child) { text-align: right; } td, tbody th { padding: .3
   #panel { border: 0; padding: .7rem 1.1rem max(2rem, env(safe-area-inset-bottom)); gap: .9rem; overflow: visible; }
   h1 { left: 1.1rem; top: max(.9rem, env(safe-area-inset-top)); } #hint { left: 1.1rem; right: 1.1rem; bottom: 3.6rem; font-size: .85rem; } #views { left: .3rem; bottom: .4rem; right: .3rem; flex-wrap: nowrap; justify-content: space-between; } #views button { padding-inline: .6rem; }
 }
+.bare main{display:block}.bare #stage{position:fixed;inset:0;width:100%;height:100%}.bare #panel,.bare #stage>:not(canvas){display:none}

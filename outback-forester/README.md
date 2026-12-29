@@ -1,12 +1,17 @@
 # Outback / Forester
 
-Two 2026 Subarus as 3D models, laid over each other. A draft.
+Two 2026 Subarus as 3D models, laid over each other.
 
-- `src/cars.js` the numbers for each car: Subaru's sizes, and curves fitted to photos.
-- `src/shell.js` turns those numbers into a body. Every car has the same grid of points, so any one can turn into any other.
-- `src/model.js` wheels, rails, mirrors, and the measuring. `src/look.js` paint and ink. `src/main.js` the page.
-- `tools/traces.mjs` lamps, windows and trim as outlines in metres, read off photos and tidied. `node tools/bake.mjs` lays them on the shells and writes `data/`. Run it after changing a shape or an outline.
-- `tools/overlay.mjs` draws a shell over the photos it was fitted to. The photos and their camera positions aren't kept here.
+The cars are free AI-made models by teenlin3 (CC BY 4.0, linked in `credits.html`). The downloads go in `models/`, which git ignores.
+
+`tools/build-data.sh` turns them into `data/`:
+- `prep.mjs` simplifies a download (`FRESH=1` to run it again) and turns it to our axes: x ahead of the front axle, y out to the left, z up from the road.
+- `fit.py` stretches it to Subaru's length, width, height and wheelbase, keeping the wheels round.
+- `nudge.py` moves it onto points measured in photos of the real car.
+- `panes.py` finds the curve of each window, for clean reflections. `bend.py` works out how each car turns into the other. `pack.mjs` writes the file.
+- The two `.webp` pictures per car are the models' own colour and bump pictures at half size. They only need making once.
+
+The page:
+- `src/cars.js` sizes, and outlines saying which parts are glass, plastic, lamps or paint. They're drawn on the model as it was before `nudge.py`.
+- `src/model.js` loading and measuring. `src/look.js` paint and ink. `src/main.js` the page.
 - `./build.sh` after any change. `node tools/check.mjs out 1300 800 "?mode=split" name` takes pictures.
-
-Photo credits are in `credits.html`.
