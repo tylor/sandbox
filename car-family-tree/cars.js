@@ -1,0 +1,131 @@
+// Families of cars. Each car: [id, name, first year, last year (0 = still made), lane, wikipedia page, links, note].
+// A link is "kind:parent". built = made from the parent's parts or platform. next = took over from it. idea = inspired by it, or follows in its footsteps.
+export const FAMILIES = [
+  ["The Jeep", "One wartime truck, copied and admired until it was three different legends.", [
+    ["cj", "Jeep CJ", 1945, 1986, 0, "Jeep_CJ", ["built:mb"], "The wartime Jeep, tidied up for farmers. The first ones were barely changed."],
+    ["mb", "Willys MB", 1941, 1945, 1, "Willys_MB", [], "The Second World War Jeep."],
+    ["wrangler", "Jeep Wrangler", 1986, 0, 0, "Jeep_Wrangler", ["next:cj"], "Replaced the CJ-7, and still looks like it."],
+    ["landcruiser", "Toyota Land Cruiser", 1951, 0, 2, "Toyota_Land_Cruiser", ["idea:mb"], "Toyota's own take on the Jeep, sold as the Jeep BJ until Willys objected to the name."],
+    ["series", "Land Rover", 1948, 1985, 3, "Land_Rover_series", ["idea:mb"], "Rover's chief designer used an army Jeep on his farm. The first prototype sat on a Jeep chassis, but the finished one used no Jeep parts."],
+    ["defender", "Land Rover Defender", 1983, 0, 3, "Land_Rover_Defender", ["next:series"], "Took over from the original Land Rover, first as the One Ten and Ninety."],
+    ["rangerover", "Range Rover", 1970, 0, 4, "Range_Rover", ["idea:series"], "Rover had wanted something bigger than the Land Rover since 1951."],
+    ["discovery", "Land Rover Discovery", 1989, 0, 5, "Land_Rover_Discovery", ["built:rangerover"], "Built on the Range Rover, to do the job the Range Rover had grown too posh for."]]],
+  ["The Beetle", "Porsche and Volkswagen start from the same car. The Beetle even comes back at the end as a Golf.", [
+    ["p356", "Porsche 356", 1948, 1965, 0, "Porsche_356", ["built:beetle"], "Porsche's first car. Early ones used Volkswagen engine and suspension parts."],
+    ["p911", "Porsche 911", 1964, 0, 0, "Porsche_911", ["next:p356"], "Drawn up as a bigger, faster 356."],
+    ["p914", "Porsche 914", 1969, 1976, 1, "Porsche_914", ["next:p911"], "Made by Porsche and Volkswagen together. For Porsche it replaced the 912, the cheaper 911."],
+    ["boxster", "Porsche Boxster", 1996, 2025, 1, "Porsche_Boxster_and_Cayman", ["idea:p911"], "The 911 that followed it shared much of the look of its front end."],
+    ["beetle", "Volkswagen Beetle", 1938, 2003, 2, "Volkswagen_Beetle", [], "Designed by Ferdinand Porsche."],
+    ["bus", "Volkswagen Bus", 1950, 0, 3, "Volkswagen_Type_2", ["built:beetle"], "A Dutch importer saw a parts cart built on a Beetle chassis and sketched a van. It kept the Beetle's rear engine for decades."],
+    ["ghia", "VW Karmann Ghia", 1955, 1974, 4, "Volkswagen_Karmann_Ghia", ["built:beetle"], "A Beetle floor and engine in an Italian suit."],
+    ["newbeetle", "VW New Beetle", 1997, 2011, 4, "Volkswagen_New_Beetle", ["idea:beetle", "built:golf"], "Looks like a Beetle, but it's a Golf underneath."],
+    ["golf", "Volkswagen Golf", 1974, 0, 5, "Volkswagen_Golf", ["next:beetle"], "The Beetle's replacement, with everything the other way round: engine in front, driving the front wheels, cooled by water."],
+    ["jetta", "Volkswagen Jetta", 1979, 0, 6, "Volkswagen_Jetta", ["built:golf"], "A Golf with a trunk."],
+    ["a3", "Audi A3", 1996, 0, 7, "Audi_A3", ["built:golf"], "Shares its platform with the Golf. It got the new one a year before the Golf did."],
+    ["tt", "Audi TT", 1998, 2023, 8, "Audi_TT", ["built:golf"], "Every version sat on a Golf platform."]]],
+  ["The Honda Civic", "Most Hondas trace back here. You'd think the HR-V is a small CR-V, but it began as a different little hatchback.", [
+    ["integra", "Honda Integra", 1985, 2006, 0, "Honda_Integra", ["built:civic"], "The sporty one. Closely related to the Civic, and sold as an Acura in North America."],
+    ["civic", "Honda Civic", 1972, 0, 1, "Honda_Civic", [], ""],
+    ["crv", "Honda CR-V", 1995, 0, 2, "Honda_CR-V", ["built:civic"], "A tall wagon on the Civic's platform, then and now."],
+    ["element", "Honda Element", 2002, 2011, 3, "Honda_Element", ["built:crv"], "A second-generation CR-V with a box on top."],
+    ["accord", "Honda Accord", 1976, 0, 4, "Honda_Accord", ["built:civic"], "Began as a stretched Civic."],
+    ["odyssey", "Honda Odyssey", 1994, 0, 5, "Honda_Odyssey_(North_America)", ["built:accord"], "The first one was an Accord platform with a van body and ordinary doors."],
+    ["pilot", "Honda Pilot", 2002, 0, 6, "Honda_Pilot", ["built:odyssey"], "Shares its platform with the Odyssey."],
+    ["ridgeline", "Honda Ridgeline", 2016, 0, 7, "Honda_Ridgeline", ["built:pilot"], "This is the second one, a Pilot with a pickup bed. The first, from 2005, claimed only 7% of its parts came from other Hondas."],
+    ["hrv3", "Honda HR-V, N. America", 2022, 0, 8, "Honda_HR-V", ["built:civic"], "The North American HR-V moved to the Civic's platform, which makes it a close relative of the CR-V at last."]]],
+  ["The other HR-Vs", "Outside that one Civic-based version, the HR-V comes from Honda's smallest cars.", [
+    ["logo", "Honda Logo", 1996, 2001, 0, "Honda_Logo", [], "A small hatchback sold mainly in Japan."],
+    ["fit", "Honda Fit", 2001, 0, 1, "Honda_Fit", ["next:logo"], "Called the Jazz in much of the world."],
+    ["hrv1", "Honda HR-V", 1998, 2006, 2, "Honda_HR-V", ["built:logo"], "The first HR-V was a Logo on stilts."],
+    ["hrv2", "Honda HR-V, second", 2013, 0, 2, "Honda_HR-V", ["built:fit"], "Came back after seven years, now built on the Fit."]]],
+  ["The Subaru wagons", "There were two Outbacks. The big one came from the Legacy, and a smaller one from the Impreza.", [
+    ["baja", "Subaru Baja", 2002, 2006, 0, "Subaru_Baja", ["built:outback"], "An Outback with a pickup bed."],
+    ["outback", "Subaru Outback", 1994, 0, 1, "Subaru_Outback", ["built:legacy"], "A Legacy wagon, raised."],
+    ["legacy", "Subaru Legacy", 1989, 2025, 2, "Subaru_Legacy", ["next:leone"], "Took over from the Leone as Subaru's family wagon."],
+    ["leone", "Subaru Leone", 1971, 1994, 3, "Subaru_Leone", [], "The wagon that made Subaru the four-wheel-drive people."],
+    ["impreza", "Subaru Impreza", 1992, 0, 4, "Subaru_Impreza", ["next:leone"], "The Leone's smaller replacement."],
+    ["forester", "Subaru Forester", 1997, 0, 5, "Subaru_Forester", ["built:impreza"], "Impreza underneath, tall wagon on top, with the Outback's engine."],
+    ["sport", "Subaru Outback Sport", 1994, 2011, 6, "Subaru_Impreza", ["built:impreza"], "The Impreza wagon in Outback clothes, sold only in North America."],
+    ["crosstrek", "Subaru Crosstrek", 2012, 0, 6, "Subaru_Crosstrek", ["next:sport", "built:impreza"], "A raised Impreza hatchback, and the Outback Sport's successor."]]],
+  ["The Toyota Camry and Corolla", "The sensible sedans that turned into everyone's crossover.", [
+    ["corolla", "Toyota Corolla", 1966, 0, 0, "Toyota_Corolla", [], ""],
+    ["rav4", "Toyota RAV4", 1994, 0, 1, "Toyota_RAV4", ["built:corolla"], "Its own platform, with parts from the Corolla and the Carina. Since 2018 it's shared one with the Camry."],
+    ["camry", "Toyota Camry", 1982, 0, 2, "Toyota_Camry", [], ""],
+    ["sienna", "Toyota Sienna", 1997, 0, 3, "Toyota_Sienna", ["built:camry"], "A stretched Camry platform. Toyota called it the Camry of minivans."],
+    ["rx", "Lexus RX", 1997, 0, 4, "Lexus_RX", ["built:camry"], "Planned around the Lexus ES, a plusher Camry. Sold in Japan as the Toyota Harrier."],
+    ["highlander", "Toyota Highlander", 2000, 0, 5, "Toyota_Highlander", ["built:camry"], "On the Camry's platform, which it shared with the Lexus RX."]]],
+  ["The Toyota pickup", "", [
+    ["4runner", "Toyota 4Runner", 1984, 0, 0, "Toyota_4Runner", ["built:hilux"], "The first was little more than a Hilux with a fibreglass shell over the bed."],
+    ["hilux", "Toyota Hilux", 1968, 0, 1, "Toyota_Hilux", [], "Sold in North America as just the Toyota Truck."],
+    ["tacoma", "Toyota Tacoma", 1995, 0, 2, "Toyota_Tacoma", ["next:hilux"], "Took the Hilux's place in North America. The Hilux carried on everywhere else."]]],
+  ["The Ford Falcon", "A plain compact that hid under one of the most famous cars ever made.", [
+    ["econoline", "Ford Econoline", 1960, 0, 0, "Ford_E-Series", ["built:falcon"], "The first Econoline van used the Falcon's platform."],
+    ["falcon", "Ford Falcon", 1959, 1970, 1, "Ford_Falcon_(North_America)", [], ""],
+    ["mustang", "Ford Mustang", 1964, 1973, 2, "Ford_Mustang", ["built:falcon"], "A Falcon in a much better outfit. Early horn rings still said Falcon under the trim."],
+    ["mustang2", "Mustang II", 1973, 1978, 2, "Ford_Mustang", ["next:mustang", "built:pinto"], "For five years the Mustang was a longer Pinto."],
+    ["foxstang", "Mustang, Fox body", 1978, 0, 3, "Ford_Mustang", ["next:mustang2"], "Shared its Fox platform with 14 other Fords, until 2004."],
+    ["pinto", "Ford Pinto", 1970, 1980, 4, "Ford_Pinto", [], ""],
+    ["camaro", "Chevrolet Camaro", 1966, 2024, 5, "Chevrolet_Camaro", ["idea:mustang"], "Chevrolet's answer to the Mustang."]]],
+  ["The Ford trucks", "Four different ways to turn a pickup into a family car.", [
+    ["fseries", "Ford F-Series", 1948, 0, 0, "Ford_F-Series", [], ""],
+    ["bronco1", "Ford Bronco", 1965, 1977, 1, "Ford_Bronco", [], "The first Bronco had a chassis of its own, and was aimed at the Jeep CJ."],
+    ["bronco2", "Bronco, full size", 1977, 1996, 1, "Ford_Bronco", ["next:bronco1", "built:fseries"], "From 1978 it was a short F-Series with a back seat."],
+    ["expedition", "Ford Expedition", 1996, 0, 1, "Ford_Expedition", ["next:bronco2", "built:fseries"], "Replaced the Bronco with something you could get a family into. F-150 underneath."],
+    ["ranger", "Ford Ranger", 1982, 0, 2, "Ford_Ranger_(Americas)", [], ""],
+    ["broncoii", "Ford Bronco II", 1983, 1990, 3, "Ford_Bronco_II", ["built:ranger"], "A short Ranger with a roof."],
+    ["explorer", "Ford Explorer", 1990, 0, 4, "Ford_Explorer", ["next:broncoii", "built:ranger"], "Replaced the Bronco II, and was also a Ranger to begin with."],
+    ["bronco6", "Ford Bronco, reborn", 2020, 0, 5, "Ford_Bronco", ["built:ranger", "idea:bronco1"], "The new Bronco is based on the Ranger, not the F-150."],
+    ["escape", "Ford Escape", 2000, 2025, 6, "Ford_Escape", [], "Ford's first SUV based on a car, developed with Mazda."],
+    ["broncosport", "Ford Bronco Sport", 2020, 0, 7, "Ford_Bronco_Sport", ["built:escape"], "Bronco by name, but an Escape underneath."],
+    ["maverick", "Ford Maverick", 2021, 0, 8, "Ford_Maverick_(2022)", ["built:escape"], "A pickup on the same front-wheel-drive platform as the Escape."]]],
+  ["The Chevrolet trucks", "", [
+    ["ck", "Chevrolet C/K", 1959, 2002, 0, "Chevrolet_C/K", [], "Chevrolet's full-size pickup before the Silverado."],
+    ["blazer", "Chevrolet K5 Blazer", 1968, 1994, 1, "Chevrolet_K5_Blazer", ["built:ck"], "A shortened pickup with a lift-off roof."],
+    ["tahoe", "Chevrolet Tahoe", 1994, 0, 1, "Chevrolet_Tahoe", ["next:blazer"], "The Blazer grew two more doors and a new name."],
+    ["escalade", "Cadillac Escalade", 1998, 0, 2, "Cadillac_Escalade", ["built:tahoe"], "A Tahoe in a tuxedo."]]],
+  ["The big Ferraris", "The F50 follows the F40, but there's no F40 in it. Its V12 came from a Formula One car.", [
+    ["f308", "Ferrari 308", 1975, 1985, 0, "Ferrari_308_GTB/GTS", [], ""],
+    ["gto", "Ferrari 288 GTO", 1984, 1987, 0, "Ferrari_288_GTO", ["built:f308"], "Started as a modified 308. Little of the 308 was left by the end."],
+    ["f40", "Ferrari F40", 1987, 1992, 1, "Ferrari_F40", ["next:gto"], "Grew out of a racing version of the 288 GTO that lost its race series."],
+    ["f50", "Ferrari F50", 1995, 1997, 0, "Ferrari_F50", ["idea:f40"], "The next flagship, but a new car with an engine developed from Formula One."],
+    ["enzo", "Ferrari Enzo", 2002, 2004, 1, "Ferrari_Enzo", ["idea:f50"], "First offered to people who already had an F40 and an F50. It was nearly called the F60."],
+    ["laferrari", "LaFerrari", 2013, 2018, 0, "LaFerrari", ["idea:enzo"], "The first hybrid of the line."],
+    ["f80", "Ferrari F80", 2024, 0, 1, "Ferrari_F80", ["idea:laferrari"], "The current one. It has a V6."]]],
+  ["The big Lamborghinis", "A straight line, each one replacing the last.", [
+    ["miura", "Miura", 1966, 1973, 0, "Lamborghini_Miura", [], ""], ["countach", "Countach", 1974, 1990, 0, "Lamborghini_Countach", ["next:miura"], "Started in 1970 as the Miura's successor."], ["diablo", "Diablo", 1990, 2001, 0, "Lamborghini_Diablo", ["next:countach"], ""],
+    ["murcielago", "Murciélago", 2001, 2010, 0, "Lamborghini_Murciélago", ["next:diablo"], ""], ["aventador", "Aventador", 2011, 2022, 0, "Lamborghini_Aventador", ["next:murcielago"], ""], ["revuelto", "Revuelto", 2023, 0, 0, "Lamborghini_Revuelto", ["next:aventador"], ""]]],
+  ["The Nissan Skyline", "The GT-R and the Z are cousins through a family sedan.", [
+    ["z240", "Datsun 240Z", 1969, 2000, 0, "Nissan_Fairlady_Z", [], "The first Z."],
+    ["z350", "Nissan 350Z", 2002, 0, 0, "Nissan_350Z", ["next:z240", "built:skyline"], "The Z came back on the Skyline's platform."],
+    ["skyline", "Nissan Skyline", 1957, 0, 1, "Nissan_Skyline", [], "Began as a Prince, before Nissan and Prince merged."],
+    ["hakosuka", "Skyline GT-R", 1969, 2002, 2, "Nissan_Skyline_GT-R", ["built:skyline"], "The fast Skyline."],
+    ["gtr", "Nissan GT-R", 2007, 2025, 2, "Nissan_GT-R", ["next:hakosuka"], "Dropped the Skyline name, but its platform still came from the Skyline and Z."]]],
+  ["The small BMWs", "", [
+    ["newclass", "BMW New Class", 1962, 1972, 0, "BMW_New_Class", [], "The sedan that saved BMW."],
+    ["bmw02", "BMW 2002", 1966, 1977, 1, "BMW_02_Series", ["built:newclass"], "A shortened New Class with two doors."],
+    ["bmw3", "BMW 3 Series", 1975, 0, 1, "BMW_3_Series", ["next:bmw02"], ""],
+    ["m3", "BMW M3", 1986, 0, 0, "BMW_M3", ["built:bmw3"], "A 3 Series built so BMW could go racing."],
+    ["z3", "BMW Z3", 1995, 2002, 2, "BMW_Z3", ["built:bmw3"], "A shortened 3 Series, with the older 3 Series' rear suspension."],
+    ["x3", "BMW X3", 2003, 0, 3, "BMW_X3", ["built:bmw3"], "The tall 3 Series."]]],
+  ["The little Lotuses", "Two tiny British sports cars with surprising descendants.", [
+    ["elan", "Lotus Elan", 1962, 1975, 0, "Lotus_Elan", [], ""],
+    ["miata", "Mazda Miata", 1989, 0, 0, "Mazda_MX-5", ["idea:elan"], "Mazda studied two Elans while designing it, right down to the door handles."],
+    ["fiat124", "Fiat 124 Spider", 2016, 2020, 1, "Fiat_124_Spider_(2016)", ["built:miata"], "A Miata with an Italian body and engine, built in the same Mazda factory."],
+    ["elise", "Lotus Elise", 1996, 2021, 2, "Lotus_Elise", [], ""],
+    ["roadster", "Tesla Roadster", 2008, 2012, 3, "Tesla_Roadster_(first_generation)", ["built:elise"], "Based on the Elise's chassis, though only about 6% of the parts were the same."]]],
+  ["The Teslas", "Two pairs. In each, the sedan came first and the crossover second.", [
+    ["models", "Tesla Model S", 2012, 2026, 0, "Tesla_Model_S", [], ""], ["modelx", "Tesla Model X", 2015, 2026, 1, "Tesla_Model_X", ["built:models"], "Meant to share 60% with the Model S, and ended up nearer 30%."],
+    ["model3", "Tesla Model 3", 2017, 0, 2, "Tesla_Model_3", [], ""], ["modely", "Tesla Model Y", 2020, 0, 3, "Tesla_Model_Y", ["built:model3"], "About three quarters Model 3."]]],
+  ["The Volkswagen that became a Lamborghini", "One group, one set of parts, five badges.", [
+    ["cayenne", "Porsche Cayenne", 2002, 0, 0, "Porsche_Cayenne", ["built:touareg"], "Developed alongside the Touareg. Early ones even shared the doors."],
+    ["touareg", "Volkswagen Touareg", 2002, 0, 1, "Volkswagen_Touareg", [], ""], ["q7", "Audi Q7", 2005, 0, 2, "Audi_Q7", ["built:touareg"], "The same platform with a third row."],
+    ["bentayga", "Bentley Bentayga", 2015, 0, 3, "Bentley_Bentayga", ["built:q7"], "Shares its platform with the second Q7."], ["urus", "Lamborghini Urus", 2017, 0, 4, "Lamborghini_Urus", ["built:q7"], "Shares that same platform."]]],
+  ["The compact Mazdas", "", [
+    ["mazda323", "Mazda 323", 1963, 2003, 0, "Mazda_Familia", [], "Also the Familia, GLC and Protegé."], ["mazda3", "Mazda3", 2003, 0, 0, "Mazda3", ["next:mazda323"], ""],
+    ["cx5", "Mazda CX-5", 2012, 0, 1, "Mazda_CX-5", ["next:tribute", "built:mazda3"], "Shares its platform with the third Mazda3."], ["tribute", "Mazda Tribute", 2000, 2011, 1, "Mazda_Tribute", [], "Twin of the first Ford Escape."]]],
+  ["The boxy Volvos", "", [
+    ["v140", "Volvo 140", 1966, 1974, 0, "Volvo_140_Series", [], ""], ["v240", "Volvo 240", 1974, 1993, 0, "Volvo_200_Series", ["built:v140"], "The same body from the windscreen back, with a safer nose."], ["v740", "Volvo 740", 1984, 1992, 1, "Volvo_700_Series", ["next:v240"], "Meant to replace the 240, which outlived it."]]],
+  ["The minivan", "", [
+    ["aries", "Dodge Aries", 1980, 1989, 0, "Dodge_Aries", [], "One of the K-cars that saved Chrysler."], ["voyager", "Plymouth Voyager", 1983, 2000, 1, "Plymouth_Voyager", ["built:aries"], "The first minivans had a platform of their own, but shared the K-car's engines and dashboard parts."]]],
+  ["The Mini", "", [["mini", "Mini", 1959, 2000, 0, "Mini", [], ""], ["minibmw", "Mini, by BMW", 2001, 0, 0, "Mini_Hatch", ["idea:mini"], "The name and the look, on a completely new car."]]]
+];

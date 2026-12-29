@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Which cars came from which</title>
+<meta name="description" content="A road map of car family trees: what was built on what, what replaced what, and what was only inspired.">
+<meta name="theme-color" content="#0b6b46">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b6b46'/%3E%3Cpath d='M6 10h20M12 10c6 0 4 12 14 12' stroke='%23fff' stroke-width='4' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Which cars came from which</h1>
+  <div id="key">
+    <p><svg viewBox="0 0 64 20"><path class="case built" d="M0 5h64"/><path class="road built" d="M0 5h64"/></svg><b>Built from</b> <span>uses the older car's platform or parts</span></p>
+    <p><svg viewBox="0 0 64 20"><path class="case next" d="M0 5h64"/><path class="road next" d="M0 5h64"/></svg><b>Took over from</b> <span>replaced it, or carries on its line</span></p>
+    <p><svg viewBox="0 0 64 20"><path class="road idea" d="M0 5h64"/></svg><b>Inspired by</b> <span>follows its idea, but isn't made from it</span></p>
+  </div>
+</header>
+<nav id="jump" aria-label="Families"></nav>
+<main></main>
+<footer><p>A rough draft. The links come from each car's Wikipedia page, which opens from its photo. Dates are when each car was first built or shown, so they can be a year before the model year. Roads end about when the car did. <a href="credits.html">Photo credits</a></p><p><a href="../outback-forester/years.html">The Outback through the years, in 3D</a><br><a href="../outback-forester/">The 2026 Outback and Forester, overlaid</a></p></footer>
+<aside id="card" hidden aria-live="polite"></aside>
+<script type="module" src="app.js"></script>
+</body>
+</html>

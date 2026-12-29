@@ -33,7 +33,7 @@ try {
   await call("Runtime.enable"); await call("Log.enable"); await call("Page.enable");
   await call("Emulation.setDeviceMetricsOverride", { width: +w, height: +h, deviceScaleFactor: +(process.env.SCALE ?? 1), mobile: !!process.env.TOUCH });
   if (process.env.TOUCH) await call("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 });
-  const load = async (q) => { const s = Date.now(); await call("Page.navigate", { url: base + q }); let ok = false; for (let i = 0; i < 100 && !ok; i++) { await wait(200); ok = await run("window.ready === true"); } if (!ok) bad++; console.log("loaded", q || "/", ok, `${Date.now() - s} ms`); await wait(800); };
+  const load = async (q) => { const s = Date.now(); await call("Page.navigate", { url: base + (process.env.PAGE ?? "") + q }); let ok = false; for (let i = 0; i < 100 && !ok; i++) { await wait(200); ok = await run("window.ready === true"); } if (!ok) bad++; console.log("loaded", q || "/", ok, `${Date.now() - s} ms`); await wait(800); };
   if (!steps[0]?.startsWith("?")) await load("");
   for (const step of steps) {
     if (step.startsWith("?")) { await load(step); continue; }

@@ -2,8 +2,9 @@
 import numpy as np, sys
 from scipy.spatial import cKDTree
 from scipy.ndimage import gaussian_filter, map_coordinates
-D = sys.argv[1]; IN = .0254; WB = dict(o26=108.1*IN, f26=105.1*IN); R = dict(o26=.362, f26=.356); S = .05; LO = np.array([-4.4, -1.5, -.4]); N = np.array([116, 60, 50])
-car = {c: np.fromfile(f"{D}/{c}.m.bin", np.float32).reshape(-1, 8).astype(float) for c in WB}
+D = sys.argv[1]; IN = .0254; WB = dict(o26=108.1*IN, f26=105.1*IN, l93=101.6*IN, o99=103.5*IN); R = dict(o26=.362, f26=.356, l93=.300, o99=.325); S = .05; LO = np.array([-4.4, -1.5, -.4]); N = np.array([116, 60, 50])
+PAIRS = [q.split(":") for q in sys.argv[2:]] or [("o26", "f26"), ("f26", "o26")]  # a:b, to bend a into b
+car = {c: np.fromfile(f"{D}/{c}.m.bin", np.float32).reshape(-1, 9 if c in ("l93", "o99") else 8).astype(float) for c in {c for q in PAIRS for c in q}}
 def wheel(p, c): return [(np.hypot(p[:, 0] - x, p[:, 2] - R[c]) < R[c] * 1.03) & (np.abs(p[:, 1]) > .6) for x in (0, -WB[c])]
 def go(a, b):
     p0, n = car[a][:, :3], car[a][:, 3:6]; q, m = car[b][:, :3], car[b][:, 3:6]; w = wheel(p0, a); body = ~(w[0] | w[1]); keep = ~np.logical_or(*wheel(q, b)); T = cKDTree(np.c_[q[keep], m[keep] * .25]); Q = q[keep]
@@ -15,5 +16,5 @@ def go(a, b):
     for i, x in enumerate((0, 1)):
         k = w[i]; s = R[b] / R[a]; p[k] = p0[k]; p[k, 0] = (p0[k, 0] + x * WB[a]) * s - x * WB[b]; p[k, 2] = p0[k, 2] * s
     d = T.query(np.c_[p[body], n[body] * 0], workers=4)[0] if 0 else cKDTree(q).query(p[body], workers=4)[0]
-    p.astype(np.float32).tofile(f"{D}/{a}.bent.bin"); print(a, "to", b, "left over, cm: middle", round(np.median(d) * 100, 1), "worst tenth", round(np.percentile(d, 90) * 100, 1))
-go("o26", "f26"); go("f26", "o26")
+    p.astype(np.float32).tofile(f"{D}/{a}.bent.bin" if len(sys.argv) < 3 else f"{D}/{a}-{b}.bent.bin"); print(a, "to", b, "left over, cm: middle", round(np.median(d) * 100, 1), "worst tenth", round(np.percentile(d, 90) * 100, 1))
+for q in PAIRS: go(*q)
