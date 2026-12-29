@@ -32,7 +32,7 @@ export function shell(c) {
   for (let j = 0; j < NL; j++) for (let i = 0; i < NU; i++) {
     const u = i / (NU - 1), v = j / (NL - 1); let z = mix(.3, 1, v), x = 0, y = 0;
     for (let k = 0; k < 4; k++) { [x, y] = round(u, c.ahead - nose(z), -c.wb - c.behind + tail(z), (q) => side(z) * pinch(q), c.front, c.rear); z = mix(low(x), top(x), v); }
-    put(x, y, z);
+    const d = Math.min(Math.hypot(x, z - .36), Math.hypot(x + c.wb, z - .36)), f = clamp((.66 - d) / .22, 0, 1); put(x, y + .016 * f * f * (3 - 2 * f) * clamp((y - .75) / .1, 0, 1), z); // the body swells round the wheels
   }
   // the bonnet and the shelf the windows stand on
   for (let j = 0; j < NC; j++) for (let i = 0; i < NU; i++) {
@@ -47,7 +47,7 @@ export function shell(c) {
   }
   for (let j = 0; j < NC; j++) for (let i = 0; i < NU; i++) {
     const [x, y, z] = at(NL + NC + NG - 1, i), t = j / (NC - 1), k = Math.sin(t * Math.PI / 2), h = roof(x);
-    put(x, y * (1 - k), mix(z, h, 1 - (1 - k) ** 2.4));
+    put(x, y * (1 - k), mix(z, h, 1 - (1 - k) ** 4));
   }
   return P;
 }
