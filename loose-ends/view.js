@@ -245,12 +245,45 @@ const FALL = 90; // ms for a column to drop a stitch
 // the turn: the whole piece swings round, then everything drops, a column after the next
 const SWING = 460, SWEEP = 170, DROP = 380, SOFT = 110; // ms
 const LANDING = 320; // ms for a new band of the scarf to drop into place
+const SLIDE = 320; // ms for the columns to change edges when the setting is switched
+const LETGO = 220; // ms for hanging columns to drop before the picture is turned
+
+/**
+ * The row a column's top stitch sits at, in a tray `h` rows high with `rem` stitches left in it.
+ * Fallen, the column rests on the bottom. Hanging, it is held by its top, unless it is taller than the
+ * tray (the scarf), when its lower end stays in view. Winding takes the lower end either way.
+ */
+export const homeRow = (h, rem, hang) => (hang ? Math.min(0, h - rem) : h - rem);
+
+/** Where each new column's stitches are just after the swing, before they settle: rows of the new shape. */
+export function lifted(w, h, rem, dir) {
+  const out = Array.from({ length: h }, () => []);
+  for (let y = 0; y < h; y++) {
+    const x = dir === 'R' ? h - 1 - y : y;
+    for (let k = 0; k < w; k++) if (y - (h - rem[dir === 'R' ? k : w - 1 - k]) >= 0) out[x].push(k);
+  }
+  return out;
+}
+/**
+ * Runs of stitches that move together: [first stitch, how many, row it starts at, row it ends at]. The
+ * columns end on the bottom of the new shape, or with `hang` close up under its top.
+ */
+export function runsOf(rows, height, hang = false) {
+  const out = [], top = hang ? 0 : height - rows.length;
+  rows.forEach((from, i) => {
+    const run = out[out.length - 1];
+    if (run && from - run[2] === run[1]) run[1]++;
+    else out.push([i, 1, from, top + i]);
+  });
+  return out;
+}
 
 export function createStage({ pic, picWrap, tray, fx, rack }, hooks = {}) {
   const g = pic.getContext('2d'), f = fx.getContext('2d');
   let grid = null, palette = null, sim = null;
   let art = null, sx = 8, sy = 8; // the whole picture, knitted once; columns are cut from it
   let fall = [], places = [], slotEls = [], shards = [];
+  let drawn = [], hang = false; // where each column's top is drawn, in canvas pixels; which edge holds them
   let night = false, plain = false, marks = false, reduced = false, raf = 0, last = 0, wasBusy = false, warned = false, done = 0;
   let spin = null; // the turn being shown
   const arts = new Map(); // the scarf: one knitted strip per section in the tray
@@ -292,11 +325,13 @@ export function createStage({ pic, picWrap, tray, fx, rack }, hooks = {}) {
     for (let y = 0; y < grid.h; y++) for (let x = 0; x < grid.w; x++) a.drawImage(sprites[grid.cells[y * grid.w + x]], x * sx, y * sy);
   }
 
-  /** Column c shows its top `rem` stitches, fallen so the lowest sits on the lip. */
+  /** Column c shows its `rem` stitches with the first of them at `y`: at rest, home(c). */
   function drawColumn(c, y) {
     g.clearRect(c * sx, 0, sx, pic.height);
+    drawn[c] = y;
     if (grid.scarf) {
-      const t = sim.t[c], top = Math.min(sim.L, t + grid.h + 1), off = y - home(c);
+      // drawStitches counts from the lip, so the offset is from where a fallen column would be
+      const t = sim.t[c], top = Math.min(sim.L, t + grid.h + 1), off = y - (grid.h - sim.rem[c]) * sy;
       // a band just landed drops in from above what was already standing
       const split = landing ? Math.min(top, Math.max(t, landing.from)) : top;
       drawStitches(c, t, t, split, off);
@@ -306,7 +341,7 @@ export function createStage({ pic, picWrap, tray, fx, rack }, hooks = {}) {
     const n = sim.rem[c] * sy;
     if (n > 0) g.drawImage(art, c * sx, 0, sx, n, c * sx, Math.round(y), sx, n);
   }
-  const home = (c) => (grid.h - sim.rem[c]) * sy;
+  const home = (c) => homeRow(grid.h, sim.rem[c], hang) * sy;
   function redraw() {
     if (!grid || !art) return;
     for (let c = 0; c < grid.w; c++) { fall[c] = null; drawColumn(c, home(c)); }
@@ -356,25 +391,6 @@ export function createStage({ pic, picWrap, tray, fx, rack }, hooks = {}) {
     wake();
   }
 
-  /** Where each new column's stitches are just after the swing, before they drop: rows of the new shape. */
-  function lifted(w, h, rem, dir) {
-    const out = Array.from({ length: h }, () => []);
-    for (let y = 0; y < h; y++) {
-      const x = dir === 'R' ? h - 1 - y : y;
-      for (let k = 0; k < w; k++) if (y - (h - rem[dir === 'R' ? k : w - 1 - k]) >= 0) out[x].push(k);
-    }
-    return out;
-  }
-  /** Runs of stitches that drop together: [first stitch, how many, row it starts at, row it ends at]. */
-  function runsOf(rows, height) {
-    const out = [], top = height - rows.length;
-    rows.forEach((from, i) => {
-      const run = out[out.length - 1];
-      if (run && from - run[2] === run[1]) run[1]++;
-      else out.push([i, 1, from, top + i]);
-    });
-    return out;
-  }
   function endTurn() {
     if (!spin) return;
     spin = null;
@@ -384,8 +400,18 @@ export function createStage({ pic, picWrap, tray, fx, rack }, hooks = {}) {
   }
   const ease = (k) => (k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2);
   function drawTurn(now) {
-    const t = now - spin.start;
-    const { from, to } = spin;
+    const { from, to, old } = spin;
+    let t = now - spin.start;
+    if (t < spin.letGo) {
+      // hanging columns let go and drop, to lie as the turn takes them
+      const k = Math.max(0, t / spin.letGo) ** 2, cw = from.width / old.w, ch = from.height / old.h;
+      old.rem.forEach((n, x) => {
+        if (n) f.drawImage(old.art, x * old.sx, 0, old.sx, n * old.sy, from.x + x * cw, from.y + (old.h - n) * k * ch, cw + 0.4, n * ch + 0.3);
+      });
+      return true;
+    }
+    spin.grow?.();
+    t -= spin.letGo;
     if (t < SWING) {
       const k = ease(Math.max(0, t / SWING)), lift = Math.sin(k * Math.PI);
       const W = from.width + (to.height - from.width) * k, H = from.height + (to.width - from.height) * k;
@@ -405,14 +431,16 @@ export function createStage({ pic, picWrap, tray, fx, rack }, hooks = {}) {
     for (let x = 0; x < grid.w; x++) {
       const delay = ((spin.dir === 'R' ? x : grid.w - 1 - x) / grid.w) * SWEEP;
       for (const [i, n, a, b] of spin.cols[x]) {
-        const ms = 120 + (DROP - 120) * Math.sqrt((b - a) / spin.far || 0);
-        const k = (t - SWING - delay) / ms;
-        let row = a + (b - a) * Math.min(1, Math.max(0, k)) ** 2;
+        const gone = Math.abs(b - a);
+        const ms = 120 + (DROP - 120) * Math.sqrt(gone / spin.far || 0);
+        const k = (t - SWING - delay) / ms, p = Math.min(1, Math.max(0, k));
+        // falling gathers speed; closing up to the top is drawn in quickly and slows
+        let row = a + (b - a) * (hang ? 1 - (1 - p) ** 2 : p ** 2);
         if (k < 1) alive = true;
-        else if (b > a) {
-          // the smallest bounce on landing
+        else if (gone) {
+          // the smallest bounce on arriving, back the way it came
           const after = (k - 1) * ms / SOFT;
-          if (after < 1) { row -= Math.sin(after * Math.PI) * Math.min(1.1, (b - a) * 0.06); alive = true; }
+          if (after < 1) { row -= Math.sign(b - a) * Math.sin(after * Math.PI) * Math.min(1.1, gone * 0.06); alive = true; }
           if (!spin.landed) { spin.landed = true; spin.onLand?.(); }
         }
         f.drawImage(art, x * sx, i * sy, sx, n * sy, to.x + x * cw, to.y + row * ch, cw + 0.4, n * ch + 0.3);
@@ -456,7 +484,7 @@ export function createStage({ pic, picWrap, tray, fx, rack }, hooks = {}) {
   function seat(id, from) {
     const i = places.indexOf(null);
     if (i >= 0) places[i] = id;
-    extra.set(id, { from, born: performance.now(), tip: null, side: null, turns: 0, full: 0, active: 0, col: -1 });
+    extra.set(id, { from, born: performance.now(), tip: null, tipY: null, side: null, turns: 0, full: 0, active: 0, col: -1 });
   }
 
   function frame(now) {
@@ -473,7 +501,25 @@ export function createStage({ pic, picWrap, tray, fx, rack }, hooks = {}) {
       const e = extra.get(s.id);
       if (e) { e.col = s.c; e.active = now; }
     }
+    // a band coming in at the top of a hanging scarf pushes what hangs below it down: every column
+    // starts with its old stitches exactly where they were
+    const grew = grid.scarf ? sim.L - drawnL : 0;
+    if (hang && grew > 0 && !reduced) {
+      for (let c = 0; c < W; c++) {
+        const from = (drawn[c] ?? 0) - grew * sy;
+        fall[c] = { from, y: from, start: now, ms: LANDING };
+      }
+    }
     for (const c of moved) {
+      if (hang) {
+        // the stitch leaves from below and the rest stays where it is; only a column too long for the
+        // tray has anywhere to go
+        if (fall[c] && !reduced) continue;
+        const was = drawn[c] ?? home(c);
+        fall[c] = reduced || was === home(c) ? null : { from: was, y: was, start: now };
+        if (!fall[c]) drawColumn(c, home(c));
+        continue;
+      }
       // a new drop starts from wherever the column is drawn now
       const was = fall[c] ? fall[c].y : (grid.h - sim.rem[c] - 1) * sy;
       fall[c] = reduced ? null : { from: was, y: was, start: now };
@@ -481,7 +527,7 @@ export function createStage({ pic, picWrap, tray, fx, rack }, hooks = {}) {
     }
     let alive = false;
     if (grid.scarf) {
-      if (sim.L > drawnL && !reduced) landing = { from: landing ? landing.from : drawnL, start: now, lift: 0 };
+      if (!hang && sim.L > drawnL && !reduced) landing = { from: landing ? landing.from : drawnL, start: now, lift: 0 };
       const redrawAll = sim.L !== drawnL || !!landing;
       drawnL = sim.L;
       if (landing) {
@@ -564,10 +610,17 @@ export function createStage({ pic, picWrap, tray, fx, rack }, hooks = {}) {
     for (const { b, e, x, y, u, out } of spools) {
       const hex = palette[b.c].hex, done_ = b.n - b.left;
       // the side the yarn comes from, turned to gradually
-      const threaded = e.col >= 0 && b.left > b.want && now - e.active < 400;
+      const threaded = e.col >= 0 && b.left > b.want && now - e.active < 400 && !(hang && spin);
       if (threaded) {
         const tx = view.left + (e.col + 0.5) * step_;
         e.tip = e.tip === null || reduced ? tx : e.tip + (tx - e.tip) * (1 - Math.exp(-dt * 16));
+        // from the lower end of the column: the lip itself, unless it hangs
+        let low = lip;
+        if (hang) {
+          const end = Math.max(0, Math.min(pic.height, (drawn[e.col] ?? 0) + (sim.rem[e.col] ?? 0) * sy));
+          low = view.top + (end * view.height) / pic.height - 1;
+        }
+        e.tipY = e.tipY === null || reduced || !hang ? low : e.tipY + (low - e.tipY) * (1 - Math.exp(-dt * 16));
         const to = Math.max(-1, Math.min(1, (e.tip - x) / (u * 1.5)));
         e.side = e.side === null || reduced ? to : e.side + (to - e.side) * (1 - Math.exp(-dt * 7));
       }
@@ -591,8 +644,8 @@ export function createStage({ pic, picWrap, tray, fx, rack }, hooks = {}) {
       };
       bodies.push(() => posed(() => paintBody(f, art)));
       tops.push(() => posed(() => paintTop(f, art)));
-      // the thread: from the very stitch to the very turn, its far end gliding along the lip
-      if (threaded) threads.push({ hex, from: [e.tip, lip], to: meet(x, y, u, done_, b.n, art.side), side: art.side, u, x, y });
+      // the thread: from the very stitch to the very turn, its far end gliding along the picture's lower edge
+      if (threaded) threads.push({ hex, from: [e.tip, e.tipY], to: meet(x, y, u, done_, b.n, art.side), side: art.side, u, x, y });
     }
     const lay = (t) => {
       const [x0, y0] = t.from, [x1, y1] = t.to;
@@ -665,6 +718,21 @@ export function createStage({ pic, picWrap, tray, fx, rack }, hooks = {}) {
       plain = on;
       if (grid) { art = null; resize(); start(); }
     },
+    /** Columns resting on the bottom, or held by the top. Mid-game they slide across from where they are. */
+    setHang(on) {
+      if (on === hang) return;
+      endTurn();
+      hang = on;
+      for (const e of extra.values()) e.tipY = null;
+      if (!grid || !art || !sim) return;
+      const now = performance.now();
+      for (let c = 0; c < grid.w; c++) {
+        const from = drawn[c] ?? home(c);
+        fall[c] = reduced || from === home(c) ? null : { from, y: from, start: now, ms: SLIDE };
+        if (!fall[c]) drawColumn(c, home(c));
+      }
+      start();
+    },
     /** Put up a new picture; with `animate` the columns drop into the tray. */
     show(nextGrid, nextPalette, animate = false) {
       endTurn();
@@ -675,6 +743,7 @@ export function createStage({ pic, picWrap, tray, fx, rack }, hooks = {}) {
       arts.clear();
       landing = null;
       fall = new Array(grid.w).fill(null);
+      drawn = [];
       places = places.map(() => null);
       extra.clear();
       shards = [];
@@ -682,7 +751,7 @@ export function createStage({ pic, picWrap, tray, fx, rack }, hooks = {}) {
       resize();
       if (animate && !reduced && !grid.scarf) {
         const now = performance.now();
-        for (let c = 0; c < grid.w; c++) fall[c] = { from: -grid.h * sy, y: -grid.h * sy, start: now, delay: Math.abs(c - grid.w / 2) * 4, ms: 420 };
+        for (let c = 0; c < grid.w; c++) { drawn[c] = -grid.h * sy; fall[c] = { from: drawn[c], y: drawn[c], start: now, delay: Math.abs(c - grid.w / 2) * 4, ms: 420 }; }
         g.clearRect(0, 0, pic.width, pic.height);
       }
       start();
@@ -723,10 +792,14 @@ export function createStage({ pic, picWrap, tray, fx, rack }, hooks = {}) {
       redraw();
       const before = { w: grid.w, h: grid.h, rem: sim.rem.slice() };
       const from = pic.getBoundingClientRect();
+      // the picture as the turn takes it, fallen, however it is shown
+      const old = { art, sx, sy, w: grid.w, h: grid.h, rem: before.rem };
       const still = document.createElement('canvas');
       still.width = pic.width;
       still.height = pic.height;
-      still.getContext('2d').drawImage(pic, 0, 0);
+      const sg = still.getContext('2d');
+      before.rem.forEach((n, c) => { if (n) sg.drawImage(art, c * sx, 0, sx, n * sy, c * sx, (grid.h - n) * sy, sx, n * sy); });
+      const letGo = hang && before.rem.some((n) => n > 0 && n < before.h) ? LETGO : 0;
       const was = [tray.style.width, tray.style.height];
       turned(sim, e);
       aim(sim, state);
@@ -741,12 +814,19 @@ export function createStage({ pic, picWrap, tray, fx, rack }, hooks = {}) {
       const now = [tray.style.width, tray.style.height];
       [tray.style.width, tray.style.height] = was;
       tray.getBoundingClientRect();
-      tray.classList.add('moving');
-      [tray.style.width, tray.style.height] = now;
+      // the tin keeps its shape while the columns drop, then changes with the swing
+      let grown = false;
+      const grow = () => {
+        if (grown) return;
+        grown = true;
+        tray.classList.add('moving');
+        [tray.style.width, tray.style.height] = now;
+      };
+      if (!letGo) grow();
       pic.style.visibility = 'hidden';
-      const cols = lifted(before.w, before.h, before.rem, e.dir).map((rows) => runsOf(rows, grid.h));
-      const far = Math.max(1, ...cols.flat().map((r) => r[3] - r[2]));
-      spin = { start: performance.now(), dir: e.dir, snap: still, from, to, cols, far, onLand, landed: false };
+      const cols = lifted(before.w, before.h, before.rem, e.dir).map((rows) => runsOf(rows, grid.h, hang));
+      const far = Math.max(1, ...cols.flat().map((r) => Math.abs(r[3] - r[2])));
+      spin = { start: performance.now(), dir: e.dir, snap: still, old, letGo, grow, from, to, cols, far, onLand, landed: false };
       counts();
       start();
     },
@@ -779,6 +859,8 @@ export function createStage({ pic, picWrap, tray, fx, rack }, hooks = {}) {
     get done() { return done; },
     get sim() { return sim; },
     get strips() { return arts.size; },
+    /** where each column's top is drawn, in stitches, for tests */
+    get tops() { return grid ? Array.from({ length: grid.w }, (_, c) => (drawn[c] ?? 0) / sy) : []; },
     /** how long the yarn still has to run, in seconds, for tests */
     get longest() { return sim ? Math.max(0, ...sim.bobbins.map((b) => (b.left - b.want) / 11)) : 0; },
   };

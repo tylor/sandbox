@@ -4,7 +4,7 @@ import { svgSized, loadSVG } from './picture.js';
 import { produce, produceSection, pack, unpack } from './make.js';
 import * as Scarf from './scarf.js';
 import * as Store from './store.js';
-import { createBoard, createStage, stitchSprite, drawGrid, scarfPicture } from './view.js';
+import { createBoard, createStage, stitchSprite, drawGrid, scarfPicture, homeRow } from './view.js';
 import * as H from './heat.js';
 import { themeFor, vars, surfaces, isNight, LOOKS } from './theme.js';
 import { config } from './levels.js';
@@ -22,6 +22,8 @@ const NOTES = {
   turn: 'Turn the picture once per level: it is under Tools, at the top. Everything falls to its new bottom edge.',
   scarf: 'The scarf never ends. New yarn lands as you wind. See how long you can make it.',
 };
+// what the turn note says when the columns hang
+const TURN_HANGING = 'Turn the picture once per level: it is under Tools, at the top. It drops, turns, and hangs from its new top edge.';
 const FULL = 'The rack is full. Wait for a bobbin to finish.';
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -238,7 +240,7 @@ function note(key) {
   off.setAttribute('aria-label', key === 'any' ? 'Cancel take any' : 'Dismiss');
   if (!key) { $('note').hidden = true; shown = null; return; }
   shown = key;
-  $('note-text').textContent = NOTES[key];
+  $('note-text').textContent = key === 'turn' && store.hang ? TURN_HANGING : NOTES[key];
   $('note').hidden = false;
 }
 function rackFull(i) {
@@ -579,7 +581,7 @@ function preview(canvas, dir) {
   for (let x = 0; x < t.w; x++) {
     for (let y = 0; y < t.rem[x]; y++) {
       g.fillStyle = game.data.palette[t.grid[y * t.w + x]].hex;
-      g.fillRect(x * k, (t.h - t.rem[x] + y) * k, k, k);
+      g.fillRect(x * k, (homeRow(t.h, t.rem[x], store.hang) + y) * k, k, k);
     }
   }
 }
@@ -946,6 +948,7 @@ function toggles() {
   $('marks').setAttribute('aria-pressed', store.marks);
   $('look').querySelector('small').textContent = lookName();
   $('stitch').textContent = `Stitches: ${store.plain ? 'plain' : 'knitted'}`;
+  $('hang').textContent = `Columns: ${store.hang ? 'hanging' : 'falling'}`;
 }
 function menu(show) {
   $('menu').hidden = !show;
@@ -1056,6 +1059,13 @@ $('stitch').addEventListener('click', () => {
   toggles();
   persist();
 });
+$('hang').addEventListener('click', () => {
+  store.hang = !store.hang;
+  stage.setHang(store.hang);
+  if (shown === 'turn') note('turn');
+  toggles();
+  persist();
+});
 $('look').addEventListener('click', () => {
   store.look = LOOKS[(LOOKS.indexOf(store.look) + 1) % LOOKS.length];
   wear();
@@ -1087,4 +1097,5 @@ toggles();
 wear();
 stage.setPlain(store.plain);
 stage.setMarks(store.marks);
+stage.setHang(store.hang);
 start(['today', 'scarf', 'photo'].includes(store.mode) ? store.mode : 'main');
