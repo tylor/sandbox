@@ -7,6 +7,19 @@ Two things made from one 3D rider and Knolly Chilcotin 170:
 - **The still picture** (`viewer/`): rolling down wet granite in a foggy North Shore forest. Path-traced in
 Blender 4.1, with a browser viewer that swings 16 degrees round the bike, 7 up and down, and zooms from the whole scene to the helmet. The moment is frozen: rain and mist hang still.
 
+Live at https://tylor.ca/sandbox/bike-3d/ (Body English) and https://tylor.ca/sandbox/bike-3d/viewer/ (the still). Ideas for later are in `TODO.md`.
+
+## Choices to keep
+
+- The moment is frozen, so the rain hangs still too.
+- The scene is mirrored from the photo it's based on, so the green brakes, pump and nsmba sticker face the camera.
+- The rider is a generic figure, not a likeness. Stance and size were measured from photos; guessing looked wrong every time.
+- Clothes hang like stiff technical fabric. Everything has a bit of trail grit. No Spank logo on the rims.
+- The reference photos are personal and this repo is public, so they stay out of git.
+- Try a draft before a long render: a full set takes about 3 hours.
+
+## What's where
+
 - `bike/`: the bike on its own, for this and later scenes. `bike.py` builds it and saves `knolly.blend` (full paint,
   foil and rain) and `knolly.glb` (shape and plain colours). `rig.pose(fork, rear, steer, crank, pedals, post, wheels)`
   moves the real linkage. `make-decals.py` cuts the logos from the photos. `studio.py` takes studio pictures.
