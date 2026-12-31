@@ -1,0 +1,228 @@
+/* A sewing tin: pressed, painted metal under one soft light from above. theme.js sets the tints. */
+:root {
+  --ground: #D2E0E9; --ink: #1B2D3C; --deep: #8CA6B9; --shade: 27 45 60; --face: #EBF1F5; --face-low: #DAE6ED; --card: #F2F6F9;
+  --edge: #6F7F8C; --on-ink: #FFFFFF; --hi: #FFFFFF; --well: rgb(27 45 60 / .07);
+  --cw: 36px; --ch: 33px; color-scheme: light;
+  --drop: 0 1px 0 rgb(var(--shade) / .14), 0 3px 6px -1px rgb(var(--shade) / .2);
+  /* a pressed panel: rolled rim catching the light, a slight shade just inside the top */
+  --rim: inset 0 1.5px 0 var(--hi), inset 0 -1.5px 0 rgb(var(--shade) / .14), inset 0 7px 9px -6px rgb(var(--shade) / .28), 0 0 0 1px rgb(var(--shade) / .12), 0 4px 9px -2px rgb(var(--shade) / .28);
+}
+/* night: theme.js sets these again for each level's own tint; these hold until it has run */
+:root[data-look='dark'] {
+  --ground: #131C24; --ink: #D8E4EC; --deep: #3C4D5C; --shade: 0 0 0; --face: #252E36; --face-low: #1E272F; --card: #29323A;
+  --edge: #727C84; --on-ink: #131C24; --hi: rgb(255 255 255 / .09); --well: #3A444C; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--ground); }
+body {
+  margin: 0; color: var(--ink); background: var(--ground);
+  font: 400 16px/1.4 'Schibsted Grotesk', system-ui, sans-serif;
+  height: 100vh; height: 100dvh; overflow: hidden;
+  display: flex; flex-direction: column;
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+h1, h2 { font-family: 'Anybody', 'Schibsted Grotesk', sans-serif; font-weight: 600; line-height: 1; margin: 0; }
+p { margin: 0; }
+button {
+  font: inherit; font-weight: 600; color: var(--ink); border: 0; cursor: pointer; min-height: 44px; padding: 4px 16px; border-radius: 14px;
+  background: linear-gradient(var(--card), var(--face-low)); box-shadow: inset 0 1px 0 var(--hi), 0 0 0 1px var(--edge), var(--drop);
+  transition: transform .12s ease-out, box-shadow .12s ease-out;
+}
+button:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 1px 3px rgb(var(--shade) / .25), 0 0 0 1px var(--edge); }
+button:disabled { cursor: default; opacity: .45; box-shadow: 0 0 0 1px var(--edge); }
+button.primary { background: var(--ink); color: var(--on-ink); box-shadow: inset 0 1px 0 rgb(255 255 255 / .22), var(--drop); }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+svg.icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* Keep it stuck to the top with a solid ground: opened from the iPhone Home Screen, iOS blurs whatever sits under the
+   clock unless it is a pinned, opaque bar. The clock's space is padding, inside the height, so the ground reaches the edge. */
+header { position: sticky; top: 0; background: var(--ground); display: flex; align-items: center; gap: 8px; height: calc(46px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) 10px 0; flex: none; }
+h1 { font-size: 19px; white-space: nowrap; }
+.where { flex: 1; font-size: 13px; white-space: nowrap; overflow: hidden; min-width: 0; }
+.where b { font-weight: 700; font-size: 14px; margin-right: 5px; }
+header button { width: 36px; height: 36px; min-height: 0; padding: 0; border-radius: 50%; display: grid; place-items: center; position: relative; }
+header button::after { content: ''; position: absolute; inset: -4px; }
+#tools .dot { position: absolute; top: 1px; right: 1px; width: 9px; height: 9px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 1.5px var(--card); display: none; }
+#tools.dot-on .dot { display: block; }
+#tools[aria-expanded='true'], #tools.armed { background: var(--ink); color: var(--on-ink); }
+#tools.armed .dot, #tools[aria-expanded='true'] .dot { background: var(--on-ink); box-shadow: 0 0 0 1.5px var(--ink); }
+
+main { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; position: relative; margin-bottom: env(safe-area-inset-bottom); }
+.left { flex: 1; min-height: 0; min-width: 0; display: flex; flex-direction: column; }
+.right { flex: none; display: flex; justify-content: center; }
+
+/* the picture: the hero. A thin rim, square corners, nothing laid over a stitch */
+#picwrap { flex: 1; min-height: 80px; min-width: 0; overflow: hidden; position: relative; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 2px; }
+#tray { flex: none; max-width: 100%; max-height: 100%; position: relative; padding: 3px; border-radius: 4px; background: var(--face); box-shadow: 0 0 0 1px rgb(var(--shade) / .16), 0 3px 8px -3px rgb(var(--shade) / .35); }
+#tray.moving { transition: width .42s cubic-bezier(.3, 1.2, .5, 1), height .42s cubic-bezier(.3, 1.2, .5, 1); }
+#well { width: 100%; height: 100%; overflow: hidden; background: var(--deep); position: relative; display: flex; justify-content: center; align-items: flex-end; }
+#pic { display: block; max-width: 100%; max-height: 100%; }
+
+/* the rail: seven rounded cradles in the same metal; the gap above it is where the threads run */
+#rack { flex: none; display: flex; justify-content: center; padding: 14px 0 0; }
+#rail { display: flex; gap: 3px; padding: 5px 7px 2px; border-radius: 18px; background: linear-gradient(var(--face), var(--face-low)); box-shadow: var(--rim); }
+.slot { width: min(44px, calc((100vw - 58px) / 8)); display: flex; flex-direction: column; align-items: center; }
+.slot i { display: block; width: 100%; height: 40px; border-radius: 12px 12px 18px 18px; background: var(--well); box-shadow: inset 0 3px 5px -1px rgb(var(--shade) / .3), inset 0 -1px 0 var(--hi); position: relative; }
+.slot i svg { display: none; position: absolute; inset: 7px; width: calc(100% - 14px); height: calc(100% - 14px); fill: none; stroke: #7A4A12; stroke-width: 2.2; stroke-linecap: round; }
+/* one slot left: the cradle glows warm, with a knot */
+.slot.warn i { background: #FFD08A; box-shadow: inset 0 2px 4px -1px rgb(150 80 10 / .4), 0 0 0 2px #F0A23C, 0 0 10px 2px rgb(240 162 60 / .55); }
+.slot.warn i svg { display: block; }
+.slot b { font: 500 13px/18px 'Schibsted Grotesk', sans-serif; height: 18px; font-variant-numeric: tabular-nums; }
+
+/* the bobbin tray */
+#board { position: relative; display: grid; grid-template-columns: repeat(var(--cols, 8), var(--cw)); grid-auto-rows: var(--ch); margin: 8px 0 4px; padding: 6px; border-radius: 20px; background: linear-gradient(var(--face), var(--face-low)); box-shadow: var(--rim); }
+.cell { min-height: 0; min-width: 0; padding: 0; border: 0; border-radius: 50%; background: none; box-shadow: none; position: relative; display: block; transition: none; }
+.cell:active:not(:disabled) { transform: translateY(1px); box-shadow: none; }
+.cell[aria-disabled='true'] { cursor: default; }
+/* soft round wells */
+.cell::before { content: ''; position: absolute; left: 50%; top: 50%; width: calc(min(var(--cw), var(--ch) * 1.08) - 4px); height: calc(min(var(--cw), var(--ch) * 1.08) - 6px); transform: translate(-50%, -46%); border-radius: 50%; background: var(--well); box-shadow: inset 0 2px 3px rgb(var(--shade) / .28), inset 0 -1px 1px var(--hi); }
+.cell[data-state='box']::before { display: none; }
+/* a cleared place stays a shallow dimple */
+.cell[data-state='empty']::before { width: 40%; height: 40%; background: var(--well); box-shadow: inset 0 1px 2px rgb(var(--shade) / .25), inset 0 -1px 0 var(--hi); }
+.cell:focus-visible { outline-offset: -2px; }
+.cell svg { position: relative; display: block; width: 100%; height: 100%; overflow: visible; }
+.ice-n { transform-box: fill-box; transform-origin: center; }
+.picking .cell[data-state='low']::before { outline: 2px dashed var(--ink); outline-offset: -1px; }
+/* real cord, knotted */
+.ties { position: absolute; left: 6px; top: 6px; width: calc(100% - 12px); height: calc(100% - 12px); pointer-events: none; overflow: visible; }
+.ties rect, .ties path, .ties circle { fill: none; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.ties .rope rect { stroke: #6B4526; stroke-width: 5px; }
+.ties .cord rect { stroke: #C99A62; stroke-width: 3.2px; }
+.ties .twist rect { stroke: #EBCB9C; stroke-width: 1.4px; stroke-dasharray: 2 4; }
+.ties .knot path { stroke: #8A5D34; stroke-width: 2.4px; }
+.ties .knot circle { fill: #C99A62; stroke: #6B4526; stroke-width: 1.2px; }
+
+/* the tools, tucked under their button */
+#toolshade { position: fixed; inset: 0; z-index: 8; }
+#helpers { position: fixed; z-index: 9; top: calc(env(safe-area-inset-top) + 50px); right: 8px; max-width: calc(100% - 16px); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 10px; border-radius: 20px; background: var(--card); box-shadow: 0 10px 30px -6px rgb(var(--shade) / .5), 0 0 0 1px var(--edge); }
+#helpers button { flex: none; width: 64px; min-height: 56px; padding: 3px 2px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-size: 12px; line-height: 1.2; white-space: nowrap; position: relative; border-radius: 16px; }
+#helpers .badge { position: absolute; top: -5px; right: -3px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--ink); color: var(--on-ink); font-size: 11px; line-height: 18px; font-weight: 700; box-shadow: 0 0 0 1.5px var(--face); }
+#helpers button[aria-pressed='true'] { background: var(--ink); color: var(--on-ink); }
+#helpers #turn { background: var(--ink); color: var(--on-ink); }
+#helpers #turn .badge { background: var(--on-ink); color: var(--ink); }
+
+/* over the top of the picture, so it never covers the lip, the rack or the board */
+#note { position: absolute; left: 14px; right: 14px; top: 6px; z-index: 4; display: flex; gap: 8px; align-items: center; background: var(--card); border-radius: 14px; box-shadow: var(--drop), 0 0 0 1px var(--edge); padding: 0 2px 0 13px; font-size: 13.5px; line-height: 1.3; max-width: 520px; margin: 0 auto; }
+#note p { flex: 1; padding: 7px 0; }
+#note button { background: none; box-shadow: none; font-size: 22px; font-weight: 400; min-width: 44px; padding: 0; }
+#note button.word { font-size: 14px; font-weight: 700; padding: 0 12px; }
+
+#fx { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
+
+.sheet { position: fixed; inset: 0; z-index: 10; display: flex; align-items: flex-end; justify-content: center; padding: max(12px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom)); }
+#menu, #levels { align-items: center; background: rgb(var(--shade) / .38); }
+.sheet.full { background: var(--ground); align-items: center; }
+.card { background: var(--card); border-radius: 26px; box-shadow: inset 0 1.5px 0 var(--hi), 0 10px 30px -6px rgb(var(--shade) / .45), 0 0 0 1px rgb(var(--shade) / .12); padding: 20px; width: min(420px, 100%); max-height: 100%; overflow: auto; display: flex; flex-direction: column; gap: 12px; text-align: center; }
+/* a little room all round, or the card's scrolling edge would cut the buttons' rims and shadows */
+.full .card { background: none; box-shadow: none; width: min(640px, 100%); padding: 6px 6px 12px; align-items: center; }
+.card h2 { font-size: 30px; }
+.full .card h2 { font-size: 36px; }
+.choices { display: flex; flex-direction: column; gap: 9px; width: min(320px, 100%); align-self: center; }
+/* too short a screen for the menu in one column: its settings pair up, so that all of it shows */
+@media (max-height: 800px) {
+  #menu .card { padding: 14px; gap: 8px; }
+  #menu .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  #menu .choices > :is(.modes, .links, #menu-close) { grid-column: 1 / -1; }
+  #menu .choices > button:not(#menu-close) { min-width: 0; padding-inline: 6px; font-size: 14px; line-height: 1.2; }
+}
+.links { display: flex; gap: 24px; justify-content: center; }
+.links a { color: var(--ink); font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
+#won { max-width: 100%; box-shadow: 0 0 0 5px var(--card), 0 8px 22px -4px rgb(var(--shade) / .5); }
+.modes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: min(320px, 100%); align-self: center; }
+.modes button { min-width: 0; padding: 4px 6px; font-size: 14px; line-height: 1.2; }
+.modes small { display: block; font-weight: 400; font-size: 11px; }
+.modes button[aria-pressed='true'] { background: var(--ink); color: var(--on-ink); }
+/* your photo */
+.card p.small { font-size: 13px; }
+.card p:empty { display: none; }
+#preview .card { gap: 9px; }
+#preview h2 { font-size: 26px; }
+/* as large as leaves the buttons in view: what the rest of the sheet needs is taken from the height */
+#crop { width: max(150px, min(100%, 420px, (100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 330px) * 1.05)); height: auto; flex: none; touch-action: none; cursor: grab; border: 3px solid var(--face); box-shadow: 0 0 0 1px var(--edge); }
+#crop[aria-busy] { opacity: .6; }
+.switch { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; width: min(320px, 100%); flex: none; padding: 3px; border-radius: 15px; background: var(--well); }
+.switch button { min-height: 38px; padding: 2px 6px; font-size: 14px; border-radius: 12px; background: none; box-shadow: none; }
+.switch button[aria-pressed='true'] { background: var(--card); box-shadow: 0 0 0 1px var(--edge), var(--drop); }
+.zoom { display: flex; align-items: center; gap: 10px; width: min(320px, 100%); font-size: 14px; font-weight: 600; min-height: 36px; }
+.zoom input { flex: 1; min-width: 0; height: 36px; accent-color: var(--ink); }
+#photo-go { width: min(320px, 100%); flex: none; min-height: 48px; }
+.quiet { display: flex; justify-content: center; gap: 12px; flex: none; }
+.quiet button { min-height: 40px; background: none; box-shadow: none; font-size: 14px; }
+.modes button[aria-current='true'] { background: var(--ink); color: var(--on-ink); }
+#jam-scarf { display: flex; flex-direction: column; gap: 6px; align-items: center; }
+#jam-length { font: 600 34px/1 'Anybody', sans-serif; }
+#jam-best, #scarves-best { font-size: 14px; }
+#jam-strip { max-width: 100%; height: auto; }
+#jam, #scarves, #sure { background: rgb(var(--shade) / .2); }
+#difficulty small, #look small { display: block; font-weight: 400; font-size: 12.5px; }
+
+/* a file that is ready but needs one more tap (js/save.js) */
+dialog.ready { color: var(--ink); border: 0; width: min(340px, calc(100% - 32px)); }
+dialog.ready::backdrop { background: rgb(0 0 0 / .45); }
+
+/* which way to turn: two true little pictures */
+#turning { background: rgb(var(--shade) / .28); }
+#turning .card { gap: 14px; }
+.ways { display: flex; gap: 12px; }
+.ways button { flex: 1; min-width: 0; padding: 10px 8px 8px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 8px; }
+.ways canvas { width: 100%; height: auto; background: var(--deep); image-rendering: pixelated; }
+.ways span { display: flex; align-items: center; gap: 6px; }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#level-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 8px; padding: 2px; }
+#level-list button { padding: 0; }
+#level-list button[aria-current='true'] { background: var(--ink); color: var(--on-ink); }
+
+/* ---------- night: the paints keep their colours; only the light on them changes ---------- */
+
+[data-look='dark'] .rim-n { stroke: #AEB6CC; }
+[data-look='dark'] .hl { opacity: .3; }
+[data-look='dark'] .ice-n text { fill: #EDF4F8; stroke: #17222C; }
+[data-look='dark'] .slot.warn i { background: #7A4E14; box-shadow: inset 0 2px 4px -1px rgb(0 0 0 / .5), 0 0 0 2px #F0A23C, 0 0 10px 2px rgb(240 162 60 / .45); }
+[data-look='dark'] .slot.warn i svg { stroke: #FFE2B0; }
+/* the sheets dim what is behind them a little more in the dark */
+[data-look='dark'] #menu, [data-look='dark'] #levels { background: rgb(0 0 0 / .6); }
+[data-look='dark'] #jam, [data-look='dark'] #scarves, [data-look='dark'] #sure, [data-look='dark'] #turning { background: rgb(0 0 0 / .45); }
+
+@media (max-width: 479px) {
+  .where { display: flex; flex-direction: column; line-height: 1.2; }
+  .where b { margin: 0; }
+}
+@media (max-width: 379px) {
+  h1 { font-size: 16px; }
+  header { gap: 6px; padding-inline: 8px; }
+  .where { font-size: 12px; }
+  .where b { font-size: 13px; margin-right: 3px; }
+}
+@media (max-height: 700px) and (max-width: 819px) {
+  header { height: calc(40px + env(safe-area-inset-top)); }
+  header button { width: 32px; height: 32px; }
+  header button::after { inset: -6px; }
+  header { gap: 12px; }
+  #rack { padding-top: 10px; }
+  #rail { padding-block: 3px 1px; }
+  .slot i { height: 32px; }
+  .slot b { font-size: 11.5px; line-height: 14px; height: 14px; }
+  #board { margin: 5px 0 2px; padding: 4px; }
+  .ties { left: 4px; top: 4px; width: calc(100% - 8px); height: calc(100% - 8px); }
+  #note { font-size: 12.5px; }
+}
+@media (min-width: 820px) and (min-height: 520px) {
+  header { height: calc(76px + env(safe-area-inset-top)); padding: calc(14px + env(safe-area-inset-top)) 28px 0; gap: 24px; }
+  h1 { font-size: 40px; }
+  .where b { font-size: 20px; margin-right: 10px; }
+  .where { font-size: 16px; }
+  header button { width: 46px; height: 46px; }
+  main { flex-direction: row; gap: 24px; padding: 8px 28px; }
+  .left { flex: 1; }
+  .right { flex: none; align-items: center; }
+  .slot { width: 54px; }
+  .slot i { height: 50px; }
+  #rack { padding-top: 22px; }
+  #helpers { top: 74px; right: 24px; }
+  #helpers button { width: 84px; min-height: 64px; font-size: 14px; }
+}
+@media (max-width: 339px) {
+  h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}

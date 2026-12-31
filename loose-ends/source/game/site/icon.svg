@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" fill="#D2E0E9"/>
+<g transform="translate(256 256) scale(0.88) translate(-256 -256)">
+<ellipse cx="228" cy="428" rx="170" ry="34" fill="#1B2D3C" opacity=".18"/>
+<!-- lower flange -->
+<path d="M62 372v26c0 30 74 54 166 54s166-24 166-54v-26z" fill="#1B4FA8"/>
+<ellipse cx="228" cy="372" rx="166" ry="54" fill="#2366D6"/>
+<!-- the wound yarn -->
+<path d="M106 148v208c0 22 55 40 122 40s122-18 122-40V148z" fill="#FF2E88"/>
+<path d="M300 148v244c28-7 50-19 50-36V148z" fill="#D11C6C"/>
+<g fill="none" stroke="#C4165F" stroke-width="11" stroke-linecap="round">
+<path d="M112 206q116 36 232 0M112 250q116 36 232 0M112 294q116 36 232 0M112 338q116 36 232 0"/></g>
+<path d="M140 184v168" stroke="#FF9AC6" stroke-width="18" stroke-linecap="round" fill="none"/>
+<!-- upper flange -->
+<path d="M62 126v28c0 30 74 54 166 54s166-24 166-54v-28z" fill="#1B4FA8"/>
+<ellipse cx="228" cy="126" rx="166" ry="58" fill="#2E74E8"/>
+<ellipse cx="228" cy="124" rx="56" ry="21" fill="#17418C"/>
+<path d="M100 112q26-30 100-37" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" opacity=".75"/>
+<!-- the loose end -->
+<g fill="none" stroke-linecap="round">
+<path d="M338 292C420 312 468 282 452 238c-14-38-66-24-56 16 12 50 84 70 74 134-5 34-30 54-58 62" stroke="#C4165F" stroke-width="30"/>
+<path d="M338 292C420 312 468 282 452 238c-14-38-66-24-56 16 12 50 84 70 74 134-5 34-30 54-58 62" stroke="#FF2E88" stroke-width="20"/></g>
+</g></svg>

@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#D2E0E9">
+<title>Loose Ends</title>
+<meta name="claude:search" content="A yarn puzzle game. Tap a bobbin to wind in loose stitches of its colour and unravel a knitted patchwork picture from the bottom up before the seven slots jam. Endless levels plus a daily picture, with frozen, hidden, tied and boxed bobbins. A sewing-tin look with painted bobbins on soft pastel grounds. Also called a yarn sort or thread puzzle.">
+<meta name="description" content="A yarn-pulling puzzle. Tap bobbins to unravel a knitted patchwork before the rack jams.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cellipse cx='16' cy='24' rx='13' ry='5' fill='%232366D6'/%3E%3Crect x='10' y='8' width='12' height='16' fill='%23FF2E88'/%3E%3Cellipse cx='16' cy='8' rx='13' ry='5' fill='%232366D6'/%3E%3C/svg%3E">
+<style>html { background: var(--ground, #D2E0E9); }</style>
+<script>
+  // before anything is painted: day or night, and the ground this player last had
+  (() => {
+    let look = 'auto', ground = {};
+    try {
+      look = JSON.parse(localStorage.getItem('looseends.v2')).look;
+      ground = JSON.parse(localStorage.getItem('looseends.ground')) || {};
+    } catch { /* nothing kept yet, or storage blocked */ }
+    const host = document.documentElement.dataset.theme; // a page that shows us may have chosen
+    const night = look === 'dark' || (look !== 'light' && (host ? host === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches));
+    const root = document.documentElement;
+    root.dataset.look = night ? 'dark' : 'light';
+    const colour = ground[night ? 'dark' : 'light'] || (night ? '#131C24' : '#D2E0E9');
+    if (/^#[0-9a-fA-F]{6}$/.test(colour)) {
+      root.style.setProperty('--ground', colour);
+      document.querySelector('meta[name="theme-color"]').content = colour;
+    }
+  })();
+</script>
+<link rel="stylesheet" href="site/fonts/fonts.css">
+<link rel="stylesheet" href="game.css">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<header>
+  <h1>Loose Ends</h1>
+  <p class="where"><b id="name">Level 1</b> <span id="progress"></span></p>
+  <button type="button" id="tools" aria-label="Tools" aria-expanded="false" aria-controls="helpers"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z"/></svg><span class="dot" aria-hidden="true"></span></button>
+  <button type="button" id="menu-open" aria-haspopup="dialog" aria-label="Menu"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.5h14M5 12h14M5 16.5h14"/></svg></button>
+</header>
+<div id="toolshade" hidden></div>
+<div id="helpers" role="group" aria-label="Tools" hidden>
+  <button type="button" id="undo"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5 4 9.5 8.5 14"/><path d="M4 9.5h10a5.5 5.5 0 0 1 0 11h-3"/></svg>Undo <span class="badge"></span></button>
+  <button type="button" id="slot"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7" width="17" height="12" rx="6"/><path d="M12 10v6M9 13h6"/></svg>Slot <span class="badge">1</span></button>
+  <button type="button" id="any" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 14.4 9l5.9.6-4.4 4 1.2 5.9-5.1-3-5.1 3 1.2-5.9-4.4-4 5.9-.6z"/></svg>Take any <span class="badge">1</span></button>
+  <button type="button" id="turn" hidden><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="9" width="10" height="10" rx="2.5"/><path d="M5 9.5A8.5 8.5 0 0 1 17 4.2"/><path d="M17.8 1.2 17.3 4.6 14 4.3"/></svg>Turn <span class="badge">1</span></button>
+  <button type="button" id="restart"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.2-5.1"/><path d="M6.5 3v4.4h4.4"/></svg>Restart</button>
+</div>
+<main>
+  <div class="left">
+    <div id="picwrap">
+      <div id="tray"><div id="well"><canvas id="pic" role="img" aria-label="The knitted picture"></canvas></div></div>
+      <div id="note" hidden><p id="note-text"></p><button type="button" id="note-close" aria-label="Dismiss">×</button></div>
+    </div>
+    <div id="rack" role="group" aria-label="Rack"><div id="rail"></div></div>
+  </div>
+  <div class="right">
+    <div id="board" role="group" aria-label="Bobbins"></div>
+  </div>
+</main>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<div class="sheet" id="jam" hidden role="dialog" aria-labelledby="jam-title">
+  <div class="card">
+    <h2 id="jam-title">Jammed</h2>
+    <p id="jam-text">Every way on is blocked.</p>
+    <div id="jam-scarf" hidden>
+      <p id="jam-length"></p>
+      <p id="jam-best"></p>
+      <canvas id="jam-strip" role="img" aria-label="The scarf you unravelled"></canvas>
+    </div>
+    <div class="choices">
+      <button type="button" data-help="undo">Undo</button>
+      <button type="button" data-help="slot">One more slot</button>
+      <button type="button" data-help="any">Take any bobbin</button>
+      <button type="button" data-help="turn">Turn the picture</button>
+      <button type="button" data-help="easier">Try an easier version</button>
+      <button type="button" data-help="restart" class="primary">Restart</button>
+      <button type="button" data-help="new" hidden>New scarf</button>
+      <button type="button" data-help="save" hidden>Save the scarf</button>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="turning" hidden role="dialog" aria-labelledby="turning-title">
+  <div class="card">
+    <h2 id="turning-title">Turn which way?</h2>
+    <div class="ways">
+      <button type="button" data-dir="L"><canvas></canvas><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 14a7 7 0 1 0 2-6"/><path d="M6.5 3.5 7 8.2l4.6-.6"/></svg>Left</span></button>
+      <button type="button" data-dir="R"><canvas></canvas><span>Right<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14a7 7 0 1 1-2-6"/><path d="M17.5 3.5 17 8.2l-4.6-.6"/></svg></span></button>
+    </div>
+    <div class="choices"><button type="button" id="turn-cancel">Cancel</button></div>
+  </div>
+</div>
+
+<div class="sheet full" id="win" hidden role="dialog" aria-labelledby="win-title">
+  <div class="card">
+    <h2 id="win-title">All unravelled</h2>
+    <canvas id="won" role="img" aria-label="The finished picture"></canvas>
+    <div class="choices">
+      <button type="button" id="next" class="primary">Next level</button>
+      <button type="button" id="wallpaper">Save as wallpaper</button>
+    </div>
+    <p id="saved" role="status"></p>
+  </div>
+</div>
+
+<div class="sheet" id="menu" hidden role="dialog" aria-labelledby="menu-title">
+  <div class="card">
+    <h2 id="menu-title">Menu</h2>
+    <div class="choices">
+      <div class="modes" role="group" aria-label="What to play">
+        <button type="button" data-mode="main">Levels</button>
+        <button type="button" data-mode="today">Today's picture</button>
+        <button type="button" data-mode="scarf">The scarf</button>
+        <button type="button" data-mode="photo">Your photo<small>Experimental</small></button>
+      </div>
+      <button type="button" id="menu-restart">Restart this one</button>
+      <button type="button" id="choose">Choose a level</button>
+      <button type="button" id="difficulty">Difficulty: follows you<small></small></button>
+      <button type="button" id="look">Appearance<small></small></button>
+      <button type="button" id="sound" aria-pressed="true">Sound on</button>
+      <button type="button" id="marks" aria-pressed="false">Marks off</button>
+      <button type="button" id="stitch">Stitches: knitted</button>
+      <button type="button" id="hang">Columns: falling</button>
+      <p class="links" id="links" hidden></p>
+      <button type="button" id="menu-close" class="primary">Close</button>
+    </div>
+  </div>
+</div>
+<div class="sheet" id="scarves" hidden role="dialog" aria-labelledby="scarves-title">
+  <div class="card">
+    <h2 id="scarves-title">The scarf</h2>
+    <p>One piece that never ends. Unravel as much as you can.</p>
+    <p id="scarves-best"></p>
+    <div class="choices">
+      <button type="button" id="scarf-on" class="primary">Carry on</button>
+      <button type="button" id="scarf-today">Today's scarf</button>
+      <button type="button" id="scarf-new">New scarf</button>
+      <button type="button" id="scarf-cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+<div class="sheet" id="photos" hidden role="dialog" aria-labelledby="photos-title">
+  <div class="card">
+    <h2 id="photos-title">Your photo</h2>
+    <p>Unravel a picture of your own. Experimental.</p>
+    <p class="small">Your photo stays on this device.</p>
+    <p class="small" id="photos-say" role="status"></p>
+    <div class="choices">
+      <button type="button" id="photo-on">Carry on</button>
+      <button type="button" id="photo-choose" class="primary">Choose a photo</button>
+      <button type="button" id="photo-cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+<div class="sheet full" id="preview" hidden role="dialog" aria-labelledby="preview-title">
+  <div class="card">
+    <h2 id="preview-title">In stitches</h2>
+    <p class="small">Drag to move, pinch or slide to zoom. Your photo stays on this device.</p>
+    <canvas id="crop" tabindex="0" role="img" aria-label="Your photo in stitches. Arrow keys move it, plus and minus zoom."></canvas>
+    <div class="switch" role="group" aria-label="Colours">
+      <button type="button" data-colours="photo" aria-pressed="true">Photo colours</button>
+      <button type="button" data-colours="paint" aria-pressed="false">Paint colours</button>
+    </div>
+    <label class="zoom">Zoom <input type="range" id="zoom" min="1" max="8" step="0.05" value="1"></label>
+    <p class="small" id="photo-say" role="status"></p>
+    <button type="button" id="photo-go" class="primary">Unravel it</button>
+    <div class="quiet">
+      <button type="button" id="photo-again">Choose another</button>
+      <button type="button" id="photo-close">Cancel</button>
+    </div>
+  </div>
+</div>
+<input type="file" id="photo-file" accept="image/*" hidden>
+<div class="sheet" id="sure" hidden role="alertdialog" aria-labelledby="sure-title" aria-describedby="sure-text">
+  <div class="card">
+    <h2 id="sure-title">Start again?</h2>
+    <p id="sure-text"></p>
+    <div class="choices">
+      <button type="button" id="sure-keep" class="primary">Keep going</button>
+      <button type="button" id="sure-again">Start again</button>
+    </div>
+  </div>
+</div>
+<div class="sheet" id="levels" hidden role="dialog" aria-labelledby="levels-title">
+  <div class="card">
+    <h2 id="levels-title">Choose a level</h2>
+    <div id="level-list"></div>
+    <div class="choices"><button type="button" id="levels-close" class="primary">Close</button></div>
+  </div>
+</div>
+<p id="live" class="sr" aria-live="polite"></p>
+</body>
+</html>
